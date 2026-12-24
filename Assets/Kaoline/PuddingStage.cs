@@ -6,63 +6,73 @@ namespace Kaoline
     [Serializable]
     public sealed class PuddingStage
     {
+        public string id, title, version, theme, account, uploadTime, rules;
+        public int order, day;
+        public Rewards rewards;
         public Post[] posts;
-        public Letter letter;
+        public Letter[] letters;
         public Trend trend;
         public Face[] faces;
 
-        public static PuddingStage Load()
-        {
-            var asset = Resources.Load<TextAsset>("Kaoline/PuddingDay");
-            return JsonUtility.FromJson<PuddingStage>(asset.text);
-        }
-
-        public Post FindPost(string id) => Array.Find(posts, post => post.id == id);
-        public Face FindFace(string id) => Array.Find(faces, face => face.id == id);
+        public bool IsPilot => rules == "pilot-v1";
+        public int UploadLimit => IsPilot ? 30 : 1;
+        public static PuddingStage Load() => StageCatalog.Load().Default;
+        public Post FindPost(string key) => Array.Find(posts, post => post.id == key);
+        public Face FindFace(string key) => Array.Find(faces, face => face.id == key);
+        public Letter FindLetter(string key) => Array.Find(letters, letter => letter.id == key);
     }
 
     [Serializable]
-    public sealed class Post
+    public sealed class Rewards
     {
-        public string id;
-        public string time;
-        public string author;
-        public string link;
+        public Delta upload, miss, superReply, goodReply, wrongReply;
+        public int bonus;
+    }
+
+    [Serializable]
+    public sealed class Delta
+    {
+        public int followers, suspicion;
+    }
+
+    [Serializable]
+    public class Message
+    {
+        public string id, time, author, link, body, words, media;
+    }
+
+    [Serializable]
+    public sealed class Post : Message
+    {
         public bool reply;
-        public string body;
-        public string media;
         public int likes;
     }
 
     [Serializable]
-    public sealed class Letter
+    public sealed class Letter : Message
     {
-        public string id;
-        public string author;
-        public string link;
-        public string body;
-        public string media;
-        public string best;
-        public string[] good;
+        public string[] best, good;
+        public Reaction superReaction, goodReaction, wrongReaction;
+    }
+
+    [Serializable]
+    public sealed class Reaction
+    {
+        public string text, media;
     }
 
     [Serializable]
     public sealed class Trend
     {
-        public string title;
-        public string basePost;
-        public string attachedPost;
+        public string title, basePost, attachedPost, response, responseWords;
+        public string wrongPost, wrongResponse, wrongWords;
         public string[] accepted;
-        public string response;
-        public string wrongPost;
-        public string wrongResponse;
     }
 
     [Serializable]
     public sealed class Face
     {
-        public string id;
-        public string body;
-        public string tone;
+        public string id, body, words, tone;
+        public bool emoji;
     }
 }

@@ -1,43 +1,36 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Kaoline.Ui;
 
 namespace Kaoline
 {
     public sealed class PuddingGame : MonoBehaviour
     {
-        private enum Page { Feed, Post, Compare, Draft, Published, Letter }
-
         private const string ResourceRoot = "Kaoline/";
-        private const string Account = "@kao_kao";
-        private readonly Dictionary<string, Texture2D> artwork = new();
-        private readonly Stack<(Page page, Post post)> history = new();
+        private StageCatalog catalog;
         private PuddingStage stage;
         private PuddingRun run;
+        private ReaderNavigation nav;
+        private StageArt art;
+        private TimelineView timeline;
+        private FacePicker picker;
+        private Overlay overlay;
         private PanelSettings panelSettings;
         private VisualElement root;
-        private VisualElement overlay;
-        private VisualElement previousFocus;
-        private ScrollView feedScroll;
-        private Page page;
-        private Post post;
+        private VisualElement workspace;
+        private VisualElement reader;
         private Post anchor;
         private Post attached;
         private Connection comparison;
-        private Judgment publication;
         private bool showingFeed;
 
         private void Start()
         {
-            stage = PuddingStage.Load();
-            panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
-            panelSettings.themeStyleSheet = Resources.Load<ThemeStyleSheet>(ResourceRoot + "Theme");
-            panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            panelSettings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            panelSettings.referenceResolution = new Vector2Int(1280, 800);
-            panelSettings.match = 0.5f;
+            catalog = StageCatalog.Load();
+            stage = catalog.Default;
+            art = new StageArt();
+            // The serialized panel carries Unity's ICU data into the player.
+            panelSettings = Instantiate(Resources.Load<PanelSettings>(ResourceRoot + "PuddingPanel"));
 
             var ui = new GameObject("Kaoline UI");
             ui.transform.SetParent(transform, false);
@@ -51,14 +44,7 @@ namespace Kaoline
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>(ResourceRoot + "GowunDodum-Regular"));
             root.AddToClassList("shell");
             root.RegisterCallback<GeometryChangedEvent>(_ => UpdateLayout());
-            root.RegisterCallback<KeyDownEvent>(evt =>
-            {
-                if (evt.keyCode == KeyCode.Escape && overlay != null)
-                {
-                    CloseOverlay();
-                    evt.StopPropagation();
-                }
-            }, TrickleDown.TrickleDown);
+            overlay = new Overlay(root);
             ShowTitle();
         }
 
@@ -76,40 +62,72 @@ namespace Kaoline
             intro.Add(Text("카오라인", "game-title"));
             intro.Add(Text("낮에는 피드 속 단서를 이어 유행을 찾고, 밤에는 팬의 마음을 읽어 카오모지로 답하세요.", "intro-copy"));
             intro.Add(Control("시작하기", StartRun, "primary title-action", "start-run"));
+#if UNITY_EDITOR || DEBUG
+            intro.Add(StageSelector());
+#endif
             title.Add(intro);
-            title.Add(Picture("Media/hero", "cover-art"));
+            title.Add(art.Picture("Media/hero", "cover-art"));
             root.Add(title);
         }
+
+#if UNITY_EDITOR || DEBUG
+        private Button StageSelector()
+        {
+            return Control(stage.title + " 선택", () =>
+            {
+                var dialog = Box("dialog");
+                dialog.Add(Text("검수 스테이지", "section-title"));
+                dialog.Add(Text("스테이지를 선택하면 새로 시작합니다.", "description"));
+                foreach (var option in catalog.Stages)
+                {
+                    dialog.Add(Control(option.title + " · " + option.rules, () =>
+                    {
+                        overlay.Close();
+                        stage = catalog.Find(option.id);
+                        StartRun();
+                    }, "quiet detail-action", "stage-" + option.id));
+                }
+                var cancel = Control("취소", overlay.Close, "quiet detail-action", "cancel-stage");
+                dialog.Add(cancel);
+                overlay.Show(dialog, cancel);
+            }, "quiet compact stage-selector", "select-stage");
+        }
+#endif
 
         private void StartRun()
         {
             run = new PuddingRun(stage);
-            anchor = null;
-            attached = null;
-            post = null;
-            publication = Judgment.None;
+            nav = new ReaderNavigation(stage.letters[0]);
+            art = new StageArt();
+            timeline = new TimelineView(art);
+            picker = new FacePicker(art);
+            anchor = attached = null;
+            comparison = Connection.Invalid;
             showingFeed = true;
-            feedScroll = null;
             Navigate(Page.Feed);
         }
 
-        private void Render()
+        private void Render(bool resetTimeline = false)
         {
-            var scrollOffset = feedScroll?.scrollOffset ?? Vector2.zero;
-            CloseOverlay();
+            var offset = resetTimeline ? Vector2.zero : timeline.Scroll?.scrollOffset ?? Vector2.zero;
+            overlay.Close();
             root.Clear();
             var shell = Box("game");
             shell.Add(BuildHeader());
-            var workspace = Box("workspace");
-            workspace.Add(BuildTimeline());
-            workspace.Add(BuildReader());
+            workspace = Box("workspace");
+            Message current = nav.Page == Page.Letter ? nav.Letter : nav.Post;
+            workspace.Add(timeline.Build(run, showingFeed, anchor, current, SwitchTimeline, CancelConnection,
+                item => Navigate(Page.Post, item), letter => Navigate(Page.Letter, letter: letter),
+                () => Navigate(Page.Published)));
+            reader = BuildReader();
+            workspace.Add(reader);
             shell.Add(workspace);
             root.Add(shell);
             UpdateLayout();
-            if (scrollOffset != Vector2.zero)
+            if (offset != Vector2.zero)
             {
-                var timeline = feedScroll;
-                timeline.schedule.Execute(() => timeline.scrollOffset = scrollOffset).ExecuteLater(1);
+                var scroll = timeline.Scroll;
+                scroll.schedule.Execute(() => scroll.scrollOffset = offset).ExecuteLater(1);
             }
         }
 
@@ -123,8 +141,11 @@ namespace Kaoline
             var header = Box("header");
             var brand = Box("brand");
             brand.Add(Text("카오라인", "wordmark"));
-            brand.Add(Text(run.IsEvening ? "1일 차 · 밤" : "1일 차 · 낮", "phase"));
+            brand.Add(Text(stage.day + (run.IsEvening ? "일 차 · 밤" : "일 차 · 낮"), "phase"));
             header.Add(brand);
+#if UNITY_EDITOR || DEBUG
+            header.Add(StageSelector());
+#endif
 
             var status = Box("status");
             status.Add(Meter("팔로워", run.Followers, "followers"));
@@ -132,8 +153,12 @@ namespace Kaoline
             header.Add(status);
 
             if (!run.IsEvening)
-                header.Add(Control("저녁으로", RequestEvening, "primary advance", "open-evening"));
-            else if (run.ReplyJudgment != Judgment.None)
+            {
+                var evening = Control("저녁으로", RequestEvening, "primary advance", "open-evening");
+                evening.SetEnabled(run.CanOpenEvening);
+                header.Add(evening);
+            }
+            else if (run.Complete)
                 header.Add(Control("처음부터", StartRun, "primary advance", "restart"));
             return header;
         }
@@ -146,84 +171,29 @@ namespace Kaoline
             return meter;
         }
 
-        private VisualElement BuildTimeline()
-        {
-            var panel = Box("panel timeline");
-            var tabs = Box("tabs");
-            tabs.Add(Control("피드", () => SwitchTimeline(true), showingFeed ? "tab active" : "tab", "feed-tab"));
-            var inbox = Control("편지함", () => SwitchTimeline(false), showingFeed ? "tab" : "tab active", "inbox-tab");
-            inbox.SetEnabled(run.IsEvening);
-            tabs.Add(inbox);
-            panel.Add(tabs);
-
-            if (anchor != null)
-            {
-                var selection = Box("selection");
-                selection.Add(Text("열어 둔 글 · " + anchor.author, "selection-label"));
-                selection.Add(Control("취소", CancelConnection, "quiet compact"));
-                panel.Add(selection);
-            }
-
-            feedScroll = new ScrollView { name = "timeline", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
-            feedScroll.AddToClassList("feed-scroll");
-            if (showingFeed)
-            {
-                if (run.PublishedFace != null)
-                    feedScroll.Add(Card(Account, "10:15 · 내 업로드", stage.trend.basePost, run.PublishedFace.id, () => Navigate(Page.Published), "published-post"));
-                foreach (var item in stage.posts.OrderByDescending(item => item.time, StringComparer.Ordinal))
-                {
-                    var card = Card(item.author, $"{item.time} · 좋아요 {item.likes}", item.media, item.id, () => Navigate(Page.Post, item), "post-" + item.id);
-                    card.EnableInClassList("current", page == Page.Post && post == item);
-                    feedScroll.Add(card);
-                }
-            }
-            else
-            {
-                var letter = stage.letter;
-                var card = Card(letter.author, "1일 차 · 멘션", letter.media, letter.id, () => Navigate(Page.Letter), "letter-" + letter.id);
-                card.EnableInClassList("current", page == Page.Letter);
-                feedScroll.Add(card);
-            }
-
-            panel.Add(feedScroll);
-            return panel;
-        }
-
-        private Button Card(string author, string meta, string photo, string words, Action open, string name)
-        {
-            var card = Control(string.Empty, open, "feed-card", name);
-            card.Add(Picture("Media/" + photo, "thumbnail"));
-            var content = Box("card-copy");
-            content.Add(Text(author, "author"));
-            content.Add(Text(meta, "meta"));
-            content.Add(Picture("Words/" + words, "card-words"));
-            card.Add(content);
-            return card;
-        }
-
         private VisualElement BuildReader()
         {
             var panel = Box("panel reader");
             var heading = Box("reader-heading");
-            heading.Add(Text(page switch
+            heading.Add(Text(nav.Page switch
             {
                 Page.Post => "게시물",
                 Page.Compare => "게시물 비교",
                 Page.Draft => "업로드 초안",
                 Page.Published => "공개 업로드",
-                Page.Letter => "팬 편지",
+                Page.Letter => stage.IsPilot ? "팬 댓글" : "팬 편지",
                 _ => "타임라인"
             }, "section-title"));
-            if (history.Count > 0)
+            if (nav.CanReturn)
                 heading.Add(Control("돌아가기", ReturnFromQuote, "quiet", "back-to-quote"));
             panel.Add(heading);
 
             var detail = new ScrollView { name = "reader", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             detail.AddToClassList("reader-scroll");
             var content = Box("reader-content");
-            switch (page)
+            switch (nav.Page)
             {
-                case Page.Post: BuildPost(content, post); break;
+                case Page.Post: BuildPost(content, nav.Post); break;
                 case Page.Compare: BuildComparison(content); break;
                 case Page.Draft: BuildDraft(content); break;
                 case Page.Published: BuildPublished(content); break;
@@ -242,7 +212,7 @@ namespace Kaoline
         {
             content.Add(Text(item.author, "detail-author"));
             content.Add(Text($"{item.time} · 좋아요 {item.likes}", "meta"));
-            content.Add(Picture("Words/" + item.id, "words"));
+            content.Add(art.Picture("Words/" + item.words, "words"));
             content.Add(Photo(item.media));
             AddQuote(content, item.link, item.reply ? "답장한 게시물" : "인용 게시물");
             if (!run.CanConnect)
@@ -260,38 +230,42 @@ namespace Kaoline
 
         private void BuildComparison(VisualElement content)
         {
-            content.Add(Pair(post, attached));
+            content.Add(Pair(nav.Post, attached));
             var feedback = Box("feedback");
             if (comparison == Connection.Near)
             {
                 feedback.Add(Text("답장 미리보기", "meta"));
-                feedback.Add(Picture("Words/W1", "words"));
+                feedback.Add(art.Picture("Words/" + stage.trend.wrongWords, "words"));
             }
             else
                 feedback.Add(Text("아직 이어지는 반응을 찾지 못했어요.", "description"));
             content.Add(feedback);
-            content.Add(Control("붙인 게시물 바꾸기", () => StartConnection(post), "primary detail-action", "retry-connection"));
+            content.Add(Control("붙인 게시물 바꾸기", () => StartConnection(nav.Post), "primary detail-action", "retry-connection"));
         }
 
         private void BuildDraft(VisualElement content)
         {
             var trend = stage.trend;
-            content.Add(Pair(stage.FindPost(trend.basePost), stage.FindPost(trend.attachedPost)));
+            content.Add(Pair(run.DraftFirst, run.DraftSecond));
             var feedback = Box("feedback");
             feedback.Add(Text("해금한 트렌드", "meta"));
             feedback.Add(Text(trend.title, "section-title"));
-            feedback.Add(Picture("Words/R1", "words"));
+            feedback.Add(art.Picture("Words/" + trend.responseWords, "words"));
             content.Add(feedback);
-            content.Add(Picker("공개 업로드", Publish));
+            content.Add(picker.Build(stage, true, nav.Draft, Publish));
         }
 
         private void BuildPublished(VisualElement content)
         {
-            content.Add(Text(Account + " · 10:15", "meta"));
+            content.Add(Text(stage.account + " · " + stage.uploadTime, "meta"));
             content.Add(Text(stage.trend.title, "section-title"));
-            content.Add(Picture("Words/" + run.PublishedFace.id, "words"));
-            var result = publication == Judgment.Good ? "적합한 업로드" : "부적합한 업로드";
-            content.Add(Text(result, publication == Judgment.Good ? "verdict good" : "verdict wrong", "upload-verdict"));
+            var row = Box("symbol-row");
+            foreach (var symbol in run.Published)
+                row.Add(art.Picture("Words/" + symbol.words, stage.IsPilot ? "symbol" : "words"));
+            content.Add(row);
+            string result = stage.IsPilot ? $"기호 {run.Published.Count}개로 업로드했어요." :
+                run.Publication == Judgment.Good ? "적합한 업로드" : "부적합한 업로드";
+            content.Add(Text(result, run.Publication == Judgment.Good ? "verdict good" : "verdict wrong", "upload-verdict"));
             var source = stage.FindPost(stage.trend.basePost);
             content.Add(Photo(source.media));
             AddQuote(content, source.id, "인용 원문");
@@ -299,66 +273,44 @@ namespace Kaoline
 
         private void BuildLetter(VisualElement content)
         {
-            var letter = stage.letter;
+            var letter = nav.Letter;
             content.Add(Text(letter.author, "detail-author"));
-            content.Add(Text("1일 차 · 멘션", "meta"));
-            content.Add(Picture("Words/" + letter.id, "words"));
+            content.Add(Text($"{stage.day}일 차 · {letter.time} · 멘션", "meta"));
+            content.Add(art.Picture("Words/" + letter.words, "words"));
             content.Add(Photo(letter.media));
             AddQuote(content, letter.link, "관련 게시물");
 
-            switch (run.ReplyJudgment)
+            var (face, grade) = run.Result(letter.id);
+            if (grade == Judgment.None)
             {
-                case Judgment.None:
-                    content.Add(Picker("공개 답장 보내기", Reply, SkipLetter));
-                    break;
-                case Judgment.Skipped:
-                    content.Add(Text("이 편지를 건너뛰었어요.", "verdict", "reply-verdict"));
-                    break;
-                default:
-                    var reply = Box("feedback reply-result");
-                    reply.Add(Text("내 답장", "meta"));
-                    reply.Add(Picture("Words/" + run.ReplyFace.id, "words"));
-                    var (label, reaction, style) = run.ReplyJudgment switch
-                    {
-                        Judgment.Super => ("슈퍼 정답", "♡♡", "good"),
-                        Judgment.Good => ("중간 정답", "♡", "partial"),
-                        _ => ("오답", "…?", "wrong")
-                    };
-                    reply.Add(Text(label + "  " + reaction, "verdict " + style, "reply-verdict"));
-                    if (run.ReplyJudgment == Judgment.Super)
-                        reply.Add(Photo(letter.media + "_after"));
-                    content.Add(reply);
-                    break;
+                content.Add(picker.Build(stage, false, nav.ReplyTo(letter), () => Reply(letter),
+                    stage.IsPilot ? null : SkipLetter));
+                return;
             }
-        }
+            if (grade == Judgment.Skipped)
+            {
+                content.Add(Text("이 편지를 건너뛰었어요.", "verdict", "reply-verdict"));
+                return;
+            }
 
-        private VisualElement Picker(string submitLabel, Action<string> submit, Action skip = null)
-        {
-            var compose = Box("compose");
-            compose.Add(Text("보낼 카오모지", "section-title"));
-            var grid = Box("face-grid");
-            string chosen = null;
-            var send = Control(submitLabel, () => submit(chosen), "primary", "submit-face");
-            send.SetEnabled(false);
-            foreach (var face in stage.faces)
+            var reply = Box("feedback reply-result");
+            reply.Add(Text("내 답장", "meta"));
+            reply.Add(art.Picture("Words/" + face.words, "words"));
+            var (label, reaction, style) = grade switch
             {
-                var button = Control(string.Empty, () =>
-                {
-                    chosen = face.id;
-                    foreach (var option in grid.Children())
-                        option.EnableInClassList("chosen", option.name == "face-" + chosen);
-                    send.SetEnabled(true);
-                }, "face", "face-" + face.id);
-                button.Add(Picture("Words/" + face.id, "face-words"));
-                grid.Add(button);
-            }
-            compose.Add(grid);
-            var actions = Box("compose-actions");
-            if (skip != null)
-                actions.Add(Control("건너뛰기", skip, "quiet", "skip-letter"));
-            actions.Add(send);
-            compose.Add(actions);
-            return compose;
+                Judgment.Super => ("슈퍼 정답", letter.superReaction, "good"),
+                Judgment.Good => (stage.IsPilot ? "정답" : "중간 정답", letter.goodReaction, "partial"),
+                _ => ("오답", letter.wrongReaction, "wrong")
+            };
+            var response = Box("reaction");
+            if (stage.IsPilot)
+                response.Add(Text(letter.author + "  " + reaction.text, "description fan-response"));
+            response.Add(Text(stage.IsPilot ? label : label + "  " + reaction.text,
+                "verdict " + style + (stage.IsPilot ? " stamp" : ""), "reply-verdict"));
+            reply.Add(response);
+            if (!string.IsNullOrEmpty(reaction.media))
+                reply.Add(Photo(reaction.media));
+            content.Add(reply);
         }
 
         private VisualElement Pair(Post basePost, Post attachment)
@@ -371,10 +323,11 @@ namespace Kaoline
 
         private Button ComparisonCard(string label, Post item)
         {
-            var card = Control(string.Empty, () => OpenQuote(item), "comparison-card");
+            var card = Control(string.Empty, null, "comparison-card", "compare-" + item.id);
+            card.clicked += () => OpenQuote(item, card);
             card.Add(Text(label, "meta"));
             card.Add(Text(item.author, "author"));
-            card.Add(Picture("Media/" + item.media, "comparison-image"));
+            card.Add(art.Picture("Media/" + item.media, "comparison-image"));
             return card;
         }
 
@@ -382,13 +335,17 @@ namespace Kaoline
         {
             var quoted = stage.FindPost(id);
             if (quoted != null)
-                content.Add(Control($"{label} · {quoted.author} · {quoted.time}   원문 보기", () => OpenQuote(quoted), "quote", "quote-" + id));
+            {
+                var link = Control($"{label} · {quoted.author} · {quoted.time}   원문 보기", null, "quote", "quote-" + id);
+                link.clicked += () => OpenQuote(quoted, link);
+                content.Add(link);
+            }
         }
 
         private Button Photo(string key)
         {
             var button = Control(string.Empty, () => ShowPhoto(key), "photo", "photo-" + key);
-            button.Add(Picture("Media/" + key, "photo-image"));
+            button.Add(art.Picture("Media/" + key, "photo-image"));
             button.Add(Text("확대", "zoom-label"));
             return button;
         }
@@ -420,16 +377,17 @@ namespace Kaoline
                 Navigate(Page.Compare, basis);
         }
 
-        private void Publish(string face)
+        private void Publish()
         {
-            publication = run.Publish(face);
-            if (publication != Judgment.None)
-                Navigate(Page.Published);
+            if (run.PublishSymbols(nav.Draft) == Judgment.None) return;
+            nav.Draft.Clear();
+            Navigate(Page.Published);
         }
 
-        private void Reply(string face)
+        private void Reply(Letter letter)
         {
-            if (run.Reply(face) != Judgment.None)
+            var choice = nav.ReplyTo(letter);
+            if (choice.Count == 1 && run.Reply(letter.id, choice[0]) != Judgment.None)
                 ShowReplyResult();
         }
 
@@ -441,15 +399,15 @@ namespace Kaoline
 
         private void ShowReplyResult()
         {
+            nav.ClearReply(nav.Letter);
             Navigate(Page.Letter);
             var reader = root.Q<ScrollView>("reader");
-            var verdict = reader.Q("reply-verdict");
-            reader.schedule.Execute(() => reader.ScrollTo(verdict)).ExecuteLater(1);
+            reader.schedule.Execute(() => reader.verticalScroller.value = reader.verticalScroller.highValue).ExecuteLater(1);
         }
 
         private void RequestEvening()
         {
-            if (run.PublishedFace != null)
+            if (run.Publication != Judgment.None)
             {
                 EnterEvening(false);
                 return;
@@ -459,11 +417,11 @@ namespace Kaoline
             dialog.Add(Text("저녁으로 넘어갈까요?", "section-title"));
             dialog.Add(Text("오늘 업로드를 건너뛰고 팬 편지를 열어요.", "description"));
             var actions = Box("compose-actions");
-            var cancel = Control("취소", CloseOverlay, "quiet", "cancel-evening");
+            var cancel = Control("취소", overlay.Close, "quiet", "cancel-evening");
             actions.Add(cancel);
             actions.Add(Control("저녁으로", () => EnterEvening(true), "primary", "confirm-evening"));
             dialog.Add(actions);
-            ShowOverlay(dialog, cancel);
+            overlay.Show(dialog, cancel);
         }
 
         private void EnterEvening(bool confirmed)
@@ -472,128 +430,48 @@ namespace Kaoline
                 return;
 
             anchor = null;
+            nav.Draft.Clear();
             SwitchTimeline(false);
         }
 
         private void SwitchTimeline(bool feed)
         {
-            if (showingFeed != feed)
-                feedScroll = null;
+            bool changed = showingFeed != feed;
             showingFeed = feed;
-            Navigate(feed ? Page.Feed : Page.Letter);
+            nav.Navigate(feed ? Page.Feed : Page.Letter);
+            Render(changed);
         }
 
-        private void Navigate(Page next, Post item = null)
+        private void Navigate(Page next, Post item = null, Letter letter = null)
         {
-            history.Clear();
-            page = next;
-            post = item;
+            nav.Navigate(next, item, letter);
             Render();
         }
 
-        private void OpenQuote(Post item)
+        private void OpenQuote(Post item, Button link)
         {
-            history.Push((page, post));
-            page = Page.Post;
-            post = item;
-            Render();
+            nav.OpenQuote(item, reader, link);
+            reader.RemoveFromHierarchy();
+            reader = BuildReader();
+            workspace.Add(reader);
+            reader.Q<Button>("back-to-quote").Focus();
         }
 
         private void ReturnFromQuote()
         {
-            (page, post) = history.Pop();
-            Render();
+            reader.RemoveFromHierarchy();
+            reader = nav.Return();
+            workspace.Add(reader);
         }
 
         private void ShowPhoto(string key)
         {
             var dialog = Box("photo-dialog");
-            var close = Control("닫기", CloseOverlay, "quiet close-photo", "close-photo");
+            var close = Control("닫기", overlay.Close, "quiet close-photo", "close-photo");
             dialog.Add(close);
-            dialog.Add(Picture("Media/" + key, "zoom-image"));
-            ShowOverlay(dialog, close);
+            dialog.Add(art.Picture("Media/" + key, "zoom-image"));
+            overlay.Show(dialog, close);
         }
 
-        private void ShowOverlay(VisualElement dialog, VisualElement focus)
-        {
-            previousFocus = root.panel.focusController.focusedElement as VisualElement;
-            root.ElementAt(0).SetEnabled(false);
-            overlay = Box("overlay");
-            overlay.name = "dialog-overlay";
-            overlay.RegisterCallback<ClickEvent>(evt =>
-            {
-                if (evt.target == overlay)
-                    CloseOverlay();
-            });
-            overlay.RegisterCallback<NavigationMoveEvent>(evt =>
-            {
-                var buttons = dialog.Query<Button>().ToList();
-                if (buttons.Count < 2)
-                    return;
-                foreach (var button in buttons)
-                {
-                    if (button != root.panel.focusController.focusedElement)
-                    {
-                        button.Focus();
-                        break;
-                    }
-                }
-                evt.StopPropagation();
-            }, TrickleDown.TrickleDown);
-            overlay.Add(dialog);
-            root.Add(overlay);
-            focus.Focus();
-        }
-
-        private void CloseOverlay()
-        {
-            if (overlay == null)
-                return;
-            overlay.RemoveFromHierarchy();
-            overlay = null;
-            root.ElementAt(0).SetEnabled(true);
-            previousFocus?.Focus();
-            previousFocus = null;
-        }
-
-        private Image Picture(string path, string className)
-        {
-            if (!artwork.TryGetValue(path, out var texture))
-            {
-                texture = Resources.Load<Texture2D>(ResourceRoot + path);
-                artwork.Add(path, texture);
-            }
-            var image = new Image { image = texture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-            AddClasses(image, className);
-            return image;
-        }
-
-        private static VisualElement Box(string classes)
-        {
-            var element = new VisualElement();
-            AddClasses(element, classes);
-            return element;
-        }
-
-        private static Label Text(string value, string classes, string name = null)
-        {
-            var label = new Label(value) { name = name, pickingMode = PickingMode.Ignore };
-            AddClasses(label, classes);
-            return label;
-        }
-
-        private static Button Control(string title, Action click, string classes, string name = null)
-        {
-            var button = new Button(click) { text = title, name = name };
-            button.AddToClassList("control");
-            AddClasses(button, classes);
-            return button;
-        }
-
-        private static void AddClasses(VisualElement element, string names)
-        {
-            foreach (var name in names.Split(' '))
-                element.AddToClassList(name);
-        }
     }
 }

@@ -42,8 +42,8 @@
 .meter-value { font-size: 23px; -unity-font-style: bold; }
 .meta { color: #6e5a7d; font-size: 14px; }
 .workspace { flex-direction: row; flex-grow: 1; min-height: 0; }
-.timeline { width: 35%; max-width: 415px; margin-right: 16px; }
-.reader { flex-grow: 1; min-width: 0; }
+.timeline { flex-shrink: 0; width: 35%; max-width: 415px; margin-right: 16px; }
+.reader { flex-grow: 1; flex-basis: 0; min-width: 0; }
 .tabs, .reader-heading {
     flex-shrink: 0;
     min-height: 54px;
@@ -93,10 +93,10 @@
 }
 .feed-card.current { background-color: #f3e7fa; border-color: #ac84c3; }
 .thumbnail { width: 84px; height: 64px; flex-shrink: 0; margin-right: 9px; background-color: #f0e8f5; border-radius: 6px; }
-.card-copy { flex-grow: 1; min-width: 0; }
-.author { font-size: 16px; -unity-font-style: bold; }
+.card-copy { flex-basis: 0; flex-grow: 1; min-width: 0; }
+.author { -unity-text-align: middle-left; font-size: 16px; -unity-font-style: bold; }
 .detail-author { font-size: 21px; -unity-font-style: bold; }
-.card-words { height: 26px; max-width: 170px; align-self: flex-start; }
+.card-words { height: 26px; width: 100%; max-width: 170px; align-self: flex-start; }
 .words { height: 42px; max-width: 450px; align-self: flex-start; margin: 5px 0; }
 .section-title { font-size: 22px; -unity-font-style: bold; white-space: normal; }
 .empty-title { margin: 24px 0 6px; font-size: 26px; -unity-font-style: bold; white-space: normal; }
@@ -161,3 +161,17 @@
 .photo-dialog { width: 76%; height: 76%; padding: 14px; }
 .zoom-image { flex-grow: 1; min-height: 0; }
 .close-photo { align-self: flex-end; margin-bottom: 8px; }
+
+.stage-selector { margin-right: 12px; }
+.title-content .stage-selector { align-self: flex-start; margin-top: 14px; }
+.symbol-row { flex-direction: row; flex-wrap: wrap; }
+.symbol { width: 74px; height: 30px; margin: 2px; }
+.reaction { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.fan-response { flex-shrink: 1; margin-right: 12px; }
+.stamp { padding: 3px 9px; border-radius: 7px; background-color: #fffaff; font-size: 17px; }
+.author, .meta { white-space: normal; }
+.narrow .wordmark { font-size: 22px; }
+.narrow .meter { min-width: 56px; }
+.narrow .phase { margin-left: 6px; }
+.feed-card .meta { -unity-text-align: middle-left; }
+.tabs { flex-wrap: wrap; }

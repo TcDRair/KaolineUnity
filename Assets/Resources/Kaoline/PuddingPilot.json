@@ -1,0 +1,372 @@
+{
+  "id": "pudding-pilot",
+  "order": 2,
+  "title": "푸딩 변형",
+  "version": "2026.12.24-1",
+  "day": 1,
+  "theme": "twitter",
+  "account": "@kao_kao",
+  "uploadTime": "10:35",
+  "rules": "pilot-v1",
+  "rewards": {
+    "upload": {
+      "followers": 40,
+      "suspicion": 0
+    },
+    "miss": {
+      "followers": 0,
+      "suspicion": 0
+    },
+    "bonus": 20,
+    "superReply": {
+      "followers": 15,
+      "suspicion": -5
+    },
+    "goodReply": {
+      "followers": 8,
+      "suspicion": -2
+    },
+    "wrongReply": {
+      "followers": -8,
+      "suspicion": 5
+    }
+  },
+  "posts": [
+    {
+      "id": "PT101",
+      "time": "09:02",
+      "author": "@푸딩^&창",
+      "link": "",
+      "reply": false,
+      "body": "■■… 🍮 (˶ᵔ ᵕ ᵔ˶)",
+      "media": "T101",
+      "likes": 186,
+      "words": "T101"
+    },
+    {
+      "id": "PT102",
+      "time": "09:17",
+      "author": "@단□추",
+      "link": "PT101",
+      "reply": false,
+      "body": "■■■ (╥﹏╥) …",
+      "media": "T102",
+      "likes": 47,
+      "words": "T102"
+    },
+    {
+      "id": "PT103",
+      "time": "09:25",
+      "author": "@포%포",
+      "link": "",
+      "reply": false,
+      "body": "■■!!! 🛒 (ﾉ◕ヮ◕)ﾉ✧",
+      "media": "T103",
+      "likes": 102,
+      "words": "T103"
+    },
+    {
+      "id": "PT104",
+      "time": "10:07",
+      "author": "@포%포",
+      "link": "PT103",
+      "reply": true,
+      "body": "🍮 … ♡",
+      "media": "F103_1",
+      "likes": 64,
+      "words": "T104"
+    },
+    {
+      "id": "PT105",
+      "time": "09:30",
+      "author": "@포%포",
+      "link": "PT103",
+      "reply": true,
+      "body": "🥔 !!! (≧▽≦)",
+      "media": "T105",
+      "likes": 214,
+      "words": "T105"
+    },
+    {
+      "id": "PT106",
+      "time": "09:43",
+      "author": "@모^모!",
+      "link": "PT101",
+      "reply": false,
+      "body": "■■… 🥄 ♡ ?",
+      "media": "T106",
+      "likes": 29,
+      "words": "T106"
+    },
+    {
+      "id": "PT107",
+      "time": "09:56",
+      "author": "@유#리",
+      "link": "PT102",
+      "reply": false,
+      "body": "… 🛒 → 🏠 (ง •̀ᴗ•́)ง",
+      "media": "T107",
+      "likes": 33,
+      "words": "T107"
+    },
+    {
+      "id": "PC101",
+      "time": "08:51",
+      "author": "@전파^&관측",
+      "link": "",
+      "reply": false,
+      "body": "■■… 👽 ? 03:14",
+      "media": "C101",
+      "likes": 38,
+      "words": "C101"
+    },
+    {
+      "id": "PN101",
+      "time": "08:48",
+      "author": "@고양^&콩",
+      "link": "",
+      "reply": false,
+      "body": "(=^･ω･^=) zZ",
+      "media": "N101",
+      "likes": 192,
+      "words": "N101"
+    },
+    {
+      "id": "PN102",
+      "time": "09:39",
+      "author": "@낮잠%전문",
+      "link": "",
+      "reply": false,
+      "body": "■■… Σ(°△°)",
+      "media": "N102",
+      "likes": 12,
+      "words": "N102"
+    }
+  ],
+  "trend": {
+    "title": "편의점 푸딩을 집에서 예쁘게 플레이팅",
+    "basePost": "PT101",
+    "attachedPost": "PT104",
+    "accepted": [
+      "LOVE",
+      "PUDDING"
+    ],
+    "response": "🍮 ♡ (ง •̀ᴗ•́)ง",
+    "wrongPost": "",
+    "wrongResponse": "",
+    "responseWords": "R1"
+  },
+  "letters": [
+    {
+      "id": "F101",
+      "author": "@단□추",
+      "link": "PT102",
+      "body": "@kao_kao (╥﹏╥) …",
+      "media": "F101",
+      "best": [
+        "COMFORT",
+        "LOVE"
+      ],
+      "good": [
+        "SAD"
+      ],
+      "words": "F101",
+      "time": "19:10",
+      "superReaction": {
+        "text": "덕분에 조금 기운이 났어요.",
+        "media": "F101_after"
+      },
+      "goodReaction": {
+        "text": "제 마음을 알아주셨네요.",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "아직은 웃기 힘들어요…",
+        "media": ""
+      }
+    },
+    {
+      "id": "F102",
+      "author": "@모^모!",
+      "link": "PT106",
+      "body": "@kao_kao (ง •̀ᴗ•́)ง ?",
+      "media": "F102",
+      "best": [
+        "JOIN",
+        "CHEER"
+      ],
+      "good": [
+        "SMILE",
+        "LOVE"
+      ],
+      "words": "F102",
+      "time": "19:17",
+      "superReaction": {
+        "text": "같이 꾸며 봐요!",
+        "media": "F102_after"
+      },
+      "goodReaction": {
+        "text": "응원 고마워요.",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "같이 해 보고 싶었는데…",
+        "media": ""
+      }
+    },
+    {
+      "id": "F103",
+      "author": "@포%포",
+      "link": "PT104",
+      "body": "@kao_kao Σ(°△°) !!! (≧▽≦)",
+      "media": "F103",
+      "best": [
+        "LAUGH",
+        "SURPRISE"
+      ],
+      "good": [
+        "CHEER"
+      ],
+      "words": "F103",
+      "time": "19:24",
+      "superReaction": {
+        "text": "이 가격이라니, 놀랍죠!",
+        "media": "F103_after"
+      },
+      "goodReaction": {
+        "text": "같이 기뻐해 줘서 고마워요.",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "별로 재미없었나요?",
+        "media": ""
+      }
+    },
+    {
+      "id": "F104",
+      "author": "@유#리",
+      "link": "PT107",
+      "body": "@kao_kao ♡♡ (ﾉ◕ヮ◕)ﾉ✧",
+      "media": "F104",
+      "best": [
+        "CHEER",
+        "JOIN"
+      ],
+      "good": [
+        "SMILE",
+        "LOVE"
+      ],
+      "words": "F104",
+      "time": "19:31",
+      "superReaction": {
+        "text": "다음엔 같이 사러 가요!",
+        "media": "F104_after"
+      },
+      "goodReaction": {
+        "text": "덕분에 더 신나요.",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "저만 신났나 봐요.",
+        "media": ""
+      }
+    },
+    {
+      "id": "F105",
+      "author": "@푸딩^&창",
+      "link": "PT101",
+      "body": "@kao_kao ( ˘͈ ᵕ ˘͈ ) ♡",
+      "media": "F105",
+      "best": [
+        "LOVE",
+        "COMFORT"
+      ],
+      "good": [
+        "SMILE"
+      ],
+      "words": "F105",
+      "time": "19:38",
+      "superReaction": {
+        "text": "마음이 전해졌네요!",
+        "media": "F105_after"
+      },
+      "goodReaction": {
+        "text": "웃어 줘서 기뻐요.",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "부담스러웠나요?",
+        "media": ""
+      }
+    }
+  ],
+  "faces": [
+    {
+      "id": "SMILE",
+      "body": "(^_^)",
+      "tone": "무난한 미소",
+      "words": "SMILE"
+    },
+    {
+      "id": "CHEER",
+      "body": "(ﾉ◕ヮ◕)ﾉ✧",
+      "tone": "함께 기뻐하기",
+      "words": "CHEER"
+    },
+    {
+      "id": "JOIN",
+      "body": "(ง •̀ᴗ•́)ง",
+      "tone": "함께 하기·시도 응원",
+      "words": "JOIN"
+    },
+    {
+      "id": "COMFORT",
+      "body": "(っ´ω｀)ﾉ",
+      "tone": "토닥이기",
+      "words": "COMFORT"
+    },
+    {
+      "id": "SAD",
+      "body": "(｡•́︿•̀｡)",
+      "tone": "같이 아쉬워하기",
+      "words": "SAD"
+    },
+    {
+      "id": "LAUGH",
+      "body": "(≧▽≦)",
+      "tone": "장난에 웃기",
+      "words": "LAUGH"
+    },
+    {
+      "id": "SURPRISE",
+      "body": "Σ(°△°)",
+      "tone": "같이 놀라기",
+      "words": "SURPRISE"
+    },
+    {
+      "id": "LOVE",
+      "body": "(♡˙︶˙♡)",
+      "tone": "다정하게 화답",
+      "words": "LOVE"
+    },
+    {
+      "id": "COLD",
+      "body": "(¬_¬)",
+      "tone": "못마땅해하기",
+      "words": "COLD"
+    },
+    {
+      "id": "ANGRY",
+      "body": "(＃｀д´)ﾉ",
+      "tone": "화를 내기",
+      "words": "ANGRY"
+    },
+    {
+      "id": "PUDDING",
+      "body": "🍮",
+      "tone": "푸딩",
+      "emoji": true,
+      "words": "PUDDING"
+    }
+  ]
+}

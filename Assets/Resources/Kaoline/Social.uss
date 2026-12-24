@@ -80,3 +80,57 @@
 .social.compact-view .compact-avatar { display: flex; width: 36px; height: 36px; margin-right: 9px; }
 .social .post-actions .post-link { min-width: 116px; }
 .social .comment .post-actions .post-link { min-width: 86px; }
+
+.layout-picker {
+    flex-direction: row;
+    align-self: flex-start;
+    padding: 3px;
+    background-color: #f0eaf8;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+.header .layout-picker { align-self: center; margin: 0 14px; }
+.layout-option {
+    min-width: 40px; min-height: 34px; padding: 3px 9px;
+    background-color: transparent; border-color: transparent;
+    color: #573d78; border-radius: 8px; -unity-font-style: bold;
+}
+.layout-option:hover { background-color: #e2d7f6; }
+.layout-option.active { color: white; background-color: #6540a7; }
+.layout-option:focus { border-color: #ae90e2; }
+.layout-help { margin: 7px 0 18px; }
+.compact-view .header-version { display: none; }
+.compact-view .header .layout-picker { margin: 0 8px; }
+.compact-view .header .layout-option { min-width: 35px; }
+
+/* C keeps the composer and the thread intact. Only feed rows use side photos. */
+.social.dense .game { padding-top: 14px; padding-bottom: 14px; }
+.social.dense .header { min-height: 64px; padding: 6px 16px; margin-bottom: 12px; }
+.dense .wordmark { font-size: 24px; }
+.dense .meter { flex-direction: row; align-items: center; }
+.dense .meter-value { margin-left: 7px; font-size: 19px; }
+.dense .tabs { height: 50px; min-height: 50px; padding: 4px 14px; }
+.dense .feed-scroll { margin-bottom: 0; }
+.dense .dense-row { padding: 9px 18px; }
+.dense .dense-row .byline { height: 24px; }
+.dense .dense-row .read-body {
+    padding: 0; margin: 0; min-height: 35px; align-self: flex-start;
+    background-color: transparent; border-color: transparent;
+}
+.dense .read-body:hover, .dense .read-body:focus { background-color: #efe7ff; border-color: #c5afe8; }
+.dense .dense-row .words { margin: 0; }
+.dense .dense-row .quote { margin: 0; min-height: 27px; padding: 1px 6px; }
+.dense .dense-row .post-actions { margin-top: 3px; flex-grow: 1; align-items: flex-end; }
+.dense .dense-row .post-link { min-width: 92px; margin-right: 0; }
+.dense .dense-row .photo { width: 226px; height: 128px; margin: 0 0 0 18px; flex-shrink: 0; align-self: center; }
+.dense .dense-row .photo-image { height: 126px; }
+.dense.compact-view .dense-row .photo { width: 194px; height: 110px; }
+.dense.compact-view .dense-row .photo-image { height: 108px; }
+.anchor-preview { padding: 0; margin-right: 10px; width: 62px; height: 36px; overflow: hidden; }
+.anchor-image { width: 60px; height: 34px; }
+.dense .profile .portrait { height: 184px; }
+.pinned-post { margin-top: 12px; }
+.dense .pin-link { margin-top: 5px; padding: 5px; align-items: flex-start; }
+.dense .pin-link .author { font-size: 15px; }
+.pin-words { height: 28px; width: 100%; margin: 2px 0; }
+.pin-image { height: 98px; width: 100%; }

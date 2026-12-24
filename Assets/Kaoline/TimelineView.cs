@@ -13,6 +13,9 @@ namespace Kaoline
         private readonly StageArt art;
         private readonly PuddingRun run;
         private readonly bool social;
+        private readonly bool dense;
+        private Button preview;
+        private Post pinned;
         private Label selection;
         private Button cancel;
         private Button draft;
@@ -21,11 +24,12 @@ namespace Kaoline
         public VisualElement Panel { get; private set; }
         public ScrollView Scroll { get; private set; }
 
-        public TimelineView(StageArt art, PuddingRun run, bool social)
+        public TimelineView(StageArt art, PuddingRun run, bool social, bool dense)
         {
             this.art = art;
             this.run = run;
             this.social = social;
+            this.dense = dense;
         }
 
         public void Build(bool showFeed, Action<bool> switchTab, Action cancelConnection, Action openDraft,
@@ -41,6 +45,11 @@ namespace Kaoline
             draft = Control("초안 보기", openDraft, "quiet compact", "open-draft");
             tabs.Add(feed);
             tabs.Add(inbox);
+            if (dense)
+            {
+                preview = Control("", () => openPost(pinned), "anchor-preview", "anchor-preview");
+                tabs.Add(preview);
+            }
             tabs.Add(selection);
             tabs.Add(cancel);
             tabs.Add(draft);
@@ -64,8 +73,19 @@ namespace Kaoline
                     var body = row.Q("body");
                     var words = art.Picture("Words/" + item.words, "words");
                     words.style.width = 33f * words.image.width / words.image.height;
-                    body.Add(words);
-                    body.Add(photo(item.media));
+                    if (dense)
+                    {
+                        row.AddToClassList("dense-row");
+                        var text = Control("", () => openPost(item), "read-body", "body-" + item.id);
+                        text.Add(words);
+                        body.Add(text);
+                        row.Add(photo(item.media));
+                    }
+                    else
+                    {
+                        body.Add(words);
+                        body.Add(photo(item.media));
+                    }
                     if (!string.IsNullOrEmpty(item.link))
                     {
                         var source = run.Stage.FindPost(item.link);
@@ -87,12 +107,44 @@ namespace Kaoline
             }
         }
 
+        public string FirstVisible()
+        {
+            if (Scroll == null || Scroll.contentViewport.worldBound.height <= 0) return null;
+            foreach (var row in Scroll.contentContainer.Children())
+                if (row.worldBound.yMax > Scroll.contentViewport.worldBound.yMin)
+                    return row.name;
+            return null;
+        }
+
+        public void RestoreFirst(string name)
+        {
+            if (name == null || Scroll == null) return;
+            var scroll = Scroll;
+            var row = scroll.Q(name);
+            if (row == null) return;
+            void Restore(GeometryChangedEvent evt)
+            {
+                if (row.layout.height <= 0) return;
+                row.UnregisterCallback<GeometryChangedEvent>(Restore);
+                scroll.schedule.Execute(() => scroll.scrollOffset = new Vector2(0, row.layout.y));
+            }
+            row.RegisterCallback<GeometryChangedEvent>(Restore);
+        }
+
         // Selection changes never replace the scroll view or insert content above it.
         public void Refresh(Post anchor, Message current, bool miss = false)
         {
             bool picking = anchor != null;
+            if (dense)
+            {
+                pinned = anchor;
+                preview.Clear();
+                preview.style.display = picking ? DisplayStyle.Flex : DisplayStyle.None;
+                if (picking) preview.Add(art.Picture("Media/" + anchor.media, "anchor-image"));
+            }
             selection.style.display = cancel.style.display = picking ? DisplayStyle.Flex : DisplayStyle.None;
             selection.text = picking ? (miss ? "이어지지 않아요. 다른 글을 골라보세요 · " : "근거 1/2 · ") + anchor.author : "";
+            if (picking && dense) selection.text += "  " + anchor.time;
             inbox.style.display = picking || !run.IsEvening ? DisplayStyle.None : DisplayStyle.Flex;
             inbox.text = $"댓글 {run.Answered}/{run.Stage.letters.Length}";
             draft.style.display = run.HasDraft && !picking ? DisplayStyle.Flex : DisplayStyle.None;

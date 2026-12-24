@@ -68,20 +68,19 @@ def main():
     args = parser.parse_args()
     for build in (args.windows, args.webgl):
         result = (build / 'results.txt').read_text(encoding='utf-8')
-        if not all(f'{key} Succeeded 0 errors' in result for key in 'AB'):
-            raise ValueError(f'Unverified build pair in {build}')
+        if not result.startswith('ABC Succeeded 0 errors '):
+            raise ValueError(f'Unverified comparison build in {build}')
     args.output.mkdir(exist_ok=False, parents=True)
     hashes = {}
-    for variant in 'AB':
-        label = 'P2.2' + variant
-        web = args.output / ('Kaoline-' + label + '-WebGL')
-        win = args.output / ('Kaoline-' + label + '-Windows')
-        package_web(args.webgl / variant, web, label)
-        package_windows(args.windows / variant, win)
-        for folder in [web, win]:
-            file = archive(folder)
-            hashes[file.name] = sha256(file.read_bytes()).hexdigest()
-            print(file, file.stat().st_size, flush=True)
+    label = 'P2.3-ABC'
+    web = args.output / ('Kaoline-' + label + '-WebGL')
+    win = args.output / ('Kaoline-' + label + '-Windows')
+    package_web(args.webgl / 'ABC', web, label)
+    package_windows(args.windows / 'ABC', win)
+    for folder in [web, win]:
+        file = archive(folder)
+        hashes[file.name] = sha256(file.read_bytes()).hexdigest()
+        print(file, file.stat().st_size, flush=True)
     (args.output / 'SHA256SUMS.txt').write_text(
         ''.join(f'{digest}  {name}\n' for name, digest in sorted(hashes.items())), encoding='utf-8')
 

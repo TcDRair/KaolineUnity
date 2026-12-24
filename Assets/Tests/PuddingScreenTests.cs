@@ -25,11 +25,11 @@ namespace Kaoline.Tests
             root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
         }
 
-        private void StartLayout(bool social)
+        private void StartLayout(string layout)
         {
-            Object.FindAnyObjectByType<PuddingGame>().PreviewLayout(social);
+            Press("layout-" + layout);
             Assert.That(root.Q("select-stage"), Is.Null);
-            Assert.That(root.Q<Label>("version").text, Does.StartWith(social ? "P2.2B" : "P2.2A"));
+            Assert.That(root.Q<Label>("version").text, Does.StartWith("P2.3 · " + layout));
             Press("start-run");
             Assert.That(root.Q("select-stage"), Is.Null);
             Assert.That(root.Q("post-PT104"), Is.Not.Null);
@@ -39,15 +39,17 @@ namespace Kaoline.Tests
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         // Test the player's input routing independently of the direct UI Toolkit submissions below.
         [UnityTest]
-        public IEnumerator WindowsPointerAndKeyboardCompleteBothLayouts()
+        public IEnumerator WindowsPointerAndKeyboardCompleteAllLayouts()
         {
             var mouse = InputSystem.AddDevice<Mouse>();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             try
             {
-                foreach (bool social in new[] { false, true })
+                foreach (string layout in new[] { "A", "B", "C" })
                 {
-                    Object.FindAnyObjectByType<PuddingGame>().PreviewLayout(social);
+                    if (root.Q("start-run") == null) yield return Load();
+                    bool social = layout != "A";
+                    yield return Click("layout-" + layout);
                     yield return Click("start-run");
                     foreach (string id in new[] { "PT104", "PT101" })
                     {
@@ -110,12 +112,14 @@ namespace Kaoline.Tests
 #endif
 
         [UnityTest]
-        public IEnumerator StableFeedInBothLayouts()
+        public IEnumerator StableFeedInAllLayouts()
         {
-            foreach (bool social in new[] { false, true })
+            foreach (string layout in new[] { "A", "B", "C" })
             foreach (float position in new[] { 0f, 0.5f, 1f })
             {
-                StartLayout(social);
+                if (root.Q("start-run") == null) yield return Load();
+                bool social = layout != "A";
+                StartLayout(layout);
                 yield return null;
                 yield return null;
                 var scroll = root.Q<ScrollView>("timeline");
@@ -165,11 +169,13 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
-        public IEnumerator BothLayoutsRetainDraftRepliesAndFinishWithSameScore()
+        public IEnumerator AllLayoutsRetainDraftRepliesAndFinishWithSameScore()
         {
-            foreach (bool social in new[] { false, true })
+            foreach (string layout in new[] { "A", "B", "C" })
             {
-                StartLayout(social);
+                if (root.Q("start-run") == null) yield return Load();
+                bool social = layout != "A";
+                StartLayout(layout);
                 if (social)
                 {
                     Press("toggle-portrait");
@@ -248,9 +254,128 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
+        public IEnumerator SwitchingFeedKeepsTheVisiblePost()
+        {
+            StartLayout("B");
+            yield return null;
+            yield return null;
+            var scroll = root.Q<ScrollView>("timeline");
+            var post = root.Q("post-PT106");
+            scroll.scrollOffset = new Vector2(0, post.layout.y + 20);
+            yield return null;
+            Press("connect-PT106");
+            Press("layout-C");
+            for (int i = 0; i < 5; i++) yield return null;
+            scroll = root.Q<ScrollView>("timeline");
+            post = root.Q("post-PT106");
+            Assert.That(post.worldBound.yMin, Is.EqualTo(scroll.contentViewport.worldBound.yMin).Within(2));
+            Assert.That(root.Q("open-anchor"), Is.Not.Null);
+            Press("body-PT106");
+            Press("back-to-feed");
+            Press("layout-A");
+            Assert.That(root.Q<Label>("anchor-label").text, Does.Contain("1/2"));
+            Press("cancel-connection");
+            Press("layout-C");
+            Assert.That(root.Q("open-anchor"), Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator SwitchingLayoutsKeepsOneRun()
+        {
+            StartLayout("A");
+            Press("post-PT104");
+            Press("start-connection");
+            Press("layout-B");
+            Assert.That(root.Q<Label>("anchor-label").text, Does.Contain("1/2"));
+            Press("layout-C");
+            Press("anchor-preview");
+            Press("back-to-feed");
+            Press("connect-PT101");
+            Press("face-LOVE");
+            Press("compare-PT104");
+            Press("layout-A");
+            Press("back-to-quote");
+            Assert.That(root.Q("symbols").childCount, Is.EqualTo(1));
+            Press("layout-B");
+            Press("submit-face");
+            Press("layout-C");
+            Assert.That(root.Q<Label>("followers").text, Is.EqualTo("60"));
+            Press("open-evening");
+            Press("letter-F105");
+            Press("face-LOVE");
+            Press("layout-A");
+            Assert.That(root.Q("face-LOVE").ClassListContains("chosen"), Is.True);
+            Press("layout-B");
+            Press("submit-face");
+            Press("layout-C");
+            Assert.That(root.Q<Label>("progress").text, Does.Contain("1/5"));
+            Assert.That(root.Q<Label>("followers").text, Is.EqualTo("75"));
+            Assert.That(root.Q("submit-face"), Is.Null);
+            Press("layout-A");
+            Assert.That(root.Q("reply-verdict"), Is.Not.Null);
+            Press("letter-F101");
+            Press("face-COMFORT");
+            Press("layout-C");
+            Assert.That(root.Q("face-COMFORT").ClassListContains("chosen"), Is.True);
+            Press("layout-B");
+            Press("submit-face");
+            Assert.That(root.Q<Label>("progress").text, Does.Contain("2/5"));
+            Assert.That(root.Q<Label>("followers").text, Is.EqualTo("90"));
+            yield return null;
+        }
+
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator CompactFeedFitsAndKeepsSelectionAtMeetingSizes()
+        {
+            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var original = panel.targetTexture;
+            StartLayout("C");
+            Press("connect-PT104");
+            foreach (var (width, height) in new[] { (1280, 800), (1280, 720), (960, 600), (800, 600), (1920, 1080) })
+            {
+                var target = new RenderTexture(width, height, 24);
+                try
+                {
+                    panel.targetTexture = target;
+                    for (int i = 0; i < 5; i++) yield return null;
+                    var view = root.Q<ScrollView>("timeline").contentViewport.worldBound;
+                    int count = 0;
+                    foreach (var row in root.Query(className: "dense-row").ToList())
+                    {
+                        if (row.worldBound.yMax <= view.yMax + 1 && row.worldBound.yMin >= view.yMin - 1) count++;
+                        Assert.That(row.Q("links").worldBound.xMax, Is.LessThanOrEqualTo(row.Q(className: "photo").worldBound.xMin));
+                    }
+                    Debug.Log($"Feed C {width}x{height}: {count} rows, {view.height:F0} high, first {root.Q("post-PT104").layout.height:F0}");
+                    foreach (string id in new[] { "layout-A", "layout-B", "layout-C", "open-evening", "anchor-preview", "connect-PT104" })
+                        Assert.That(root.worldBound.Contains(root.Q(id).worldBound.center), Is.True, id);
+                    string folder = System.Environment.GetEnvironmentVariable("KAOLINE_CAPTURE_DIR");
+                    if (!string.IsNullOrEmpty(folder))
+                    {
+                        var prior = RenderTexture.active;
+                        RenderTexture.active = target;
+                        var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+                        image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                        RenderTexture.active = prior;
+                        System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, $"C-{width}x{height}.png"), image.EncodeToPNG());
+                        Object.Destroy(image);
+                    }
+                    Assert.That(count, Is.GreaterThanOrEqualTo(4));
+                }
+                finally
+                {
+                    panel.targetTexture = original;
+                    target.Release();
+                    Object.Destroy(target);
+                }
+            }
+        }
+#endif
+
+        [UnityTest]
         public IEnumerator FullDraftCanBeEditedAndSubmitted()
         {
-            StartLayout(true);
+            StartLayout("B");
             OpenDraft(true);
             for (int i = 0; i < 30; i++) Press("face-PUDDING");
             yield return null;

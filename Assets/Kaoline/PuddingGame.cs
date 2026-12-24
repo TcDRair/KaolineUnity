@@ -7,11 +7,10 @@ namespace Kaoline
     public sealed class PuddingGame : MonoBehaviour
     {
         private const string ResourceRoot = "Kaoline/";
-#if KAOLINE_BASELINE
-        private bool social = false;
-#else
-        private bool social = true;
-#endif
+        private enum Layout { A, B, C }
+        private Layout layout = Layout.B;
+        private bool social => layout != Layout.A;
+        private bool dense => layout == Layout.C;
         private PuddingStage stage;
         private PuddingRun run;
         private ReaderNavigation nav;
@@ -25,7 +24,8 @@ namespace Kaoline
         private Post anchor, attached;
         private bool showingFeed;
         private bool portrait = true;
-        private string BuildId => $"P2.2{(social ? "B" : "A")} · {stage.version}";
+        private Letter conversation;
+        private string BuildId => $"P2.3 · {layout} · {stage.version}";
 
         private void Start()
         {
@@ -53,15 +53,48 @@ namespace Kaoline
             if (panelSettings != null) Destroy(panelSettings);
         }
 
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
-        // QA exercises both layouts. Meeting players only use their compiled layout.
-        public void PreviewLayout(bool useSocial)
+        private VisualElement LayoutPicker(bool title)
         {
-            social = useSocial;
-            overlay.Close();
-            ShowTitle();
+            var group = Box("layout-picker");
+            void Add(Layout option, string label)
+            {
+                var button = Control(title ? $"{option}  {label}" : option.ToString(),
+                    () => SwitchLayout(option, title), "layout-option", "layout-" + option);
+                button.tooltip = label;
+                button.EnableInClassList("active", layout == option);
+                group.Add(button);
+            }
+            Add(Layout.A, "목록");
+            Add(Layout.B, "피드");
+            Add(Layout.C, "압축 피드");
+            return group;
         }
-#endif
+
+        private void SwitchLayout(Layout next, bool title)
+        {
+            if (layout == next) return;
+            layout = next;
+            if (title)
+            {
+                ShowTitle();
+                return;
+            }
+
+            // Keep the run and its drafts. A post ID survives the change in row heights.
+            var first = showingFeed ? timeline.FirstVisible() : null;
+            record.Add("layout", layout.ToString());
+            nav.InvalidateViews();
+            if (social && nav.Page == Page.Post && nav.Post == anchor && !nav.CanReturn)
+                nav.Navigate(Page.Feed);
+            if (!social && nav.Page == Page.Feed && anchor != null)
+                nav.Navigate(Page.Post, anchor);
+            if (!social && nav.Page == Page.Letter) conversation = nav.Letter;
+            BuildGame();
+            BuildTimeline();
+            RenderPage();
+            timeline.RestoreFirst(first);
+            header.Q<Button>("layout-" + layout).Focus();
+        }
 
         private void ShowTitle()
         {
@@ -71,6 +104,8 @@ namespace Kaoline
             var intro = Box("title-content");
             intro.Add(Text("카오라인", "game-title"));
             intro.Add(Text("낮에는 두 글을 이어 유행을 찾고, 밤에는 내 게시물에 달린 팬 댓글에 답하세요.", "intro-copy"));
+            intro.Add(LayoutPicker(true));
+            intro.Add(Text("플레이 중에도 화면을 바꿀 수 있어요.", "meta layout-help"));
             var start = Control("시작하기", StartRun, "primary title-action", "start-run");
             intro.Add(start);
             intro.Add(Text(BuildId, "meta version", "version"));
@@ -82,13 +117,23 @@ namespace Kaoline
 
         private void StartRun()
         {
-            root.Clear();
             run = new PuddingRun(stage);
             nav = new ReaderNavigation(stage.letters[0]);
-            timeline = new TimelineView(art, run, social);
             record = new PlayRecord(BuildId, stage.id);
             record.Add("start", stage.rules);
             anchor = attached = null;
+            conversation = null;
+            BuildGame();
+            SwitchTimeline(true);
+            timeline.Panel.Q<Button>("feed-tab").Focus();
+        }
+
+        private void BuildGame()
+        {
+            root.Clear();
+            root.EnableInClassList("social", social);
+            root.EnableInClassList("dense", dense);
+            timeline = new TimelineView(art, run, social, dense);
             reader = null;
             var game = Box("game");
             header = Box("header");
@@ -99,8 +144,6 @@ namespace Kaoline
             if (social) workspace.Add(BuildProfile());
             RefreshHeader();
             UpdateLayout();
-            SwitchTimeline(true);
-            timeline.Panel.Q<Button>("feed-tab").Focus();
         }
 
         private void UpdateLayout()
@@ -129,7 +172,28 @@ namespace Kaoline
             profile.Add(Text(stage.account, "author"));
             profile.Add(Text("내 프로필", "meta"));
             profile.Add(toggle);
+            if (dense)
+            {
+                var pin = Box("pinned-post");
+                pin.name = "pinned-post";
+                profile.Add(pin);
+            }
             return profile;
+        }
+
+        private void RefreshFeed(Message active, bool miss = false)
+        {
+            timeline.Refresh(anchor, active, miss);
+            if (!dense) return;
+            var pin = workspace.Q("pinned-post");
+            pin.Clear();
+            if (anchor == null) return;
+            pin.Add(Text("선택한 근거", "meta"));
+            var button = Control("", () => Navigate(Page.Post, anchor), "pin-link", "open-anchor");
+            button.Add(Text($"{anchor.author}  ·  {anchor.time}", "author"));
+            button.Add(art.Picture("Words/" + anchor.words, "pin-words"));
+            button.Add(art.Picture("Media/" + anchor.media, "pin-image"));
+            pin.Add(button);
         }
 
         private void RefreshHeader()
@@ -141,6 +205,7 @@ namespace Kaoline
             brand.Add(Text(stage.day + (run.IsEvening ? "일 차 · 밤" : "일 차 · 낮"), "phase"));
             brand.Add(Text(BuildId, "meta header-version", "version"));
             header.Add(brand);
+            header.Add(LayoutPicker(false));
             var status = Box("status");
             status.Add(Meter("팔로워", run.Followers, "followers"));
             status.Add(Meter("의심도", run.Suspicion, "suspicion"));
@@ -166,27 +231,39 @@ namespace Kaoline
         private void SwitchTimeline(bool feed)
         {
             showingFeed = feed;
+            BuildTimeline();
+            Navigate(feed ? Page.Feed : Page.Letter);
+        }
+
+        private void BuildTimeline()
+        {
             timeline.Panel?.RemoveFromHierarchy();
-            if (feed || !social)
+            if (showingFeed || !social)
             {
-                timeline.Build(feed, SwitchTimeline, CancelConnection, () => Navigate(Page.Draft),
+                timeline.Build(showingFeed, SwitchTimeline, CancelConnection, () => Navigate(Page.Draft),
                     post => Navigate(Page.Post, post), PickPost, letter => Navigate(Page.Letter, letter: letter),
                     () => Navigate(Page.Published), Photo);
                 workspace.Insert(0, timeline.Panel);
             }
-            Navigate(feed ? Page.Feed : Page.Letter);
         }
 
         private void Navigate(Page page, Post post = null, Letter letter = null)
         {
             nav.Navigate(page, post, letter);
+            if (letter != null) conversation = letter;
+            RenderPage();
+        }
+
+        private void RenderPage()
+        {
+            var page = nav.Page;
             reader?.RemoveFromHierarchy();
             reader = null;
             if (showingFeed || !social)
             {
                 timeline.Panel.style.display = social && page != Page.Feed ? DisplayStyle.None : DisplayStyle.Flex;
-                Message active = page == Page.Letter ? nav.Letter : post;
-                timeline.Refresh(anchor, active);
+                Message active = page == Page.Letter ? nav.Letter : nav.Post;
+                RefreshFeed(active);
             }
             if (social && page == Page.Feed) return;
             SetReader(BuildReader());
@@ -262,7 +339,7 @@ namespace Kaoline
         {
             anchor = item;
             record.Add("first", item.id);
-            if (social && nav.Page == Page.Feed) timeline.Refresh(anchor, null);
+            if (social && nav.Page == Page.Feed) RefreshFeed(null);
             else if (social) BackToFeed();
             else
             {
@@ -275,7 +352,7 @@ namespace Kaoline
         {
             anchor = null;
             bool fromHeader = root.panel.focusController.focusedElement == timeline.Panel.Q("cancel-connection");
-            if (social && nav.Page == Page.Feed) timeline.Refresh(null, null);
+            if (social && nav.Page == Page.Feed) RefreshFeed(null);
             else Navigate(nav.Page, nav.Post);
             if (fromHeader || root.panel.focusController.focusedElement == null)
                 timeline.Panel.Q<Button>("feed-tab").Focus();
@@ -289,7 +366,7 @@ namespace Kaoline
             if (result == Connection.Invalid) return;
             if (social && result == Connection.Miss && nav.Page == Page.Feed)
             {
-                timeline.Refresh(anchor, null, true);
+                RefreshFeed(null, true);
                 return;
             }
             var basis = anchor;
@@ -421,6 +498,7 @@ namespace Kaoline
             foreach (var source in post.Sources)
                 AddQuote(parent.Q("links"), source.id, "근거");
             content.Add(parent);
+            System.Action restoreConversation = null;
             foreach (var letter in post.Comments)
             {
                 var row = timeline.SocialRow(letter.avatar, letter.author, letter.time, "comment-" + letter.id);
@@ -435,10 +513,16 @@ namespace Kaoline
                 content.Add(row);
                 toggle.text = run.Result(letter.id).grade != Judgment.None ? "답장 완료 · 대화 보기" : "답글 쓰기";
                 detail.style.display = DisplayStyle.None;
-                toggle.clicked += () =>
+                void ToggleConversation()
                 {
                     bool answered = run.Result(letter.id).grade != Judgment.None;
                     bool open = detail.style.display.value == DisplayStyle.None;
+                    if (open)
+                    {
+                        conversation = letter;
+                        nav.SelectLetter(letter);
+                    }
+                    else if (conversation == letter) conversation = null;
                     if (open && !answered)
                     {
                         // Preserve each unsent selection, but expose only one composer at a time.
@@ -459,8 +543,12 @@ namespace Kaoline
                         detail.Add(answered ? ReactionView(letter) : ReplyPicker(letter));
                         Reveal(detail.ElementAt(0));
                     }
-                };
+                }
+                toggle.clicked += ToggleConversation;
+                if (conversation == letter) restoreConversation = ToggleConversation;
             }
+            // Opening a composer closes its siblings, so all five rows must exist first.
+            restoreConversation?.Invoke();
         }
 
         private void Reply(Letter letter)
@@ -575,7 +663,7 @@ namespace Kaoline
             reader.Q<Button>("back-to-quote").Focus();
         }
 
-        private void ReturnFromQuote() => SetReader(nav.Return());
+        private void ReturnFromQuote() => SetReader(nav.Return(BuildReader));
 
         private void ShowPhoto(string key)
         {

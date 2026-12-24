@@ -29,7 +29,7 @@
     margin-bottom: 16px;
 }
 
-.brand, .status, .tabs, .selection, .reader-heading, .compose-actions {
+.brand, .status, .tabs, .reader-heading, .compose-actions {
     flex-direction: row;
     align-items: center;
 }
@@ -78,8 +78,6 @@
 .compact { min-height: 30px; font-size: 14px; padding: 3px 8px; }
 .tab { margin-right: 8px; border-color: transparent; background-color: transparent; }
 .tab.active { background-color: #eee1f6; color: #4e2e69; -unity-font-style: bold; }
-.selection { margin: 8px 10px 0; padding: 6px 8px; background-color: #f3e6f8; border-radius: 9px; justify-content: space-between; }
-.selection-label { flex-shrink: 1; font-size: 14px; white-space: normal; }
 
 .feed-card {
     flex-direction: row;
@@ -162,8 +160,6 @@
 .zoom-image { flex-grow: 1; min-height: 0; }
 .close-photo { align-self: flex-end; margin-bottom: 8px; }
 
-.stage-selector { margin-right: 12px; }
-.title-content .stage-selector { align-self: flex-start; margin-top: 14px; }
 .symbol-row { flex-direction: row; flex-wrap: wrap; }
 .symbol { width: 74px; height: 30px; margin: 2px; }
 .reaction { flex-direction: row; align-items: center; flex-wrap: wrap; }
@@ -174,4 +170,16 @@
 .narrow .meter { min-width: 56px; }
 .narrow .phase { margin-left: 6px; }
 .feed-card .meta { -unity-text-align: middle-left; }
-.tabs { flex-wrap: wrap; }
+.tabs { height: 56px; min-height: 56px; flex-wrap: nowrap; }
+.tabs .control { flex-shrink: 0; }
+.selection-label { flex-grow: 1; flex-shrink: 1; margin-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #684288; }
+.feed-card.post-selected { background-color: #f0e5ff; border-color: #764bad; }
+.feed-card.published-card { background-color: #f6f1fd; border-color: #c8b2e5; -unity-text-align: middle-left; }
+.mini-symbol { height: 23px; width: 52px; margin-right: 3px; }
+.version { margin-top: 14px; }
+.header-version { margin-left: 16px; font-size: 13px; }
+.reply-result .avatar { width: 28px; height: 28px; }
+.reply-result .byline { margin-top: 6px; }
+
+.published-card .description { font-size: 14px; }
+.published-card .thumbnail { width: 68px; }

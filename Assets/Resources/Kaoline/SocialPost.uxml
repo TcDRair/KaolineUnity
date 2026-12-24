@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Pudding.uss" />
+    <Style src="Social.uss" />
+    <ui:VisualElement name="post" class="social-post">
+        <ui:Image name="avatar" class="avatar" picking-mode="Ignore" />
+        <ui:VisualElement class="social-copy">
+            <ui:VisualElement class="byline">
+                <ui:Label name="author" text="@포%포" class="author" />
+                <ui:Label name="time" text="10:07" class="meta" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body" />
+            <ui:VisualElement name="links" class="post-actions" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

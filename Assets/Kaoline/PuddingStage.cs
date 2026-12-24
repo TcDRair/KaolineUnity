@@ -1,12 +1,11 @@
 using System;
-using UnityEngine;
 
 namespace Kaoline
 {
     [Serializable]
     public sealed class PuddingStage
     {
-        public string id, title, version, theme, account, uploadTime, rules;
+        public string id, title, version, theme, account, avatar, uploadTime, rules;
         public int order, day;
         public Rewards rewards;
         public Post[] posts;
@@ -14,8 +13,7 @@ namespace Kaoline
         public Trend trend;
         public Face[] faces;
 
-        public bool IsPilot => rules == "pilot-v1";
-        public int UploadLimit => IsPilot ? 30 : 1;
+        public const int UploadLimit = 30;
         public static PuddingStage Load() => StageCatalog.Load().Default;
         public Post FindPost(string key) => Array.Find(posts, post => post.id == key);
         public Face FindFace(string key) => Array.Find(faces, face => face.id == key);
@@ -25,7 +23,7 @@ namespace Kaoline
     [Serializable]
     public sealed class Rewards
     {
-        public Delta upload, miss, superReply, goodReply, wrongReply;
+        public Delta upload, superReply, goodReply, wrongReply;
         public int bonus;
     }
 
@@ -38,7 +36,7 @@ namespace Kaoline
     [Serializable]
     public class Message
     {
-        public string id, time, author, link, body, words, media;
+        public string id, time, author, avatar, link, body, words, media;
     }
 
     [Serializable]
@@ -65,7 +63,6 @@ namespace Kaoline
     public sealed class Trend
     {
         public string title, basePost, attachedPost, response, responseWords;
-        public string wrongPost, wrongResponse, wrongWords;
         public string[] accepted;
     }
 

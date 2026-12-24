@@ -1,8 +1,8 @@
 {
   "id": "pudding-pilot",
   "order": 2,
-  "title": "푸딩 변형",
-  "version": "2026.12.24-1",
+  "title": "편의점 푸딩",
+  "version": "2026.12.24-2",
   "day": 1,
   "theme": "twitter",
   "account": "@kao_kao",
@@ -11,10 +11,6 @@
   "rewards": {
     "upload": {
       "followers": 40,
-      "suspicion": 0
-    },
-    "miss": {
-      "followers": 0,
       "suspicion": 0
     },
     "bonus": 20,
@@ -41,7 +37,8 @@
       "body": "■■… 🍮 (˶ᵔ ᵕ ᵔ˶)",
       "media": "T101",
       "likes": 186,
-      "words": "T101"
+      "words": "T101",
+      "avatar": "avatar_0"
     },
     {
       "id": "PT102",
@@ -52,7 +49,8 @@
       "body": "■■■ (╥﹏╥) …",
       "media": "T102",
       "likes": 47,
-      "words": "T102"
+      "words": "T102",
+      "avatar": "avatar_1"
     },
     {
       "id": "PT103",
@@ -63,7 +61,8 @@
       "body": "■■!!! 🛒 (ﾉ◕ヮ◕)ﾉ✧",
       "media": "T103",
       "likes": 102,
-      "words": "T103"
+      "words": "T103",
+      "avatar": "avatar_2"
     },
     {
       "id": "PT104",
@@ -74,7 +73,8 @@
       "body": "🍮 … ♡",
       "media": "F103_1",
       "likes": 64,
-      "words": "T104"
+      "words": "T104",
+      "avatar": "avatar_2"
     },
     {
       "id": "PT105",
@@ -85,7 +85,8 @@
       "body": "🥔 !!! (≧▽≦)",
       "media": "T105",
       "likes": 214,
-      "words": "T105"
+      "words": "T105",
+      "avatar": "avatar_2"
     },
     {
       "id": "PT106",
@@ -96,7 +97,8 @@
       "body": "■■… 🥄 ♡ ?",
       "media": "T106",
       "likes": 29,
-      "words": "T106"
+      "words": "T106",
+      "avatar": "avatar_3"
     },
     {
       "id": "PT107",
@@ -107,7 +109,8 @@
       "body": "… 🛒 → 🏠 (ง •̀ᴗ•́)ง",
       "media": "T107",
       "likes": 33,
-      "words": "T107"
+      "words": "T107",
+      "avatar": "avatar_4"
     },
     {
       "id": "PC101",
@@ -118,7 +121,8 @@
       "body": "■■… 👽 ? 03:14",
       "media": "C101",
       "likes": 38,
-      "words": "C101"
+      "words": "C101",
+      "avatar": "avatar_5"
     },
     {
       "id": "PN101",
@@ -129,7 +133,8 @@
       "body": "(=^･ω･^=) zZ",
       "media": "N101",
       "likes": 192,
-      "words": "N101"
+      "words": "N101",
+      "avatar": "avatar_6"
     },
     {
       "id": "PN102",
@@ -140,7 +145,8 @@
       "body": "■■… Σ(°△°)",
       "media": "N102",
       "likes": 12,
-      "words": "N102"
+      "words": "N102",
+      "avatar": "avatar_7"
     }
   ],
   "trend": {
@@ -152,8 +158,6 @@
       "PUDDING"
     ],
     "response": "🍮 ♡ (ง •̀ᴗ•́)ง",
-    "wrongPost": "",
-    "wrongResponse": "",
     "responseWords": "R1"
   },
   "letters": [
@@ -183,7 +187,8 @@
       "wrongReaction": {
         "text": "아직은 웃기 힘들어요…",
         "media": ""
-      }
+      },
+      "avatar": "avatar_1"
     },
     {
       "id": "F102",
@@ -212,7 +217,8 @@
       "wrongReaction": {
         "text": "같이 해 보고 싶었는데…",
         "media": ""
-      }
+      },
+      "avatar": "avatar_3"
     },
     {
       "id": "F103",
@@ -240,7 +246,8 @@
       "wrongReaction": {
         "text": "별로 재미없었나요?",
         "media": ""
-      }
+      },
+      "avatar": "avatar_2"
     },
     {
       "id": "F104",
@@ -269,7 +276,8 @@
       "wrongReaction": {
         "text": "저만 신났나 봐요.",
         "media": ""
-      }
+      },
+      "avatar": "avatar_4"
     },
     {
       "id": "F105",
@@ -297,7 +305,8 @@
       "wrongReaction": {
         "text": "부담스러웠나요?",
         "media": ""
-      }
+      },
+      "avatar": "avatar_0"
     }
   ],
   "faces": [
@@ -368,5 +377,6 @@
       "emoji": true,
       "words": "PUDDING"
     }
-  ]
+  ],
+  "avatar": "avatar_player"
 }

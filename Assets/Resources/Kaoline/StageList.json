@@ -1,7 +1,6 @@
 {
-  "primary": "pudding-original",
+  "primary": "pudding-pilot",
   "resources": [
-    "PuddingDay",
     "PuddingPilot"
   ]
 }

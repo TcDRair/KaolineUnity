@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using UnityEngine;
 using UnityEngine.UIElements;
 using static Kaoline.Ui;
 
@@ -7,82 +8,152 @@ namespace Kaoline
 {
     internal sealed class TimelineView
     {
-        private readonly VisualTreeAsset template = UnityEngine.Resources.Load<VisualTreeAsset>("Kaoline/PostCard");
+        private readonly VisualTreeAsset template = Resources.Load<VisualTreeAsset>("Kaoline/PostCard");
+        private readonly VisualTreeAsset postTemplate = Resources.Load<VisualTreeAsset>("Kaoline/SocialPost");
         private readonly StageArt art;
+        private readonly PuddingRun run;
+        private readonly bool social;
+        private Label selection;
+        private Button cancel;
+        private Button draft;
+        private Button inbox;
+        private Button feed;
+        public VisualElement Panel { get; private set; }
         public ScrollView Scroll { get; private set; }
 
-        public TimelineView(StageArt art) => this.art = art;
-
-        public VisualElement Build(PuddingRun run, bool feed, Post anchor, Message current,
-            Action<bool> switchTab, Action cancel, Action<Post> openPost, Action<Letter> openLetter, Action openPublished)
+        public TimelineView(StageArt art, PuddingRun run, bool social)
         {
-            var stage = run.Stage;
-            var panel = Box("panel timeline");
+            this.art = art;
+            this.run = run;
+            this.social = social;
+        }
+
+        public void Build(bool showFeed, Action<bool> switchTab, Action cancelConnection, Action openDraft,
+            Action<Post> openPost, Action<Post> connect, Action<Letter> openLetter, Action openPublished,
+            Func<string, Button> photo)
+        {
+            Panel = Box("panel timeline");
             var tabs = Box("tabs");
-            tabs.Add(Control("피드", () => switchTab(true), feed ? "tab active" : "tab", "feed-tab"));
-            string caption = stage.IsPilot ? $"댓글 {run.Answered}/{stage.letters.Length}" : "편지함";
-            var inbox = Control(caption, () => switchTab(false), feed ? "tab" : "tab active", "inbox-tab");
-            inbox.SetEnabled(run.IsEvening);
+            feed = Control(social ? "홈 피드" : "피드", () => switchTab(true), showFeed ? "tab active" : "tab", "feed-tab");
+            inbox = Control("", () => switchTab(false), showFeed ? "tab" : "tab active", "inbox-tab");
+            selection = Text("", "selection-label", "anchor-label");
+            cancel = Control("취소", cancelConnection, "quiet compact", "cancel-connection");
+            draft = Control("초안 보기", openDraft, "quiet compact", "open-draft");
+            tabs.Add(feed);
             tabs.Add(inbox);
-            panel.Add(tabs);
-
-            if (anchor != null)
-            {
-                var selection = Box("selection");
-                selection.Add(Text("열어 둔 글 · " + anchor.author, "selection-label"));
-                selection.Add(Control("취소", cancel, "quiet compact"));
-                panel.Add(selection);
-            }
-
+            tabs.Add(selection);
+            tabs.Add(cancel);
+            tabs.Add(draft);
+            Panel.Add(tabs);
             Scroll = new ScrollView { name = "timeline", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             Scroll.AddToClassList("feed-scroll");
-            if (feed)
+            Panel.Add(Scroll);
+
+            if (run.Upload != null)
+                Scroll.Add(PublishedCard(openPublished));
+            if (showFeed)
             {
-                if (run.Publication != Judgment.None)
+                foreach (var item in run.Stage.posts.OrderByDescending(item => item.time, StringComparer.Ordinal))
                 {
-                    var source = stage.FindPost(stage.trend.basePost);
-                    string words = run.Published.Count > 0 ? run.Published[0].words : stage.trend.responseWords;
-                    var card = Card(stage.account, stage.uploadTime + " · 내 업로드", source.media, words, openPublished, "published-post");
-                    if (stage.IsPilot)
+                    if (!social)
                     {
-                        var preview = card.Q<Image>("words");
-                        preview.parent.Add(Text($"기호 {run.Published.Count}개", "meta"));
-                        preview.RemoveFromHierarchy();
+                        Scroll.Add(Card(item, $"{item.time} · 좋아요 {item.likes}", () => openPost(item), "post-" + item.id));
+                        continue;
                     }
-                    Scroll.Add(card);
-                }
-                foreach (var item in stage.posts.OrderByDescending(item => item.time, StringComparer.Ordinal))
-                {
-                    var card = Card(item.author, $"{item.time} · 좋아요 {item.likes}", item.media, item.words,
-                        () => openPost(item), "post-" + item.id);
-                    card.EnableInClassList("current", current == item);
-                    Scroll.Add(card);
+                    var row = SocialRow(item.avatar, item.author, item.time, "post-" + item.id);
+                    var body = row.Q("body");
+                    var words = art.Picture("Words/" + item.words, "words");
+                    words.style.width = 33f * words.image.width / words.image.height;
+                    body.Add(words);
+                    body.Add(photo(item.media));
+                    if (!string.IsNullOrEmpty(item.link))
+                    {
+                        var source = run.Stage.FindPost(item.link);
+                        body.Add(Control((item.reply ? "답글 원문 · " : "인용 · ") + source.author + "  " + source.time,
+                            () => openPost(source), "quote", "source-" + item.id));
+                    }
+                    var links = row.Q("links");
+                    links.Add(Text("좋아요 " + item.likes, "meta"));
+                    links.Add(Control("상세 보기", () => openPost(item), "post-link", "detail-" + item.id));
+                    if (run.CanConnect)
+                        links.Add(Control("", () => connect(item), "post-link", "connect-" + item.id));
+                    Scroll.Add(row);
                 }
             }
             else
             {
-                foreach (var letter in stage.letters)
-                {
-                    var status = run.Result(letter.id).grade == Judgment.None ? "멘션" : "완료";
-                    var card = Card(letter.author, $"{letter.time} · {status}", letter.media, letter.words,
-                        () => openLetter(letter), "letter-" + letter.id);
-                    card.EnableInClassList("current", current == letter);
-                    Scroll.Add(card);
-                }
+                foreach (var letter in run.Upload.Comments)
+                    Scroll.Add(Card(letter, letter.time, () => openLetter(letter), "letter-" + letter.id));
             }
-            panel.Add(Scroll);
-            return panel;
         }
 
-        private Button Card(string author, string meta, string photo, string words, Action open, string name)
+        // Selection changes never replace the scroll view or insert content above it.
+        public void Refresh(Post anchor, Message current, bool miss = false)
+        {
+            bool picking = anchor != null;
+            selection.style.display = cancel.style.display = picking ? DisplayStyle.Flex : DisplayStyle.None;
+            selection.text = picking ? (miss ? "이어지지 않아요. 다른 글을 골라보세요 · " : "근거 1/2 · ") + anchor.author : "";
+            inbox.style.display = picking || !run.IsEvening ? DisplayStyle.None : DisplayStyle.Flex;
+            inbox.text = $"댓글 {run.Answered}/{run.Stage.letters.Length}";
+            draft.style.display = run.HasDraft && !picking ? DisplayStyle.Flex : DisplayStyle.None;
+            feed.style.display = picking && !social ? DisplayStyle.None : DisplayStyle.Flex;
+            foreach (var post in run.Stage.posts)
+            {
+                var row = Scroll.Q("post-" + post.id);
+                if (row == null) continue;
+                row.EnableInClassList("current", current == post);
+                row.EnableInClassList("post-selected", anchor == post);
+                var button = row.Q<Button>("connect-" + post.id);
+                if (button == null) continue;
+                button.text = !picking ? "근거로 선택" : anchor == post ? "선택 취소" : "이 글 연결";
+                button.EnableInClassList("selected", anchor == post);
+            }
+            if (!run.IsEvening) return;
+            foreach (var letter in run.Upload.Comments)
+            {
+                var row = Scroll.Q("letter-" + letter.id);
+                if (row == null) continue;
+                row.EnableInClassList("current", current == letter);
+                row.Q<Label>("meta").text = letter.time + (run.Result(letter.id).grade == Judgment.None ? " · 미답장" : " · 완료");
+            }
+        }
+
+        public VisualElement SocialRow(string avatar, string author, string time, string name)
+        {
+            var row = postTemplate.Instantiate().Q("post");
+            row.name = name;
+            row.Q<Image>("avatar").image = art.Load("Media/" + avatar);
+            row.Q<Label>("author").text = author;
+            row.Q<Label>("time").text = time;
+            return row;
+        }
+
+        private Button PublishedCard(Action open)
+        {
+            var post = run.Upload;
+            var card = Control("", open, "feed-card published-card", "published-post");
+            card.Add(art.Picture("Media/" + post.Media, "thumbnail"));
+            var copy = Box("card-copy");
+            copy.Add(Text("내 게시물 · " + post.Time, "author"));
+            copy.Add(Text(post.Body, "description"));
+            var symbols = Box("symbol-row");
+            foreach (var symbol in post.Symbols.Take(3))
+                symbols.Add(art.Picture("Words/" + symbol.words, "mini-symbol"));
+            if (post.Symbols.Count > 3) symbols.Add(Text("+" + (post.Symbols.Count - 3), "meta"));
+            copy.Add(symbols);
+            card.Add(copy);
+            return card;
+        }
+
+        private Button Card(Message message, string meta, Action open, string name)
         {
             var card = template.Instantiate().Q<Button>("post-card");
             card.name = name;
             card.clicked += open;
-            card.Q<Label>("author").text = author;
+            card.Q<Label>("author").text = message.author;
             card.Q<Label>("meta").text = meta;
-            card.Q<Image>("photo").image = art.Load("Media/" + photo);
-            card.Q<Image>("words").image = art.Load("Words/" + words);
+            card.Q<Image>("photo").image = art.Load("Media/" + message.media);
+            card.Q<Image>("words").image = art.Load("Words/" + message.words);
             return card;
         }
     }

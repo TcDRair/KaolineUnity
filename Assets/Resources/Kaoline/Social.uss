@@ -1,0 +1,82 @@
+.social-post { flex-direction: row; padding: 15px 18px; border-bottom-width: 1px; border-bottom-color: #e3dfed; }
+.avatar { width: 42px; height: 42px; margin-right: 12px; border-radius: 21px; overflow: hidden; flex-shrink: 0; }
+.social-copy { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.byline, .post-actions { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.byline .author { margin-right: 10px; }
+.byline .meta { font-size: 15px; }
+.post-actions { justify-content: space-between; margin-top: 5px; }
+.social-post .words { height: 33px; margin: 4px 0; }
+.social-post .photo { max-width: 370px; margin: 3px 0; padding: 0; background-color: #faf6ff; border-color: #e8def4; overflow: hidden; }
+.social-post .photo-image { height: 198px; }
+.social-post .zoom-label { display: none; }
+.social-post .quote { align-self: flex-start; font-size: 14px; min-height: 29px; padding: 3px 7px; }
+.social-post .symbol { height: 25px; }
+.social-post .section-title { font-size: 18px; }
+.social-post .feedback { background-color: #f9f7fe; }
+.social-post .post-link { margin-right: 5px; }
+.post-link { border-color: transparent; color: #6743a8; background-color: transparent; font-size: 15px; min-height: 33px; padding: 4px 10px; }
+.post-link:hover, .post-link:focus { background-color: #f0ebff; border-color: #bdade1; }
+.post-link.selected { background-color: #6643ab; color: white; }
+.social .panel { border-radius: 14px; background-color: #ffffff; }
+.social .feed-scroll .unity-scroll-view__content-container { padding: 0; }
+.social .reader-content { padding: 0; }
+.social .reader-content.padded { padding: 15px 24px; }
+.social .game { max-width: 1190px; }
+.social .timeline { width: auto; flex-basis: 0; flex-grow: 1; max-width: none; margin-right: 0; }
+.social .workspace { justify-content: center; }
+.social .feed-scroll, .social .reader-scroll { margin-bottom: 8px; }
+.social .reader-heading, .social .tabs { padding: 6px 18px; }
+.social .header { border-radius: 14px; background-color: white; }
+.social .post-selected { background-color: #f7f3ff; }
+.social .nested { margin-left: 20px; border-left-width: 2px; border-left-color: #e3d6f6; padding-left: 13px; margin-top: 8px; }
+.social .nested .photo { max-width: 260px; }
+.social .nested .photo-image { height: 140px; }
+.social .comment .photo { max-width: 205px; }
+.social .comment .photo-image { height: 110px; }
+.social .comment .words { height: 28px; }
+.social .comment .quote { align-self: flex-start; }
+.social .thread-head { background-color: #faf8ff; }
+.social .reply-result { padding: 4px 0; background-color: transparent; }
+.social .reply-result .fan-response { color: #382d4a; font-size: 17px; }
+.social .reply-result .stamp { background-color: #f1ecfa; }
+.social .reply-result .stamp.good { background-color: #e2f5ea; }
+.social .reply-result .stamp.wrong { background-color: #ffebef; }
+.social .reply-result .byline { margin-top: 9px; }
+.social .reply-result .avatar { width: 28px; height: 28px; margin-right: 9px; }
+.profile { margin-left: 16px; width: 25%; max-width: 266px; align-self: flex-start; padding: 14px; }
+.profile .portrait { width: 100%; height: 248px; margin-bottom: 12px; }
+.profile .author { font-size: 20px; margin-bottom: 4px; }
+.profile .control { margin-top: 10px; }
+.profile .player-icon { height: 48px; width: 48px; margin-bottom: 8px; }
+.profile .description { margin-top: 12px; }
+.social.compact-view .profile { display: none; }
+.social.compact-view .social-post { padding: 10px; }
+.social.compact-view .avatar { height: 34px; width: 34px; margin-right: 8px; }
+.social.compact-view .nested { margin-left: 3px; }
+.social.compact-view .header { min-height: 62px; }
+.social.compact-view .photo-image { max-height: 165px; }
+.social.compact-view .game { padding: 12px; }
+
+.social .publication-preview, .social .comment-body { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 6px; }
+.social .publication-copy { flex-grow: 1; flex-basis: 0; margin-right: 12px; }
+.social .publication-preview .photo { width: 35%; max-width: 240px; }
+.social .publication-preview .photo-image { height: 130px; }
+.social .comment-body .photo { width: 30%; max-width: 178px; }
+.social .comment-body .photo-image { height: 96px; }
+.social .comment-body .words { width: 58%; max-width: 285px; height: 33px; align-self: center; }
+.social .comment .post-actions { justify-content: flex-start; margin-top: 0; }
+.social .comment .post-link { background-color: #efe9fe; min-width: 86px; }
+.social .thread-head .post-actions { justify-content: flex-start; }
+.social .thread-head .quote { margin-right: 10px; }
+.social .social-post .post-actions .quote { margin-bottom: 1px; }
+.social .author { font-size: 18px; }
+.social .post-selected .author { color: #6743a8; }
+.social .face-grid { justify-content: flex-start; }
+.social .face { margin-right: 1%; }
+.social .selection-label { font-size: 16px; -unity-font-style: bold; }
+.social .post-link { -unity-font-style: bold; }
+
+.compact-avatar { display: none; }
+.social.compact-view .compact-avatar { display: flex; width: 36px; height: 36px; margin-right: 9px; }
+.social .post-actions .post-link { min-width: 116px; }
+.social .comment .post-actions .post-link { min-width: 86px; }

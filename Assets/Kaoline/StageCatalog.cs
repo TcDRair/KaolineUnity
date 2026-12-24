@@ -34,7 +34,7 @@ namespace Kaoline
             var catalog = Read<StageCatalog>("StageList");
             var words = Read<WordIndex>("WordIndex");
             if (catalog.resources == null || catalog.resources.Length == 0)
-                throw new FormatException("StageList.resources에 PuddingDay 같은 리소스 이름을 추가하세요.");
+                throw new FormatException("StageList.resources에 PuddingPilot 같은 리소스 이름을 추가하세요.");
             var stages = new List<PuddingStage>();
             foreach (var name in catalog.resources)
             {
@@ -46,7 +46,7 @@ namespace Kaoline
             }
             catalog.Stages = stages.OrderBy(stage => stage.order).ToArray();
             if (catalog.Default == null)
-                throw new FormatException("StageList.primary에 등록된 ID를 지정하세요. 예시 pudding-original");
+                throw new FormatException("StageList.primary에 등록된 ID를 지정하세요. 예시 pudding-pilot");
             return catalog;
         }
     }

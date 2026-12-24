@@ -7,160 +7,152 @@ namespace Kaoline
     public sealed class PuddingGame : MonoBehaviour
     {
         private const string ResourceRoot = "Kaoline/";
-        private StageCatalog catalog;
+#if KAOLINE_BASELINE
+        private bool social = false;
+#else
+        private bool social = true;
+#endif
         private PuddingStage stage;
         private PuddingRun run;
         private ReaderNavigation nav;
-        private StageArt art;
+        private readonly StageArt art = new();
         private TimelineView timeline;
         private FacePicker picker;
         private Overlay overlay;
+        private PlayRecord record;
         private PanelSettings panelSettings;
-        private VisualElement root;
-        private VisualElement workspace;
-        private VisualElement reader;
-        private Post anchor;
-        private Post attached;
-        private Connection comparison;
+        private VisualElement root, workspace, reader, header;
+        private Post anchor, attached;
         private bool showingFeed;
+        private bool portrait = true;
+        private string BuildId => $"P2.2{(social ? "B" : "A")} · {stage.version}";
 
         private void Start()
         {
-            catalog = StageCatalog.Load();
-            stage = catalog.Default;
-            art = new StageArt();
-            // The serialized panel carries Unity's ICU data into the player.
+            stage = PuddingStage.Load();
             panelSettings = Instantiate(Resources.Load<PanelSettings>(ResourceRoot + "PuddingPanel"));
-
             var ui = new GameObject("Kaoline UI");
             ui.transform.SetParent(transform, false);
             ui.SetActive(false);
             var document = ui.AddComponent<UIDocument>();
             document.panelSettings = panelSettings;
             ui.SetActive(true);
-
             root = document.rootVisualElement;
             root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Pudding"));
+            root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Social"));
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>(ResourceRoot + "GowunDodum-Regular"));
             root.AddToClassList("shell");
             root.RegisterCallback<GeometryChangedEvent>(_ => UpdateLayout());
             overlay = new Overlay(root);
+            picker = new FacePicker(art);
             ShowTitle();
         }
 
         private void OnDestroy()
         {
-            if (panelSettings != null)
-                Destroy(panelSettings);
+            if (panelSettings != null) Destroy(panelSettings);
         }
+
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        // QA exercises both layouts. Meeting players only use their compiled layout.
+        public void PreviewLayout(bool useSocial)
+        {
+            social = useSocial;
+            overlay.Close();
+            ShowTitle();
+        }
+#endif
 
         private void ShowTitle()
         {
             root.Clear();
+            root.EnableInClassList("social", social);
             var title = Box("title-screen");
             var intro = Box("title-content");
             intro.Add(Text("카오라인", "game-title"));
-            intro.Add(Text("낮에는 피드 속 단서를 이어 유행을 찾고, 밤에는 팬의 마음을 읽어 카오모지로 답하세요.", "intro-copy"));
-            intro.Add(Control("시작하기", StartRun, "primary title-action", "start-run"));
-#if UNITY_EDITOR || DEBUG
-            intro.Add(StageSelector());
-#endif
+            intro.Add(Text("낮에는 두 글을 이어 유행을 찾고, 밤에는 내 게시물에 달린 팬 댓글에 답하세요.", "intro-copy"));
+            var start = Control("시작하기", StartRun, "primary title-action", "start-run");
+            intro.Add(start);
+            intro.Add(Text(BuildId, "meta version", "version"));
             title.Add(intro);
             title.Add(art.Picture("Media/hero", "cover-art"));
             root.Add(title);
+            start.Focus();
         }
-
-#if UNITY_EDITOR || DEBUG
-        private Button StageSelector()
-        {
-            return Control(stage.title + " 선택", () =>
-            {
-                var dialog = Box("dialog");
-                dialog.Add(Text("검수 스테이지", "section-title"));
-                dialog.Add(Text("스테이지를 선택하면 새로 시작합니다.", "description"));
-                foreach (var option in catalog.Stages)
-                {
-                    dialog.Add(Control(option.title + " · " + option.rules, () =>
-                    {
-                        overlay.Close();
-                        stage = catalog.Find(option.id);
-                        StartRun();
-                    }, "quiet detail-action", "stage-" + option.id));
-                }
-                var cancel = Control("취소", overlay.Close, "quiet detail-action", "cancel-stage");
-                dialog.Add(cancel);
-                overlay.Show(dialog, cancel);
-            }, "quiet compact stage-selector", "select-stage");
-        }
-#endif
 
         private void StartRun()
         {
+            root.Clear();
             run = new PuddingRun(stage);
             nav = new ReaderNavigation(stage.letters[0]);
-            art = new StageArt();
-            timeline = new TimelineView(art);
-            picker = new FacePicker(art);
+            timeline = new TimelineView(art, run, social);
+            record = new PlayRecord(BuildId, stage.id);
+            record.Add("start", stage.rules);
             anchor = attached = null;
-            comparison = Connection.Invalid;
-            showingFeed = true;
-            Navigate(Page.Feed);
-        }
-
-        private void Render(bool resetTimeline = false)
-        {
-            var offset = resetTimeline ? Vector2.zero : timeline.Scroll?.scrollOffset ?? Vector2.zero;
-            overlay.Close();
-            root.Clear();
-            var shell = Box("game");
-            shell.Add(BuildHeader());
+            reader = null;
+            var game = Box("game");
+            header = Box("header");
+            game.Add(header);
             workspace = Box("workspace");
-            Message current = nav.Page == Page.Letter ? nav.Letter : nav.Post;
-            workspace.Add(timeline.Build(run, showingFeed, anchor, current, SwitchTimeline, CancelConnection,
-                item => Navigate(Page.Post, item), letter => Navigate(Page.Letter, letter: letter),
-                () => Navigate(Page.Published)));
-            reader = BuildReader();
-            workspace.Add(reader);
-            shell.Add(workspace);
-            root.Add(shell);
+            game.Add(workspace);
+            root.Add(game);
+            if (social) workspace.Add(BuildProfile());
+            RefreshHeader();
             UpdateLayout();
-            if (offset != Vector2.zero)
-            {
-                var scroll = timeline.Scroll;
-                scroll.schedule.Execute(() => scroll.scrollOffset = offset).ExecuteLater(1);
-            }
+            SwitchTimeline(true);
+            timeline.Panel.Q<Button>("feed-tab").Focus();
         }
 
         private void UpdateLayout()
         {
             root.EnableInClassList("narrow", root.layout.width < 790);
+            int width = panelSettings.targetTexture != null ? panelSettings.targetTexture.width : Screen.width;
+            root.EnableInClassList("compact-view", width < 1024 || root.layout.width < 1140 || root.layout.height < 610);
         }
 
-        private VisualElement BuildHeader()
+        private VisualElement BuildProfile()
         {
-            var header = Box("header");
+            var profile = Box("panel profile");
+            var image = art.Picture("Media/hero", "portrait");
+            var avatar = art.Picture("Media/" + stage.avatar, "player-icon");
+            var toggle = Control("", null, "quiet compact", "toggle-portrait");
+            void Sync()
+            {
+                image.style.display = portrait ? DisplayStyle.Flex : DisplayStyle.None;
+                avatar.style.display = portrait ? DisplayStyle.None : DisplayStyle.Flex;
+                toggle.text = portrait ? "초상화 접기" : "초상화 펼치기";
+            }
+            toggle.clicked += () => { portrait = !portrait; Sync(); };
+            Sync();
+            profile.Add(image);
+            profile.Add(avatar);
+            profile.Add(Text(stage.account, "author"));
+            profile.Add(Text("내 프로필", "meta"));
+            profile.Add(toggle);
+            return profile;
+        }
+
+        private void RefreshHeader()
+        {
+            header.Clear();
             var brand = Box("brand");
+            if (social) brand.Add(art.Picture("Media/" + stage.avatar, "compact-avatar"));
             brand.Add(Text("카오라인", "wordmark"));
             brand.Add(Text(stage.day + (run.IsEvening ? "일 차 · 밤" : "일 차 · 낮"), "phase"));
+            brand.Add(Text(BuildId, "meta header-version", "version"));
             header.Add(brand);
-#if UNITY_EDITOR || DEBUG
-            header.Add(StageSelector());
-#endif
-
             var status = Box("status");
             status.Add(Meter("팔로워", run.Followers, "followers"));
             status.Add(Meter("의심도", run.Suspicion, "suspicion"));
             header.Add(status);
-
             if (!run.IsEvening)
             {
-                var evening = Control("저녁으로", RequestEvening, "primary advance", "open-evening");
+                var evening = Control("저녁으로", EnterEvening, "primary advance", "open-evening");
                 evening.SetEnabled(run.CanOpenEvening);
                 header.Add(evening);
             }
             else if (run.Complete)
                 header.Add(Control("처음부터", StartRun, "primary advance", "restart"));
-            return header;
         }
 
         private static VisualElement Meter(string title, int value, string name)
@@ -171,33 +163,77 @@ namespace Kaoline
             return meter;
         }
 
+        private void SwitchTimeline(bool feed)
+        {
+            showingFeed = feed;
+            timeline.Panel?.RemoveFromHierarchy();
+            if (feed || !social)
+            {
+                timeline.Build(feed, SwitchTimeline, CancelConnection, () => Navigate(Page.Draft),
+                    post => Navigate(Page.Post, post), PickPost, letter => Navigate(Page.Letter, letter: letter),
+                    () => Navigate(Page.Published), Photo);
+                workspace.Insert(0, timeline.Panel);
+            }
+            Navigate(feed ? Page.Feed : Page.Letter);
+        }
+
+        private void Navigate(Page page, Post post = null, Letter letter = null)
+        {
+            nav.Navigate(page, post, letter);
+            reader?.RemoveFromHierarchy();
+            reader = null;
+            if (showingFeed || !social)
+            {
+                timeline.Panel.style.display = social && page != Page.Feed ? DisplayStyle.None : DisplayStyle.Flex;
+                Message active = page == Page.Letter ? nav.Letter : post;
+                timeline.Refresh(anchor, active);
+            }
+            if (social && page == Page.Feed) return;
+            SetReader(BuildReader());
+        }
+
+        private void SetReader(VisualElement panel)
+        {
+            reader?.RemoveFromHierarchy();
+            reader = panel;
+            workspace.Insert(showingFeed || !social ? 1 : 0, reader);
+        }
+
         private VisualElement BuildReader()
         {
             var panel = Box("panel reader");
             var heading = Box("reader-heading");
+            bool thread = nav.Page == Page.Letter && social;
             heading.Add(Text(nav.Page switch
             {
                 Page.Post => "게시물",
                 Page.Compare => "게시물 비교",
                 Page.Draft => "업로드 초안",
-                Page.Published => "공개 업로드",
-                Page.Letter => stage.IsPilot ? "팬 댓글" : "팬 편지",
+                Page.Published => "내 게시물",
+                Page.Letter => thread ? "내 게시물" : "팬 댓글",
                 _ => "타임라인"
             }, "section-title"));
             if (nav.CanReturn)
                 heading.Add(Control("돌아가기", ReturnFromQuote, "quiet", "back-to-quote"));
+            else if (social)
+            {
+                if (thread) heading.Add(Text(ProgressText(), "meta", "progress"));
+                heading.Add(Control("홈 피드", BackToFeed, "quiet", "back-to-feed"));
+            }
             panel.Add(heading);
-
             var detail = new ScrollView { name = "reader", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             detail.AddToClassList("reader-scroll");
-            var content = Box("reader-content");
+            var content = Box(thread ? "reader-content" : "reader-content padded");
             switch (nav.Page)
             {
                 case Page.Post: BuildPost(content, nav.Post); break;
                 case Page.Compare: BuildComparison(content); break;
                 case Page.Draft: BuildDraft(content); break;
                 case Page.Published: BuildPublished(content); break;
-                case Page.Letter: BuildLetter(content); break;
+                case Page.Letter:
+                    if (thread) BuildThread(content);
+                    else BuildLetter(content, nav.Letter);
+                    break;
                 default:
                     content.Add(Text("게시물 속 단서를 찾아보세요.", "empty-title"));
                     content.Add(Text("먼저 게시물을 열어 비교를 시작하고, 단서가 이어지는 글을 붙이세요.", "description"));
@@ -206,6 +242,84 @@ namespace Kaoline
             detail.Add(content);
             panel.Add(detail);
             return panel;
+        }
+
+        private void BackToFeed()
+        {
+            if (showingFeed) Navigate(Page.Feed);
+            else SwitchTimeline(true);
+            timeline.Panel.Q<Button>("feed-tab").Focus();
+        }
+
+        private void PickPost(Post item)
+        {
+            if (item == anchor) CancelConnection();
+            else if (anchor == null) StartConnection(item);
+            else Attach(item);
+        }
+
+        private void StartConnection(Post item)
+        {
+            anchor = item;
+            record.Add("first", item.id);
+            if (social && nav.Page == Page.Feed) timeline.Refresh(anchor, null);
+            else if (social) BackToFeed();
+            else
+            {
+                Navigate(Page.Post, item);
+                timeline.Panel.Q<Button>("cancel-connection").Focus();
+            }
+        }
+
+        private void CancelConnection()
+        {
+            anchor = null;
+            bool fromHeader = root.panel.focusController.focusedElement == timeline.Panel.Q("cancel-connection");
+            if (social && nav.Page == Page.Feed) timeline.Refresh(null, null);
+            else Navigate(nav.Page, nav.Post);
+            if (fromHeader || root.panel.focusController.focusedElement == null)
+                timeline.Panel.Q<Button>("feed-tab").Focus();
+        }
+
+        private void Attach(Post item)
+        {
+            if (anchor == null) return;
+            var result = run.Connect(anchor.id, item.id);
+            record.Add("connect", $"{anchor.id} {item.id} {result}");
+            if (result == Connection.Invalid) return;
+            if (social && result == Connection.Miss && nav.Page == Page.Feed)
+            {
+                timeline.Refresh(anchor, null, true);
+                return;
+            }
+            var basis = anchor;
+            anchor = null;
+            attached = item;
+            if (result == Connection.Found) Navigate(Page.Draft);
+            else Navigate(Page.Compare, basis);
+            reader.Q<Button>(result == Connection.Found ? "compare-" + basis.id : "retry-connection").Focus();
+        }
+
+        private void Publish()
+        {
+            if (!run.PublishSymbols(nav.Draft)) return;
+            record.Add("upload", $"{string.Join(",", nav.Draft)} {run.Followers}");
+            nav.Draft.Clear();
+            anchor = null;
+            RefreshHeader();
+            SwitchTimeline(true);
+            Navigate(Page.Published);
+            header.Q<Button>("open-evening").Focus();
+        }
+
+        private void EnterEvening()
+        {
+            if (!run.OpenEvening()) return;
+            record.Add("night", stage.id);
+            RefreshHeader();
+            SwitchTimeline(false);
+            if (social) reader.Q<Button>("back-to-feed").Focus();
+            else timeline.Panel.Q<Button>("inbox-tab").Focus();
         }
 
         private void BuildPost(VisualElement content, Post item)
@@ -224,22 +338,14 @@ namespace Kaoline
                 content.Add(Text("피드에서 붙일 글을 선택하세요.", "description"));
             else
                 content.Add(Control("이 글 붙이기", () => Attach(item), "primary detail-action", "attach-post"));
-            if (run.HasDraft)
+            if (run.HasDraft && social)
                 content.Add(Control("업로드 초안 보기", () => Navigate(Page.Draft), "quiet detail-action", "open-draft"));
         }
 
         private void BuildComparison(VisualElement content)
         {
             content.Add(Pair(nav.Post, attached));
-            var feedback = Box("feedback");
-            if (comparison == Connection.Near)
-            {
-                feedback.Add(Text("답장 미리보기", "meta"));
-                feedback.Add(art.Picture("Words/" + stage.trend.wrongWords, "words"));
-            }
-            else
-                feedback.Add(Text("아직 이어지는 반응을 찾지 못했어요.", "description"));
-            content.Add(feedback);
+            content.Add(Text("이 두 글은 이어지지 않아요. 다른 단서를 찾아보세요.", "description"));
             content.Add(Control("붙인 게시물 바꾸기", () => StartConnection(nav.Post), "primary detail-action", "retry-connection"));
         }
 
@@ -252,65 +358,177 @@ namespace Kaoline
             feedback.Add(Text(trend.title, "section-title"));
             feedback.Add(art.Picture("Words/" + trend.responseWords, "words"));
             content.Add(feedback);
-            content.Add(picker.Build(stage, true, nav.Draft, Publish));
+            content.Add(picker.Build(stage, true, nav.Draft, Publish, id => record.Add("symbol", id)));
         }
 
         private void BuildPublished(VisualElement content)
         {
-            content.Add(Text(stage.account + " · " + stage.uploadTime, "meta"));
-            content.Add(Text(stage.trend.title, "section-title"));
-            var row = Box("symbol-row");
-            foreach (var symbol in run.Published)
-                row.Add(art.Picture("Words/" + symbol.words, stage.IsPilot ? "symbol" : "words"));
-            content.Add(row);
-            string result = stage.IsPilot ? $"기호 {run.Published.Count}개로 업로드했어요." :
-                run.Publication == Judgment.Good ? "적합한 업로드" : "부적합한 업로드";
-            content.Add(Text(result, run.Publication == Judgment.Good ? "verdict good" : "verdict wrong", "upload-verdict"));
-            var source = stage.FindPost(stage.trend.basePost);
-            content.Add(Photo(source.media));
-            AddQuote(content, source.id, "인용 원문");
+            var post = run.Upload;
+            content.Add(Text(post.Author + " · " + post.Time, "meta"));
+            AddPublication(content);
+            foreach (var source in post.Sources)
+                AddQuote(content, source.id, "근거 게시물");
+            if (run.IsEvening)
+                content.Add(Control(ProgressText(), () => SwitchTimeline(false), "primary detail-action", "view-thread"));
+            else
+                content.Add(Text("업로드했어요. 저녁에 팬들의 댓글을 확인하세요.", "verdict good", "upload-verdict"));
         }
 
-        private void BuildLetter(VisualElement content)
+        private void AddPublication(VisualElement content)
         {
-            var letter = nav.Letter;
+            var copy = Box("publication-copy");
+            copy.Add(Text(run.Upload.Body, "section-title", "published-body"));
+            var row = Box("symbol-row");
+            row.name = "published-symbols";
+            foreach (var symbol in run.Upload.Symbols)
+                row.Add(art.Picture("Words/" + symbol.words, "symbol"));
+            copy.Add(row);
+            content.Add(copy);
+            content.Add(Photo(run.Upload.Media));
+        }
+
+        private string ProgressText() => $"팬 댓글 {run.Upload.Comments.Count}개 · 답장 {run.Answered}/{run.Upload.Comments.Count}";
+
+        private void BuildLetter(VisualElement content, Letter letter)
+        {
             content.Add(Text(letter.author, "detail-author"));
-            content.Add(Text($"{stage.day}일 차 · {letter.time} · 멘션", "meta"));
-            content.Add(art.Picture("Words/" + letter.words, "words"));
-            content.Add(Photo(letter.media));
+            content.Add(Text($"{letter.time} · 내 게시물에 남긴 댓글", "meta"));
+            AddComment(content, letter);
+            if (run.Result(letter.id).grade == Judgment.None) content.Add(ReplyPicker(letter));
+            else content.Add(ReactionView(letter));
+        }
+
+        private void AddComment(VisualElement content, Letter letter)
+        {
+            var message = Box("comment-body");
+            message.Add(art.Picture("Words/" + letter.words, "words"));
+            message.Add(Photo(letter.media));
+            content.Add(message);
             AddQuote(content, letter.link, "관련 게시물");
+        }
 
+        private VisualElement ReplyPicker(Letter letter) =>
+            picker.Build(stage, false, nav.ReplyTo(letter), () => Reply(letter),
+                id => record.Add("select", letter.id + " " + id));
+
+        private void BuildThread(VisualElement content)
+        {
+            var post = run.Upload;
+            var parent = timeline.SocialRow(stage.avatar, post.Author, post.Time + " · 내가 쓴 글", "thread-root");
+            parent.AddToClassList("thread-head");
+            parent.Q("body").AddToClassList("publication-preview");
+            AddPublication(parent.Q("body"));
+            foreach (var source in post.Sources)
+                AddQuote(parent.Q("links"), source.id, "근거");
+            content.Add(parent);
+            foreach (var letter in post.Comments)
+            {
+                var row = timeline.SocialRow(letter.avatar, letter.author, letter.time, "comment-" + letter.id);
+                row.AddToClassList("comment");
+                var body = row.Q("body");
+                AddComment(body, letter);
+                var detail = Box("nested");
+                detail.name = "conversation-" + letter.id;
+                var toggle = Control("", null, "post-link", "letter-" + letter.id);
+                row.Q("links").Add(toggle);
+                row.Q(className: "social-copy").Add(detail);
+                content.Add(row);
+                toggle.text = run.Result(letter.id).grade != Judgment.None ? "답장 완료 · 대화 보기" : "답글 쓰기";
+                detail.style.display = DisplayStyle.None;
+                toggle.clicked += () =>
+                {
+                    bool answered = run.Result(letter.id).grade != Judgment.None;
+                    bool open = detail.style.display.value == DisplayStyle.None;
+                    if (open && !answered)
+                    {
+                        // Preserve each unsent selection, but expose only one composer at a time.
+                        foreach (var other in post.Comments)
+                        {
+                            if (other == letter || run.Result(other.id).grade != Judgment.None) continue;
+                            var otherDetail = content.Q("conversation-" + other.id);
+                            otherDetail.Clear();
+                            otherDetail.style.display = DisplayStyle.None;
+                            content.Q<Button>("letter-" + other.id).text = "답글 쓰기";
+                        }
+                    }
+                    detail.Clear();
+                    detail.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+                    toggle.text = open ? "접기" : answered ? "답장 완료 · 대화 보기" : "답글 쓰기";
+                    if (open)
+                    {
+                        detail.Add(answered ? ReactionView(letter) : ReplyPicker(letter));
+                        Reveal(detail.ElementAt(0));
+                    }
+                };
+            }
+        }
+
+        private void Reply(Letter letter)
+        {
+            var choice = nav.ReplyTo(letter);
+            if (choice.Count != 1) return;
+            var grade = run.Reply(letter.id, choice[0]);
+            if (grade == Judgment.None) return;
+
+            record.Add("reply", $"{letter.id} {choice[0]} {grade} {run.Followers} {run.Suspicion}");
+            nav.ClearReply(letter);
+            RefreshHeader();
+            if (social)
+            {
+                reader.Q<Label>("progress").text = ProgressText();
+                var comment = reader.Q("comment-" + letter.id);
+                var detail = comment.Q("conversation-" + letter.id);
+                detail.Clear();
+                detail.Add(ReactionView(letter));
+                var toggle = comment.Q<Button>("letter-" + letter.id);
+                toggle.text = "접기";
+                toggle.Focus();
+                Reveal(detail.ElementAt(0));
+            }
+            else
+            {
+                Navigate(Page.Letter, letter: letter);
+                timeline.Panel.Q<Button>("letter-" + letter.id).Focus();
+                Reveal(reader.Q(className: "reply-result"));
+            }
+        }
+
+        private static void Reveal(VisualElement item)
+        {
+            // Wait for the newly attached composer or verdict to have real bounds before scrolling.
+            item.RegisterCallbackOnce<GeometryChangedEvent>(_ =>
+            {
+                item.schedule.Execute(() => item.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(item));
+            });
+        }
+
+        private VisualElement ReactionView(Letter letter)
+        {
             var (face, grade) = run.Result(letter.id);
-            if (grade == Judgment.None)
-            {
-                content.Add(picker.Build(stage, false, nav.ReplyTo(letter), () => Reply(letter),
-                    stage.IsPilot ? null : SkipLetter));
-                return;
-            }
-            if (grade == Judgment.Skipped)
-            {
-                content.Add(Text("이 편지를 건너뛰었어요.", "verdict", "reply-verdict"));
-                return;
-            }
-
             var reply = Box("feedback reply-result");
-            reply.Add(Text("내 답장", "meta"));
+            reply.Add(Byline(stage.avatar, "내 답장"));
             reply.Add(art.Picture("Words/" + face.words, "words"));
             var (label, reaction, style) = grade switch
             {
                 Judgment.Super => ("슈퍼 정답", letter.superReaction, "good"),
-                Judgment.Good => (stage.IsPilot ? "정답" : "중간 정답", letter.goodReaction, "partial"),
+                Judgment.Good => ("정답", letter.goodReaction, "partial"),
                 _ => ("오답", letter.wrongReaction, "wrong")
             };
+            reply.Add(Byline(letter.avatar, letter.author));
             var response = Box("reaction");
-            if (stage.IsPilot)
-                response.Add(Text(letter.author + "  " + reaction.text, "description fan-response"));
-            response.Add(Text(stage.IsPilot ? label : label + "  " + reaction.text,
-                "verdict " + style + (stage.IsPilot ? " stamp" : ""), "reply-verdict"));
+            response.Add(Text(reaction.text, "description fan-response"));
+            response.Add(Text(label, "verdict stamp " + style, "reply-verdict"));
             reply.Add(response);
-            if (!string.IsNullOrEmpty(reaction.media))
-                reply.Add(Photo(reaction.media));
-            content.Add(reply);
+            if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
+            return reply;
+        }
+
+        private VisualElement Byline(string avatar, string author)
+        {
+            var line = Box("byline");
+            line.Add(art.Picture("Media/" + avatar, "avatar"));
+            line.Add(Text(author, "author"));
+            return line;
         }
 
         private VisualElement Pair(Post basePost, Post attachment)
@@ -350,119 +568,14 @@ namespace Kaoline
             return button;
         }
 
-        private void StartConnection(Post item)
-        {
-            anchor = item;
-            Navigate(Page.Post, item);
-        }
-
-        private void CancelConnection()
-        {
-            anchor = null;
-            Render();
-        }
-
-        private void Attach(Post item)
-        {
-            comparison = run.Connect(anchor.id, item.id);
-            if (comparison == Connection.Invalid)
-                return;
-
-            var basis = anchor;
-            anchor = null;
-            attached = item;
-            if (comparison == Connection.Found)
-                Navigate(Page.Draft);
-            else
-                Navigate(Page.Compare, basis);
-        }
-
-        private void Publish()
-        {
-            if (run.PublishSymbols(nav.Draft) == Judgment.None) return;
-            nav.Draft.Clear();
-            Navigate(Page.Published);
-        }
-
-        private void Reply(Letter letter)
-        {
-            var choice = nav.ReplyTo(letter);
-            if (choice.Count == 1 && run.Reply(letter.id, choice[0]) != Judgment.None)
-                ShowReplyResult();
-        }
-
-        private void SkipLetter()
-        {
-            if (run.SkipLetter())
-                ShowReplyResult();
-        }
-
-        private void ShowReplyResult()
-        {
-            nav.ClearReply(nav.Letter);
-            Navigate(Page.Letter);
-            var reader = root.Q<ScrollView>("reader");
-            reader.schedule.Execute(() => reader.verticalScroller.value = reader.verticalScroller.highValue).ExecuteLater(1);
-        }
-
-        private void RequestEvening()
-        {
-            if (run.Publication != Judgment.None)
-            {
-                EnterEvening(false);
-                return;
-            }
-
-            var dialog = Box("dialog");
-            dialog.Add(Text("저녁으로 넘어갈까요?", "section-title"));
-            dialog.Add(Text("오늘 업로드를 건너뛰고 팬 편지를 열어요.", "description"));
-            var actions = Box("compose-actions");
-            var cancel = Control("취소", overlay.Close, "quiet", "cancel-evening");
-            actions.Add(cancel);
-            actions.Add(Control("저녁으로", () => EnterEvening(true), "primary", "confirm-evening"));
-            dialog.Add(actions);
-            overlay.Show(dialog, cancel);
-        }
-
-        private void EnterEvening(bool confirmed)
-        {
-            if (!run.OpenEvening(confirmed))
-                return;
-
-            anchor = null;
-            nav.Draft.Clear();
-            SwitchTimeline(false);
-        }
-
-        private void SwitchTimeline(bool feed)
-        {
-            bool changed = showingFeed != feed;
-            showingFeed = feed;
-            nav.Navigate(feed ? Page.Feed : Page.Letter);
-            Render(changed);
-        }
-
-        private void Navigate(Page next, Post item = null, Letter letter = null)
-        {
-            nav.Navigate(next, item, letter);
-            Render();
-        }
-
         private void OpenQuote(Post item, Button link)
         {
             nav.OpenQuote(item, reader, link);
-            reader.RemoveFromHierarchy();
-            reader = BuildReader();
-            workspace.Add(reader);
+            SetReader(BuildReader());
             reader.Q<Button>("back-to-quote").Focus();
         }
 
-        private void ReturnFromQuote()
-        {
-            reader.RemoveFromHierarchy();
-            reader = nav.Return();
-            workspace.Add(reader);
-        }
+        private void ReturnFromQuote() => SetReader(nav.Return());
 
         private void ShowPhoto(string key)
         {

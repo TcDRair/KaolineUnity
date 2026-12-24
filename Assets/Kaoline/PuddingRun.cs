@@ -4,8 +4,28 @@ using System.Linq;
 
 namespace Kaoline
 {
-    public enum Connection { Invalid, Found, Near, Miss }
-    public enum Judgment { None, Super, Good, Wrong, Skipped }
+    public enum Connection { Invalid, Found, Miss }
+    public enum Judgment { None, Super, Good, Wrong }
+
+    // The conversation belongs to this upload. Letter.link still refers to the fan's related post.
+    public sealed class Publication
+    {
+        public readonly string Author, Time, Body, Media;
+        public readonly IReadOnlyList<Face> Symbols;
+        public readonly IReadOnlyList<Post> Sources;
+        public readonly IReadOnlyList<Letter> Comments;
+
+        internal Publication(PuddingStage stage, Post first, Post second, Face[] symbols)
+        {
+            Author = stage.account;
+            Time = stage.uploadTime;
+            Body = stage.trend.title;
+            Media = stage.FindPost(stage.trend.basePost).media;
+            Symbols = Array.AsReadOnly(symbols);
+            Sources = Array.AsReadOnly(new[] { first, second });
+            Comments = Array.AsReadOnly(stage.letters);
+        }
+    }
 
     public sealed class PuddingRun
     {
@@ -14,59 +34,50 @@ namespace Kaoline
         public bool IsEvening { get; private set; }
         public Post DraftFirst { get; private set; }
         public Post DraftSecond { get; private set; }
-        public bool HasDraft => DraftFirst != null;
-        public Judgment Publication { get; private set; }
-        public IReadOnlyList<Face> Published { get; private set; } = Array.Empty<Face>();
+        public bool HasDraft => DraftFirst != null && CanConnect;
+        public Publication Upload { get; private set; }
         public int Followers { get; private set; }
         public int Suspicion { get; private set; }
         public int Answered => replies.Count;
-        public bool Complete => Answered == Stage.letters.Length;
-        public bool CanConnect => !IsEvening && Publication == Judgment.None;
-        public bool CanOpenEvening => !IsEvening && (!Stage.IsPilot || Publication != Judgment.None);
+        public bool Complete => IsEvening && Answered == Upload.Comments.Count;
+        public bool CanConnect => !IsEvening && Upload == null;
+        public bool CanOpenEvening => !IsEvening && Upload != null;
 
         public PuddingRun(PuddingStage stage) => Stage = stage;
 
         public Connection Connect(string baseId, string attachedId)
         {
-            if (!CanConnect || baseId == attachedId || Stage.FindPost(baseId) == null || Stage.FindPost(attachedId) == null)
+            var first = Stage.FindPost(baseId);
+            var second = Stage.FindPost(attachedId);
+            if (!CanConnect || first == second || first == null || second == null)
                 return Connection.Invalid;
 
             var trend = Stage.trend;
-            if (baseId == trend.basePost && attachedId == trend.attachedPost ||
-                Stage.IsPilot && baseId == trend.attachedPost && attachedId == trend.basePost)
+            if ((baseId == trend.basePost && attachedId == trend.attachedPost) ||
+                (baseId == trend.attachedPost && attachedId == trend.basePost))
             {
-                DraftFirst = Stage.FindPost(baseId);
-                DraftSecond = Stage.FindPost(attachedId);
+                DraftFirst = first;
+                DraftSecond = second;
                 return Connection.Found;
             }
-            return baseId == trend.basePost && attachedId == trend.wrongPost ? Connection.Near : Connection.Miss;
+            return Connection.Miss;
         }
 
-        public Judgment Publish(string faceId) => PublishSymbols(new[] { faceId });
-
-        public Judgment PublishSymbols(IReadOnlyList<string> ids)
+        public bool PublishSymbols(IReadOnlyList<string> ids)
         {
-            if (!CanConnect || !HasDraft || ids == null || ids.Count > Stage.UploadLimit ||
-                (!Stage.IsPilot && ids.Count != 1))
-                return Judgment.None;
-
+            if (!HasDraft || ids == null || ids.Count > PuddingStage.UploadLimit) return false;
             var symbols = ids.Select(Stage.FindFace).ToArray();
-            if (symbols.Any(face => face == null))
-                return Judgment.None;
+            if (symbols.Any(face => face == null)) return false;
 
-            Published = Array.AsReadOnly(symbols);
+            Upload = new Publication(Stage, DraftFirst, DraftSecond, symbols);
             var matches = ids.Any(id => Stage.trend.accepted.Contains(id));
-            var rewards = Stage.rewards;
-            Publication = matches || Stage.IsPilot ? Judgment.Good : Judgment.Wrong;
-            Apply(Publication == Judgment.Good ? rewards.upload : rewards.miss, matches ? rewards.bonus : 0);
-            return Publication;
+            Apply(Stage.rewards.upload, matches ? Stage.rewards.bonus : 0);
+            return true;
         }
 
-        public bool OpenEvening(bool skipUploadConfirmed)
+        public bool OpenEvening()
         {
-            if (!CanOpenEvening || (Publication == Judgment.None && !skipUploadConfirmed))
-                return false;
-
+            if (!CanOpenEvening) return false;
             IsEvening = true;
             return true;
         }
@@ -74,14 +85,12 @@ namespace Kaoline
         public (Face face, Judgment grade) Result(string id) =>
             replies.TryGetValue(id, out var value) ? value : default;
 
-        public Judgment ReplyJudgment => Result(Stage.letters[0].id).grade;
-        public Judgment Reply(string faceId) => Reply(Stage.letters[0].id, faceId);
-
         public Judgment Reply(string letterId, string faceId)
         {
-            var letter = Stage.FindLetter(letterId);
+            if (!IsEvening) return Judgment.None;
+            var letter = Upload.Comments.FirstOrDefault(item => item.id == letterId);
             var face = Stage.FindFace(faceId);
-            if (!IsEvening || letter == null || replies.ContainsKey(letterId) || face == null || face.emoji)
+            if (letter == null || replies.ContainsKey(letterId) || face == null || face.emoji)
                 return Judgment.None;
 
             var rewards = Stage.rewards;
@@ -91,15 +100,6 @@ namespace Kaoline
             replies.Add(letterId, (face, grade));
             Apply(delta);
             return grade;
-        }
-
-        public bool SkipLetter()
-        {
-            if (Stage.IsPilot || !IsEvening || Complete)
-                return false;
-
-            replies.Add(Stage.letters[0].id, (null, Judgment.Skipped));
-            return true;
         }
 
         private void Apply(Delta delta, int bonus = 0)

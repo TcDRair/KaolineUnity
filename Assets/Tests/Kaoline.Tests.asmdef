@@ -1,6 +1,6 @@
 {
   "name": "Kaoline.Tests",
   "rootNamespace": "Kaoline.Tests",
-  "references": ["Kaoline.Runtime"],
+  "references": ["Kaoline.Runtime", "Unity.InputSystem"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

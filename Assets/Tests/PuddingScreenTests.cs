@@ -29,7 +29,7 @@ namespace Kaoline.Tests
         {
             Press("layout-" + layout);
             Assert.That(root.Q("select-stage"), Is.Null);
-            Assert.That(root.Q<Label>("version").text, Does.StartWith("P2.3 · " + layout));
+            Assert.That(root.Q<Label>("version").text, Does.StartWith("P2.4 · " + layout));
             Press("start-run");
             Assert.That(root.Q("select-stage"), Is.Null);
             Assert.That(root.Q("post-PT104"), Is.Not.Null);
@@ -57,6 +57,7 @@ namespace Kaoline.Tests
                         if (!social) yield return Click(id == "PT104" ? "start-connection" : "attach-post");
                     }
                     yield return Click("face-LOVE");
+                    yield return HoverWithoutSelecting("face-ANGRY", "다정하게 화답");
                     yield return Click("submit-face");
                     Assert.That(root.panel.focusController.focusedElement, Is.SameAs(root.Q("open-evening")));
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
@@ -68,6 +69,7 @@ namespace Kaoline.Tests
                     {
                         yield return Click("letter-" + id);
                         yield return Click("face-" + face);
+                        if (id == "F101") yield return HoverWithoutSelecting("face-ANGRY", "토닥이기");
                         yield return Click("submit-face");
                     }
                     Assert.That(root.Q<Label>("followers").text, Is.EqualTo("135"));
@@ -83,7 +85,16 @@ namespace Kaoline.Tests
                 InputSystem.RemoveDevice(mouse);
             }
 
-            IEnumerator Click(string name)
+            IEnumerator HoverWithoutSelecting(string name, string selected)
+            {
+                yield return Click(name, true);
+                Assert.That(root.Q<Label>("preview-tone").text, Does.Contain("화를 내기"));
+                yield return Click("submit-face", true);
+                Assert.That(root.Q<Label>("preview-tone").text, Is.Empty);
+                Assert.That(root.Q<Label>("meaning").text, Does.Contain(selected));
+            }
+
+            IEnumerator Click(string name, bool hoverOnly = false)
             {
                 yield return null;
                 yield return null;
@@ -100,6 +111,11 @@ namespace Kaoline.Tests
                 var state = new MouseState { position = position };
                 InputSystem.QueueStateEvent(mouse, state);
                 yield return null;
+                if (hoverOnly)
+                {
+                    yield return null;
+                    yield break;
+                }
                 InputSystem.QueueStateEvent(mouse, state.WithButton(MouseButton.Left));
                 yield return null;
                 InputSystem.QueueStateEvent(mouse, state.WithButton(MouseButton.Left, false));
@@ -183,6 +199,7 @@ namespace Kaoline.Tests
                 }
                 OpenDraft(social);
                 Press("face-LOVE");
+                yield return CheckPreview("다정하게 화답");
                 Press("face-PUDDING");
                 Press("face-COLD");
                 Press("undo-symbol");
@@ -191,6 +208,11 @@ namespace Kaoline.Tests
                 Press("submit-face");
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("60"));
                 Assert.That(root.Q("published-symbols").childCount, Is.EqualTo(2));
+                yield return null;
+                yield return null;
+                var copy = root.Q(className: "publication-copy").worldBound;
+                Assert.That(copy.Contains(root.Q("published-body").worldBound.center), Is.True);
+                Assert.That(copy.Contains(root.Q("published-symbols").worldBound.center), Is.True);
                 Press("open-evening");
                 Assert.That(root.Q("skip-letter"), Is.Null);
                 if (social)
@@ -210,6 +232,7 @@ namespace Kaoline.Tests
                 else Assert.That(root.Q("published-post"), Is.Not.Null);
                 Assert.That(root.Q("face-PUDDING"), Is.Null);
                 Press("face-COMFORT");
+                yield return CheckPreview("토닥이기");
                 Press("letter-F105");
                 Assert.That(root.Q<Button>("submit-face").enabledSelf, Is.False);
                 Press("face-LOVE");
@@ -324,7 +347,147 @@ namespace Kaoline.Tests
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator SelectionAndScoreHistorySurviveHoverAndLayoutChanges()
+        {
+            StartLayout("C");
+            yield return null;
+            yield return null;
+            float switchX = root.Q("layout-A").worldBound.center.x;
+            Press("connect-PT104");
+            Press("connect-PT107");
+            Assert.That(root.Q<Button>("connect-PT107").enabledSelf, Is.False);
+            Press("cancel-connection");
+            Assert.That(root.Q<Button>("connect-PT107").enabledSelf, Is.True);
+            OpenDraft(true);
+            Press("toggle-sources");
+            Press("face-LOVE");
+            yield return CheckPreview("다정하게 화답");
+            Press("undo-symbol");
+            Assert.That(root.Q<Label>("meaning").text, Does.Contain("없이"));
+            Press("face-LOVE");
+            Press("submit-face");
+            Assert.That(root.Q<Label>("followers-delta").text, Is.EqualTo("+60"));
+            Assert.That(root.Q<Label>(className: "change-reason").text, Does.Contain("+20"));
+            Assert.That(root.Q("suspicion-delta"), Is.Null);
+            Press("open-evening");
+            Press("letter-F101");
+            Press("face-COMFORT");
+            yield return CheckPreview("토닥이기");
+            Press("submit-face");
+            Assert.That(root.Q("suspicion-delta"), Is.Null, "0 cannot fall below zero");
+            Press("letter-F102");
+            Press("face-ANGRY");
+            Press("submit-face");
+            Assert.That(root.Q<Label>("followers-delta").text, Is.EqualTo("-8"));
+            Assert.That(root.Q<Label>("suspicion-delta").text, Is.EqualTo("+5"));
+            Assert.That(root.Q("suspicion-delta").ClassListContains("loss"), Is.True);
+            Press("letter-F103");
+            Press("face-CHEER");
+            Press("submit-face");
+            Assert.That(root.Q<Label>("suspicion-delta").text, Is.EqualTo("-2"));
+            Press("letter-F104");
+            Press("face-CHEER");
+            Press("submit-face");
+            Assert.That(root.Q<Label>("suspicion-delta").text, Is.EqualTo("-3"));
+            Assert.That(root.Q("suspicion-delta").ClassListContains("gain"), Is.True);
+            foreach (string mode in new[] { "A", "B", "C" })
+            {
+                Press("layout-" + mode);
+                yield return null;
+                yield return null;
+                Assert.That(root.Q("layout-A").worldBound.center.x, Is.EqualTo(switchX).Within(1));
+                if (mode == "A") Press("letter-F102");
+                var scope = mode == "A" ? root.Q("reader") : root.Q("conversation-F102");
+                Assert.That(scope.Q<Label>("followers-change").text, Does.Contain("75 → 67 (-8)"));
+                Assert.That(scope.Q<Label>("suspicion-change").text, Does.Contain("0 → 5 (+5)"));
+            }
+        }
+
+        private IEnumerator CheckPreview(string selected)
+        {
+            var other = root.Q<Button>("face-ANGRY");
+            other.Focus();
+            yield return null;
+            Assert.That(root.Q<Label>("preview-tone").text, Does.Contain("화를 내기"));
+            root.Q<Button>("submit-face").Focus();
+            yield return null;
+            Assert.That(root.Q<Label>("preview-tone").text, Is.Empty);
+            Assert.That(root.Q<Label>("meaning").text, Does.Contain(selected));
+        }
+
 #if UNITY_EDITOR
+        private static void Capture(RenderTexture target, string label)
+        {
+            string folder = System.Environment.GetEnvironmentVariable("KAOLINE_CAPTURE_DIR");
+            if (string.IsNullOrEmpty(folder)) return;
+            var prior = RenderTexture.active;
+            var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            try
+            {
+                RenderTexture.active = target;
+                image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, label + ".png"), image.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = prior;
+                Object.Destroy(image);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator DraftActionsAndScoreChangesStayVisible()
+        {
+            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var original = panel.targetTexture;
+            StartLayout("C");
+            OpenDraft(true);
+            foreach (var (width, height) in new[] { (1280, 800), (1280, 720), (960, 600), (800, 600), (1920, 1080) })
+            {
+                var target = new RenderTexture(width, height, 24);
+                try
+                {
+                    panel.targetTexture = target;
+                    for (int i = 0; i < 4; i++) yield return null;
+                    foreach (int count in new[] { 0, 1, 30 })
+                    {
+                        for (int i = root.Q("symbols").childCount; i < count; i++) Press("face-LOVE");
+                        Assert.That(root.Q("symbols").childCount, Is.EqualTo(count));
+                        yield return null;
+                        yield return null;
+                        var submit = root.Q("submit-face").worldBound;
+                        var view = root.Q<ScrollView>("reader").contentViewport.worldBound;
+                        Assert.That(submit.yMin, Is.GreaterThanOrEqualTo(view.yMax - 1));
+                        Assert.That(submit.yMax, Is.LessThanOrEqualTo(root.worldBound.yMax));
+                        Assert.That(root.Q("meaning").worldBound.xMax, Is.LessThanOrEqualTo(root.Q("undo-symbol").worldBound.xMin));
+                        if (width == 1280 && height == 800) Capture(target, "Draft-" + count);
+                    }
+                    for (int i = 0; i < 30; i++) Press("undo-symbol");
+                    if (width != 1920) continue;
+                    Press("face-LOVE");
+                    Press("submit-face");
+                    for (int i = 0; i < 4; i++) yield return null;
+                    Capture(target, "Upload");
+                    Press("open-evening");
+                    Press("letter-F101");
+                    Press("face-ANGRY");
+                    for (int i = 0; i < 5; i++) yield return null;
+                    Capture(target, "Reply");
+                    Press("submit-face");
+                    for (int i = 0; i < 5; i++) yield return null;
+                    Assert.That(root.Q("followers-delta").worldBound.xMax, Is.LessThan(root.Q("suspicion").worldBound.xMin));
+                    Capture(target, "Changes");
+                }
+                finally
+                {
+                    panel.targetTexture = original;
+                    target.Release();
+                    Object.Destroy(target);
+                }
+            }
+        }
+
         [UnityTest]
         public IEnumerator CompactFeedFitsAndKeepsSelectionAtMeetingSizes()
         {
@@ -349,17 +512,7 @@ namespace Kaoline.Tests
                     Debug.Log($"Feed C {width}x{height}: {count} rows, {view.height:F0} high, first {root.Q("post-PT104").layout.height:F0}");
                     foreach (string id in new[] { "layout-A", "layout-B", "layout-C", "open-evening", "anchor-preview", "connect-PT104" })
                         Assert.That(root.worldBound.Contains(root.Q(id).worldBound.center), Is.True, id);
-                    string folder = System.Environment.GetEnvironmentVariable("KAOLINE_CAPTURE_DIR");
-                    if (!string.IsNullOrEmpty(folder))
-                    {
-                        var prior = RenderTexture.active;
-                        RenderTexture.active = target;
-                        var image = new Texture2D(width, height, TextureFormat.RGB24, false);
-                        image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                        RenderTexture.active = prior;
-                        System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, $"C-{width}x{height}.png"), image.EncodeToPNG());
-                        Object.Destroy(image);
-                    }
+                    Capture(target, $"C-{width}x{height}");
                     Assert.That(count, Is.GreaterThanOrEqualTo(4));
                 }
                 finally

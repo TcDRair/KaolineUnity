@@ -20,6 +20,7 @@ namespace Kaoline
             var preview = compose.Q("symbols");
             var grid = compose.Q("options");
             grid.Clear();
+            var hint = compose.Q<Label>("preview-tone");
             var meaning = compose.Q<Label>("meaning");
             var send = compose.Q<Button>("submit-face");
             send.text = upload ? "공개 업로드" : "공개 답장 보내기";
@@ -33,7 +34,7 @@ namespace Kaoline
                 Refresh();
             }, "quiet", "undo-symbol");
             if (upload)
-                actions.Insert(0, undo);
+                actions.Insert(1, undo);
 
             void Refresh()
             {
@@ -51,8 +52,10 @@ namespace Kaoline
                     child.EnableInClassList("chosen", selected.Contains((string)child.userData));
                     child.SetEnabled(!upload || selected.Count < PuddingStage.UploadLimit);
                 }
-                meaning.text = selected.Count > 0 ? stage.FindFace(selected[selected.Count - 1]).tone :
-                    upload ? "기호 없이도 업로드할 수 있어요." : "기호를 가리키면 뜻을 볼 수 있어요.";
+                hint.text = "";
+                meaning.text = selected.Count > 0
+                    ? (upload ? "마지막 기호 · " : "보낼 답장 · ") + stage.FindFace(selected[selected.Count - 1]).tone
+                    : upload ? "기호 없이도 올릴 수 있어요" : "답장할 기호를 골라주세요";
             }
 
             foreach (var face in stage.faces)
@@ -68,8 +71,15 @@ namespace Kaoline
                 }, "face", "face-" + face.id);
                 button.userData = face.id;
                 button.tooltip = face.tone;
-                button.RegisterCallback<PointerEnterEvent>(_ => meaning.text = face.tone);
-                button.RegisterCallback<FocusInEvent>(_ => meaning.text = face.tone);
+                string previewText = "미리보기 · " + face.tone;
+                void ClearHint()
+                {
+                    if (hint.text == previewText) hint.text = "";
+                }
+                button.RegisterCallback<PointerEnterEvent>(_ => hint.text = previewText);
+                button.RegisterCallback<PointerLeaveEvent>(_ => ClearHint());
+                button.RegisterCallback<FocusInEvent>(_ => hint.text = previewText);
+                button.RegisterCallback<FocusOutEvent>(_ => ClearHint());
                 button.Add(art.Picture("Words/" + face.words, "face-words"));
                 grid.Add(button);
             }

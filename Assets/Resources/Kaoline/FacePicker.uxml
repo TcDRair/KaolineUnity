@@ -1,14 +1,17 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="Pudding.uss" />
     <ui:VisualElement name="compose" class="compose">
-        <ui:Label name="picker-title" text="보낼 카오모지" class="section-title" />
+        <ui:VisualElement class="picker-heading">
+            <ui:Label name="picker-title" text="보낼 카오모지" class="section-title" />
+            <ui:Label name="preview-tone" class="meta preview-tone" />
+        </ui:VisualElement>
         <ui:VisualElement name="symbols" class="symbol-row" />
         <ui:VisualElement name="options" class="face-grid">
             <ui:Button text="(^_^)" class="control face chosen" />
             <ui:Button text="(≧▽≦)" class="control face" />
         </ui:VisualElement>
-        <ui:Label name="meaning" text="무난한 미소" class="description" />
         <ui:VisualElement name="actions" class="compose-actions">
+            <ui:Label name="meaning" class="selection-meaning" />
             <ui:Button name="submit-face" text="공개 업로드" class="control primary" />
         </ui:VisualElement>
     </ui:VisualElement>

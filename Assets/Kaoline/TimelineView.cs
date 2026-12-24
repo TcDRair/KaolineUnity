@@ -89,7 +89,7 @@ namespace Kaoline
                     if (!string.IsNullOrEmpty(item.link))
                     {
                         var source = run.Stage.FindPost(item.link);
-                        body.Add(Control((item.reply ? "답글 원문 · " : "인용 · ") + source.author + "  " + source.time,
+                        body.Add(Control((item.reply ? "답글 · " : "인용 · ") + source.author + "  " + source.time + "  원문 보기",
                             () => openPost(source), "quote", "source-" + item.id));
                     }
                     var links = row.Q("links");
@@ -132,7 +132,7 @@ namespace Kaoline
         }
 
         // Selection changes never replace the scroll view or insert content above it.
-        public void Refresh(Post anchor, Message current, bool miss = false)
+        public void Refresh(Post anchor, Message current, System.Collections.Generic.ISet<Post> misses, bool miss)
         {
             bool picking = anchor != null;
             if (dense)
@@ -143,8 +143,9 @@ namespace Kaoline
                 if (picking) preview.Add(art.Picture("Media/" + anchor.media, "anchor-image"));
             }
             selection.style.display = cancel.style.display = picking ? DisplayStyle.Flex : DisplayStyle.None;
-            selection.text = picking ? (miss ? "이어지지 않아요. 다른 글을 골라보세요 · " : "근거 1/2 · ") + anchor.author : "";
-            if (picking && dense) selection.text += "  " + anchor.time;
+            selection.text = picking ? "근거 1/2 · " + anchor.author : "";
+            if (picking && social) selection.text += "  " + anchor.time;
+            if (miss) selection.text += "   ·   이어지지 않아요. 다른 글을 골라보세요.";
             inbox.style.display = picking || !run.IsEvening ? DisplayStyle.None : DisplayStyle.Flex;
             inbox.text = $"댓글 {run.Answered}/{run.Stage.letters.Length}";
             draft.style.display = run.HasDraft && !picking ? DisplayStyle.Flex : DisplayStyle.None;
@@ -157,7 +158,10 @@ namespace Kaoline
                 row.EnableInClassList("post-selected", anchor == post);
                 var button = row.Q<Button>("connect-" + post.id);
                 if (button == null) continue;
-                button.text = !picking ? "근거로 선택" : anchor == post ? "선택 취소" : "이 글 연결";
+                bool missed = picking && misses.Contains(post);
+                button.text = !picking ? "첫 글 선택" : anchor == post ? "선택 취소" : missed ? "연결 안 됨" : "이 글 연결";
+                button.EnableInClassList("missed", missed);
+                button.SetEnabled(!missed);
                 button.EnableInClassList("selected", anchor == post);
             }
             if (!run.IsEvening) return;

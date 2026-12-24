@@ -27,9 +27,25 @@ namespace Kaoline
         }
     }
 
+    // Use actual totals so a change clamped at zero never produces a fictitious delta.
+    internal readonly struct ScoreChange
+    {
+        public readonly int OldFollowers, Followers, OldSuspicion, Suspicion, Bonus;
+        public ScoreChange(int oldFollowers, int followers, int oldSuspicion, int suspicion, int bonus)
+        {
+            OldFollowers = oldFollowers;
+            Followers = followers;
+            OldSuspicion = oldSuspicion;
+            Suspicion = suspicion;
+            Bonus = bonus;
+        }
+    }
+
     public sealed class PuddingRun
     {
-        private readonly Dictionary<string, (Face face, Judgment grade)> replies = new();
+        private readonly Dictionary<string, (Face face, Judgment grade, ScoreChange change)> replies = new();
+        internal ScoreChange UploadChange { get; private set; }
+        internal ScoreChange ReplyChange(string id) => replies[id].change;
         public PuddingStage Stage { get; }
         public bool IsEvening { get; private set; }
         public Post DraftFirst { get; private set; }
@@ -71,7 +87,7 @@ namespace Kaoline
 
             Upload = new Publication(Stage, DraftFirst, DraftSecond, symbols);
             var matches = ids.Any(id => Stage.trend.accepted.Contains(id));
-            Apply(Stage.rewards.upload, matches ? Stage.rewards.bonus : 0);
+            UploadChange = Apply(Stage.rewards.upload, matches ? Stage.rewards.bonus : 0);
             return true;
         }
 
@@ -83,7 +99,7 @@ namespace Kaoline
         }
 
         public (Face face, Judgment grade) Result(string id) =>
-            replies.TryGetValue(id, out var value) ? value : default;
+            replies.TryGetValue(id, out var value) ? (value.face, value.grade) : default;
 
         public Judgment Reply(string letterId, string faceId)
         {
@@ -97,15 +113,16 @@ namespace Kaoline
             var (grade, delta) = letter.best.Contains(faceId) ? (Judgment.Super, rewards.superReply)
                 : letter.good.Contains(faceId) ? (Judgment.Good, rewards.goodReply)
                 : (Judgment.Wrong, rewards.wrongReply);
-            replies.Add(letterId, (face, grade));
-            Apply(delta);
+            replies.Add(letterId, (face, grade, Apply(delta)));
             return grade;
         }
 
-        private void Apply(Delta delta, int bonus = 0)
+        private ScoreChange Apply(Delta delta, int bonus = 0)
         {
+            int oldFollowers = Followers, oldSuspicion = Suspicion;
             Followers = Math.Max(0, Followers + delta.followers + bonus);
             Suspicion = Math.Max(0, Suspicion + delta.suspicion);
+            return new ScoreChange(oldFollowers, Followers, oldSuspicion, Suspicion, bonus);
         }
     }
 }

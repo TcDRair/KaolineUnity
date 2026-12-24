@@ -22,10 +22,11 @@ namespace Kaoline
         private PanelSettings panelSettings;
         private VisualElement root, workspace, reader, header;
         private Post anchor, attached;
+        private readonly System.Collections.Generic.HashSet<Post> misses = new();
         private bool showingFeed;
         private bool portrait = true;
         private Letter conversation;
-        private string BuildId => $"P2.3 · {layout} · {stage.version}";
+        private string BuildId => $"P2.4 · {layout} · {stage.version}";
 
         private void Start()
         {
@@ -122,6 +123,7 @@ namespace Kaoline
             record = new PlayRecord(BuildId, stage.id);
             record.Add("start", stage.rules);
             anchor = attached = null;
+            misses.Clear();
             conversation = null;
             BuildGame();
             SwitchTimeline(true);
@@ -183,7 +185,7 @@ namespace Kaoline
 
         private void RefreshFeed(Message active, bool miss = false)
         {
-            timeline.Refresh(anchor, active, miss);
+            timeline.Refresh(anchor, active, misses, miss);
             if (!dense) return;
             var pin = workspace.Q("pinned-post");
             pin.Clear();
@@ -196,7 +198,7 @@ namespace Kaoline
             pin.Add(button);
         }
 
-        private void RefreshHeader()
+        private void RefreshHeader(ScoreChange change = default)
         {
             header.Clear();
             var brand = Box("brand");
@@ -207,25 +209,57 @@ namespace Kaoline
             header.Add(brand);
             header.Add(LayoutPicker(false));
             var status = Box("status");
-            status.Add(Meter("팔로워", run.Followers, "followers"));
-            status.Add(Meter("의심도", run.Suspicion, "suspicion"));
+            status.Add(Meter("팔로워", run.Followers, "followers", change.Followers - change.OldFollowers, true));
+            status.Add(Meter("의심도", run.Suspicion, "suspicion", change.Suspicion - change.OldSuspicion, false));
             header.Add(status);
+            var next = Box("advance-slot");
+            header.Add(next);
             if (!run.IsEvening)
             {
                 var evening = Control("저녁으로", EnterEvening, "primary advance", "open-evening");
                 evening.SetEnabled(run.CanOpenEvening);
-                header.Add(evening);
+                next.Add(evening);
             }
             else if (run.Complete)
-                header.Add(Control("처음부터", StartRun, "primary advance", "restart"));
+                next.Add(Control("처음부터", StartRun, "primary advance", "restart"));
+            else
+                next.Add(Text($"답장 {run.Answered}/{run.Upload.Comments.Count}", "meta reply-count", "progress"));
         }
 
-        private static VisualElement Meter(string title, int value, string name)
+        private static string Signed(int delta) => delta.ToString("+0;-0;0");
+
+        private static string Tone(int delta, bool positiveIsGood) =>
+            (delta > 0) == positiveIsGood ? "gain" : "loss";
+
+        private static VisualElement Meter(string title, int value, string name, int delta, bool positiveIsGood)
         {
             var meter = Box("meter");
             meter.Add(Text(title, "meta"));
             meter.Add(Text(value.ToString(), "meter-value", name));
+            if (delta != 0)
+            {
+                var chip = Text(Signed(delta), "meter-change " + Tone(delta, positiveIsGood), name + "-delta");
+                meter.Add(chip);
+                chip.schedule.Execute(() => chip.AddToClassList("faded")).ExecuteLater(3500);
+            }
             return meter;
+        }
+
+        private static VisualElement ChangeLine(ScoreChange change, string reason)
+        {
+            var line = Box("change-line");
+            if (change.Bonus != 0) reason += " · 보너스 " + Signed(change.Bonus) + " 포함";
+            line.Add(Text(reason, "change-reason"));
+            void Add(string title, string name, int from, int to, bool positiveIsGood)
+            {
+                if (from == to) return;
+                int delta = to - from;
+                line.Add(Text($"{title} {from} → {to} ({Signed(delta)})",
+                    "change-value " + Tone(delta, positiveIsGood), name + "-change"));
+            }
+            Add("팔로워", "followers", change.OldFollowers, change.Followers, true);
+            Add("의심도", "suspicion", change.OldSuspicion, change.Suspicion, false);
+            return line;
         }
 
         private void SwitchTimeline(bool feed)
@@ -294,7 +328,7 @@ namespace Kaoline
                 heading.Add(Control("돌아가기", ReturnFromQuote, "quiet", "back-to-quote"));
             else if (social)
             {
-                if (thread) heading.Add(Text(ProgressText(), "meta", "progress"));
+                if (thread) heading.Add(Text(ThreadHeading(), "meta", "thread-heading"));
                 heading.Add(Control("홈 피드", BackToFeed, "quiet", "back-to-feed"));
             }
             panel.Add(heading);
@@ -313,11 +347,18 @@ namespace Kaoline
                     break;
                 default:
                     content.Add(Text("게시물 속 단서를 찾아보세요.", "empty-title"));
-                    content.Add(Text("먼저 게시물을 열어 비교를 시작하고, 단서가 이어지는 글을 붙이세요.", "description"));
+                    content.Add(Text("게시물을 열고 첫 글을 선택한 뒤, 단서가 이어지는 글을 연결하세요.", "description"));
                     break;
             }
             detail.Add(content);
             panel.Add(detail);
+            if (nav.Page == Page.Draft)
+            {
+                // Keep submission in view even with a full 30-symbol draft.
+                var actions = content.Q("actions");
+                actions.AddToClassList("draft-footer");
+                panel.Add(actions);
+            }
             return panel;
         }
 
@@ -337,6 +378,7 @@ namespace Kaoline
 
         private void StartConnection(Post item)
         {
+            if (item != anchor) misses.Clear();
             anchor = item;
             record.Add("first", item.id);
             if (social && nav.Page == Page.Feed) RefreshFeed(null);
@@ -351,6 +393,7 @@ namespace Kaoline
         private void CancelConnection()
         {
             anchor = null;
+            misses.Clear();
             bool fromHeader = root.panel.focusController.focusedElement == timeline.Panel.Q("cancel-connection");
             if (social && nav.Page == Page.Feed) RefreshFeed(null);
             else Navigate(nav.Page, nav.Post);
@@ -366,9 +409,11 @@ namespace Kaoline
             if (result == Connection.Invalid) return;
             if (social && result == Connection.Miss && nav.Page == Page.Feed)
             {
+                misses.Add(item);
                 RefreshFeed(null, true);
                 return;
             }
+            misses.Clear();
             var basis = anchor;
             anchor = null;
             attached = item;
@@ -383,7 +428,7 @@ namespace Kaoline
             record.Add("upload", $"{string.Join(",", nav.Draft)} {run.Followers}");
             nav.Draft.Clear();
             anchor = null;
-            RefreshHeader();
+            RefreshHeader(run.UploadChange);
             SwitchTimeline(true);
             Navigate(Page.Published);
             header.Q<Button>("open-evening").Focus();
@@ -410,11 +455,11 @@ namespace Kaoline
                 return;
 
             if (anchor == null)
-                content.Add(Control("이 글로 비교 시작", () => StartConnection(item), "primary detail-action", "start-connection"));
+                content.Add(Control("첫 글 선택", () => StartConnection(item), "primary detail-action", "start-connection"));
             else if (anchor == item)
                 content.Add(Text("피드에서 붙일 글을 선택하세요.", "description"));
             else
-                content.Add(Control("이 글 붙이기", () => Attach(item), "primary detail-action", "attach-post"));
+                content.Add(Control("이 글 연결", () => Attach(item), "primary detail-action", "attach-post"));
             if (run.HasDraft && social)
                 content.Add(Control("업로드 초안 보기", () => Navigate(Page.Draft), "quiet detail-action", "open-draft"));
         }
@@ -423,15 +468,24 @@ namespace Kaoline
         {
             content.Add(Pair(nav.Post, attached));
             content.Add(Text("이 두 글은 이어지지 않아요. 다른 단서를 찾아보세요.", "description"));
-            content.Add(Control("붙인 게시물 바꾸기", () => StartConnection(nav.Post), "primary detail-action", "retry-connection"));
+            content.Add(Control("다른 글 연결하기", () => StartConnection(nav.Post), "primary detail-action", "retry-connection"));
         }
 
         private void BuildDraft(VisualElement content)
         {
             var trend = stage.trend;
-            content.Add(Pair(run.DraftFirst, run.DraftSecond));
+            content.AddToClassList("draft");
+            var sources = Pair(run.DraftFirst, run.DraftSecond);
+            var toggle = Control("근거 두 글 접기", null, "source-toggle", "toggle-sources");
+            toggle.clicked += () =>
+            {
+                bool show = sources.style.display.value == DisplayStyle.None;
+                sources.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+                toggle.text = show ? "근거 두 글 접기" : "근거 두 글 펼치기";
+            };
+            content.Add(toggle);
+            content.Add(sources);
             var feedback = Box("feedback");
-            feedback.Add(Text("해금한 트렌드", "meta"));
             feedback.Add(Text(trend.title, "section-title"));
             feedback.Add(art.Picture("Words/" + trend.responseWords, "words"));
             content.Add(feedback);
@@ -442,7 +496,10 @@ namespace Kaoline
         {
             var post = run.Upload;
             content.Add(Text(post.Author + " · " + post.Time, "meta"));
-            AddPublication(content);
+            var preview = Box("publication-preview");
+            AddPublication(preview);
+            content.Add(preview);
+            content.Add(ChangeLine(run.UploadChange, "업로드"));
             foreach (var source in post.Sources)
                 AddQuote(content, source.id, "근거 게시물");
             if (run.IsEvening)
@@ -463,6 +520,8 @@ namespace Kaoline
             content.Add(copy);
             content.Add(Photo(run.Upload.Media));
         }
+
+        private string ThreadHeading() => run.Complete ? ProgressText() : $"팬 댓글 {run.Upload.Comments.Count}개";
 
         private string ProgressText() => $"팬 댓글 {run.Upload.Comments.Count}개 · 답장 {run.Answered}/{run.Upload.Comments.Count}";
 
@@ -498,6 +557,7 @@ namespace Kaoline
             foreach (var source in post.Sources)
                 AddQuote(parent.Q("links"), source.id, "근거");
             content.Add(parent);
+            content.Add(ChangeLine(run.UploadChange, "업로드"));
             System.Action restoreConversation = null;
             foreach (var letter in post.Comments)
             {
@@ -560,10 +620,10 @@ namespace Kaoline
 
             record.Add("reply", $"{letter.id} {choice[0]} {grade} {run.Followers} {run.Suspicion}");
             nav.ClearReply(letter);
-            RefreshHeader();
+            RefreshHeader(run.ReplyChange(letter.id));
             if (social)
             {
-                reader.Q<Label>("progress").text = ProgressText();
+                reader.Q<Label>("thread-heading").text = ThreadHeading();
                 var comment = reader.Q("comment-" + letter.id);
                 var detail = comment.Q("conversation-" + letter.id);
                 detail.Clear();
@@ -607,6 +667,7 @@ namespace Kaoline
             response.Add(Text(reaction.text, "description fan-response"));
             response.Add(Text(label, "verdict stamp " + style, "reply-verdict"));
             reply.Add(response);
+            reply.Add(ChangeLine(run.ReplyChange(letter.id), "답장 결과"));
             if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
             return reply;
         }
@@ -622,8 +683,8 @@ namespace Kaoline
         private VisualElement Pair(Post basePost, Post attachment)
         {
             var pair = Box("pair");
-            pair.Add(ComparisonCard("열어 둔 글", basePost));
-            pair.Add(ComparisonCard("붙인 글", attachment));
+            pair.Add(ComparisonCard("첫 번째 글", basePost));
+            pair.Add(ComparisonCard("두 번째 글", attachment));
             return pair;
         }
 

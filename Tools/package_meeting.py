@@ -72,7 +72,7 @@ def main():
             raise ValueError(f'Unverified comparison build in {build}')
     args.output.mkdir(exist_ok=False, parents=True)
     hashes = {}
-    label = 'P2.3-ABC'
+    label = 'P2.4-ABC'
     web = args.output / ('Kaoline-' + label + '-WebGL')
     win = args.output / ('Kaoline-' + label + '-Windows')
     package_web(args.webgl / 'ABC', web, label)

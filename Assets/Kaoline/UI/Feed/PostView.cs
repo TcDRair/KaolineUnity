@@ -1,0 +1,111 @@
+using static Kaoline.StatusView;
+using UnityEngine.UIElements;
+using static Kaoline.Ui;
+
+namespace Kaoline
+{
+    internal sealed class PostView
+    {
+        private readonly StageRun run;
+        private readonly StageArt art;
+        private readonly bool desktop;
+        private readonly Overlay overlay;
+        private StageDefinition stage => run.Stage;
+
+        public PostView(StageRun run, StageArt art, bool desktop, Overlay overlay)
+        {
+            this.run = run;
+            this.art = art;
+            this.desktop = desktop;
+            this.overlay = overlay;
+        }
+
+        public void AddPublication(VisualElement content)
+        {
+            var copy = Box("publication-copy");
+            if (!desktop) copy.Add(Text(run.Upload.Body, "section-title", "published-body"));
+            var row = Box("symbol-row");
+            row.name = "published-symbols";
+            foreach (var symbol in run.Upload.Symbols)
+                row.Add(art.Picture("Words/" + symbol.words, "symbol"));
+            copy.Add(row);
+            content.Add(copy);
+            content.Add(Photo(run.Upload.Media));
+        }
+
+        public VisualElement ReactionView(Letter letter)
+        {
+            var (face, grade) = run.Result(letter.id);
+            var reply = Box("feedback reply-result");
+            var mine = Byline(stage.avatar, "내 답장");
+            reply.Add(mine);
+            if (!desktop) reply.Add(art.Picture("Words/" + face.words, "words"));
+            var (label, reaction, style) = grade switch
+            {
+                Judgment.Super => ("슈퍼 정답", letter.superReaction, "good"),
+                Judgment.Good => ("정답", letter.goodReaction, "partial"),
+                _ => ("오답", letter.wrongReaction, "wrong")
+            };
+            if (desktop)
+            {
+                var change = run.ReplyChange(letter.id);
+                var line = Box("reply-line");
+                line.Add(art.Picture("Words/" + face.words, "words"));
+                line.Add(Text($"{label}    팔로워 {Signed(change.Followers - change.OldFollowers)}    의심도 {Signed(change.Suspicion - change.OldSuspicion)}",
+                    "verdict " + style, "reply-verdict"));
+                reply.Add(line);
+                var fan = Byline(letter.avatar, letter.author);
+                // The pilot supplies comment times only. Sequence replies after the last incoming comment.
+                var latest = System.TimeSpan.Zero;
+                foreach (var comment in run.Upload.Comments)
+                    if (System.TimeSpan.TryParse(comment.time, out var time) && time > latest) latest = time;
+                foreach (var id in run.ReplyOrder)
+                {
+                    if (id == letter.id) break;
+                    latest += System.TimeSpan.FromMinutes(2);
+                }
+                string Stamp(int minutes) => (latest + System.TimeSpan.FromMinutes(minutes)).ToString(@"hh\:mm");
+                mine.Add(Text(Stamp(1), "meta"));
+                fan.Add(Text(Stamp(2), "meta"));
+                reply.Add(fan);
+                reply.Add(Text(grade == Judgment.Super ? "■■ ■■■■  (≧▽≦)" :
+                    grade == Judgment.Good ? "■■■  (^_^)" : "■■ ■■  (T_T)", "fan-response"));
+                if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
+                return reply;
+            }
+            reply.Add(Byline(letter.avatar, letter.author));
+            var response = Box("reaction");
+            response.Add(Text(reaction.text, "description fan-response"));
+            response.Add(Text(label, "verdict stamp " + style, "reply-verdict"));
+            reply.Add(response);
+            reply.Add(ChangeLine(run.ReplyChange(letter.id), "답장 결과"));
+            if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
+            return reply;
+        }
+
+        public VisualElement Byline(string avatar, string author)
+        {
+            var line = Box("byline");
+            line.Add(art.Picture("Media/" + avatar, "avatar"));
+            line.Add(Text(author, "author"));
+            return line;
+        }
+
+        public Button Photo(string key)
+        {
+            var button = Control(string.Empty, () => ShowPhoto(key), "photo", "photo-" + key);
+            button.Add(art.Picture("Media/" + key, "photo-image"));
+            button.Add(Text("확대", "zoom-label"));
+            return button;
+        }
+
+        private void ShowPhoto(string key)
+        {
+            var dialog = Box("photo-dialog");
+            var close = Control("닫기", overlay.Close, "quiet close-photo", "close-photo");
+            dialog.Add(close);
+            dialog.Add(art.Picture("Media/" + key, "zoom-image"));
+            overlay.Show(dialog, close);
+        }
+    }
+}

@@ -19,6 +19,7 @@ namespace Kaoline
         private ReaderNavigation nav => session.Reader;
         private readonly StageArt art = new();
         private TimelineView timeline;
+        private PostView posts;
         private FacePicker picker;
         private Overlay overlay;
         private PlayRecord record;
@@ -133,6 +134,7 @@ namespace Kaoline
 
         private void BuildGame()
         {
+            posts = new PostView(run, art, desktop, overlay);
             if (desktop) { BuildDesktop(); return; }
             root.Clear();
             root.EnableInClassList("social", social);
@@ -249,7 +251,7 @@ namespace Kaoline
             {
                 timeline.Build(showingFeed, SwitchTimeline, CancelConnection, () => Navigate(Page.Draft),
                     post => Navigate(Page.Post, post), PickPost, letter => Navigate(Page.Letter, letter: letter),
-                    () => Navigate(Page.Published), Photo);
+                    () => Navigate(Page.Published), posts.Photo);
                 workspace.Insert(0, timeline.Panel);
             }
         }
@@ -344,6 +346,60 @@ namespace Kaoline
             else SwitchTimeline(true);
             if (desktop) timeline.Scroll.Focus();
             else timeline.Panel.Q<Button>("feed-tab").Focus();
+        }
+
+        private void RefreshPuzzle()
+        {
+            if (!run.CanConnect) return;
+            void Hide() { puzzleHidden = true; RefreshCaption(); }
+            void Remove(int number)
+            {
+                if (!run.RemoveScrap(number)) return;
+                nav.Draft.Clear();
+                if (nav.Page == Page.Draft) BackToFeed();
+                else RenderPage();
+            }
+            PuzzleView.Refresh(root.Q("puzzle"), art, run.Scraps, Hide, windows.TogglePuzzle, Remove);
+        }
+
+        private void ShowConnection(Connection result)
+        {
+            if (result == Connection.Miss)
+            {
+                if (nav.Page != Page.Feed) BackToFeed();
+                RefreshFeed(null);
+                puzzleHidden = false;
+                RefreshCaption();
+                root.Q("puzzle").BringToFront();
+                bool Matches(Post post) => post.id == stage.trend.basePost || post.id == stage.trend.attachedPost;
+                Notice("연결 실패", Matches(run.Scraps.First) || Matches(run.Scraps.Second)
+                    ? "두 글 중 하나만 트렌드와 관련 있어요. 트렌드 파악 창에서 한 글을 취소하고 다른 글을 스크랩하세요."
+                    : "두 글 모두 트렌드와 관련이 없어요. 트렌드 파악 창에서 두 글을 모두 취소하고 다시 스크랩하세요.", "확인");
+                return;
+            }
+            if (nav.Page != Page.Feed) BackToFeed();
+            RefreshFeed(null);
+            timeline.Panel.Q<Button>("open-draft").Focus();
+            Notice("트렌드 발견!", stage.trend.title, "작성하기", () =>
+            {
+                Navigate(Page.Draft);
+                reader.Q<Button>("submit-face").Focus();
+            });
+        }
+
+        private VisualElement DesktopDraft()
+        {
+            var inputs = picker.Build(stage, true, nav.Draft, Publish, id => record.Add("symbol", id), true);
+            return DraftView.Build(inputs, posts.Photo(stage.FindPost(stage.trend.basePost).media), BackToFeed);
+        }
+
+        private VisualElement DesktopNight() =>
+            ReplyView.Build(session, art, posts, ReplyPicker, ProgressText(), BackToFeed, () => Calendar(true));
+
+        private void DisplayAnswer()
+        {
+            SetReader(DesktopNight());
+            (reader.Q<Button>("next-comment") ?? reader.Q<Button>("today")).Focus();
         }
 
         private void PickPost(Post item)
@@ -448,7 +504,7 @@ namespace Kaoline
             content.Add(Text(item.author, "detail-author"));
             content.Add(Text($"{item.time} · 좋아요 {item.likes}", "meta"));
             content.Add(art.Picture("Words/" + item.words, "words"));
-            content.Add(Photo(item.media));
+            content.Add(posts.Photo(item.media));
             if (!desktop) AddQuote(content, item.link, item.reply ? "답장한 게시물" : "인용 게시물");
             if (desktop && run.CanConnect)
             {
@@ -505,7 +561,7 @@ namespace Kaoline
             var post = run.Upload;
             content.Add(Text(post.Author + " · " + post.Time, "meta"));
             var preview = Box("publication-preview");
-            AddPublication(preview);
+            posts.AddPublication(preview);
             content.Add(preview);
             content.Add(ChangeLine(run.UploadChange, "업로드"));
             if (!desktop)
@@ -515,19 +571,6 @@ namespace Kaoline
                 content.Add(Control(ProgressText(), () => SwitchTimeline(false), "primary detail-action", "view-thread"));
             else
                 content.Add(Text("업로드했어요. 저녁에 팬들의 댓글을 확인하세요.", "verdict good", "upload-verdict"));
-        }
-
-        private void AddPublication(VisualElement content)
-        {
-            var copy = Box("publication-copy");
-            if (!desktop) copy.Add(Text(run.Upload.Body, "section-title", "published-body"));
-            var row = Box("symbol-row");
-            row.name = "published-symbols";
-            foreach (var symbol in run.Upload.Symbols)
-                row.Add(art.Picture("Words/" + symbol.words, "symbol"));
-            copy.Add(row);
-            content.Add(copy);
-            content.Add(Photo(run.Upload.Media));
         }
 
         private string ThreadHeading() => run.Complete ? ProgressText() : $"팬 댓글 {run.Upload.Comments.Count}개";
@@ -540,14 +583,14 @@ namespace Kaoline
             content.Add(Text($"{letter.time} · 내 게시물에 남긴 댓글", "meta"));
             AddComment(content, letter);
             if (run.Result(letter.id).grade == Judgment.None) content.Add(ReplyPicker(letter));
-            else content.Add(ReactionView(letter));
+            else content.Add(posts.ReactionView(letter));
         }
 
         private void AddComment(VisualElement content, Letter letter)
         {
             var message = Box("comment-body");
             message.Add(art.Picture("Words/" + letter.words, "words"));
-            message.Add(Photo(letter.media));
+            message.Add(posts.Photo(letter.media));
             content.Add(message);
             AddQuote(content, letter.link, "관련 게시물");
         }
@@ -562,7 +605,7 @@ namespace Kaoline
             var parent = timeline.SocialRow(stage.avatar, post.Author, post.Time + " · 내가 쓴 글", "thread-root");
             parent.AddToClassList("thread-head");
             parent.Q("body").AddToClassList("publication-preview");
-            AddPublication(parent.Q("body"));
+            posts.AddPublication(parent.Q("body"));
             foreach (var source in post.Sources)
                 AddQuote(parent.Q("links"), source.id, "근거");
             content.Add(parent);
@@ -609,8 +652,8 @@ namespace Kaoline
                     toggle.text = open ? "접기" : answered ? "답장 완료 · 대화 보기" : "답글 쓰기";
                     if (open)
                     {
-                        detail.Add(answered ? ReactionView(letter) : ReplyPicker(letter));
-                        Reveal(detail.ElementAt(0));
+                        detail.Add(answered ? posts.ReactionView(letter) : ReplyPicker(letter));
+                        ReaderView.Reveal(detail.ElementAt(0));
                     }
                 }
                 toggle.clicked += ToggleConversation;
@@ -637,85 +680,18 @@ namespace Kaoline
                 var comment = reader.Q("comment-" + letter.id);
                 var detail = comment.Q("conversation-" + letter.id);
                 detail.Clear();
-                detail.Add(ReactionView(letter));
+                detail.Add(posts.ReactionView(letter));
                 var toggle = comment.Q<Button>("letter-" + letter.id);
                 toggle.text = "접기";
                 toggle.Focus();
-                Reveal(detail.ElementAt(0));
+                ReaderView.Reveal(detail.ElementAt(0));
             }
             else
             {
                 Navigate(Page.Letter, letter: letter);
                 timeline.Panel.Q<Button>("letter-" + letter.id).Focus();
-                Reveal(reader.Q(className: "reply-result"));
+                ReaderView.Reveal(reader.Q(className: "reply-result"));
             }
-        }
-
-        private static void Reveal(VisualElement item)
-        {
-            // Wait for the newly attached composer or verdict to have real bounds before scrolling.
-            item.RegisterCallbackOnce<GeometryChangedEvent>(_ =>
-            {
-                item.schedule.Execute(() => item.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(item));
-            });
-        }
-
-        private VisualElement ReactionView(Letter letter)
-        {
-            var (face, grade) = run.Result(letter.id);
-            var reply = Box("feedback reply-result");
-            var mine = Byline(stage.avatar, "내 답장");
-            reply.Add(mine);
-            if (!desktop) reply.Add(art.Picture("Words/" + face.words, "words"));
-            var (label, reaction, style) = grade switch
-            {
-                Judgment.Super => ("슈퍼 정답", letter.superReaction, "good"),
-                Judgment.Good => ("정답", letter.goodReaction, "partial"),
-                _ => ("오답", letter.wrongReaction, "wrong")
-            };
-            if (desktop)
-            {
-                var change = run.ReplyChange(letter.id);
-                var line = Box("reply-line");
-                line.Add(art.Picture("Words/" + face.words, "words"));
-                line.Add(Text($"{label}    팔로워 {Signed(change.Followers - change.OldFollowers)}    의심도 {Signed(change.Suspicion - change.OldSuspicion)}",
-                    "verdict " + style, "reply-verdict"));
-                reply.Add(line);
-                var fan = Byline(letter.avatar, letter.author);
-                // The pilot supplies comment times only. Sequence replies after the last incoming comment.
-                var latest = System.TimeSpan.Zero;
-                foreach (var comment in run.Upload.Comments)
-                    if (System.TimeSpan.TryParse(comment.time, out var time) && time > latest) latest = time;
-                foreach (var id in run.ReplyOrder)
-                {
-                    if (id == letter.id) break;
-                    latest += System.TimeSpan.FromMinutes(2);
-                }
-                string Stamp(int minutes) => (latest + System.TimeSpan.FromMinutes(minutes)).ToString(@"hh\:mm");
-                mine.Add(Text(Stamp(1), "meta"));
-                fan.Add(Text(Stamp(2), "meta"));
-                reply.Add(fan);
-                reply.Add(Text(grade == Judgment.Super ? "■■ ■■■■  (≧▽≦)" :
-                    grade == Judgment.Good ? "■■■  (^_^)" : "■■ ■■  (T_T)", "fan-response"));
-                if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
-                return reply;
-            }
-            reply.Add(Byline(letter.avatar, letter.author));
-            var response = Box("reaction");
-            response.Add(Text(reaction.text, "description fan-response"));
-            response.Add(Text(label, "verdict stamp " + style, "reply-verdict"));
-            reply.Add(response);
-            reply.Add(ChangeLine(run.ReplyChange(letter.id), "답장 결과"));
-            if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
-            return reply;
-        }
-
-        private VisualElement Byline(string avatar, string author)
-        {
-            var line = Box("byline");
-            line.Add(art.Picture("Media/" + avatar, "avatar"));
-            line.Add(Text(author, "author"));
-            return line;
         }
 
         private VisualElement Pair(Post basePost, Post attachment)
@@ -747,14 +723,6 @@ namespace Kaoline
             }
         }
 
-        private Button Photo(string key)
-        {
-            var button = Control(string.Empty, () => ShowPhoto(key), "photo", "photo-" + key);
-            button.Add(art.Picture("Media/" + key, "photo-image"));
-            button.Add(Text("확대", "zoom-label"));
-            return button;
-        }
-
         private void OpenQuote(Post item, Button link)
         {
             nav.OpenQuote(item, reader, link);
@@ -768,15 +736,5 @@ namespace Kaoline
             SetReader(nav.Return(BuildReader));
             if (desktop) RefreshCaption();
         }
-
-        private void ShowPhoto(string key)
-        {
-            var dialog = Box("photo-dialog");
-            var close = Control("닫기", overlay.Close, "quiet close-photo", "close-photo");
-            dialog.Add(close);
-            dialog.Add(art.Picture("Media/" + key, "zoom-image"));
-            overlay.Show(dialog, close);
-        }
-
     }
 }

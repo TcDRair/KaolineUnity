@@ -54,7 +54,8 @@ namespace Kaoline.Tests
                 yield return Click("face-LOVE");
                 yield return Click("remove-0");
                 yield return Click("submit-face");
-                yield return Click("open-evening");
+                Assert.That(root.Q("open-evening"), Is.Null);
+                Assert.That(root.Q("letter-F101"), Is.Not.Null);
                 foreach (var letter in new[] { "F102", "F105", "F104", "F103", "F101" })
                 {
                     yield return Click("letter-" + letter);

@@ -433,6 +433,65 @@ namespace Kaoline.Tests
         }
 
 #if UNITY_EDITOR
+        // Captured via the P3 sharing build's save menu. Never regenerate these from the reader under test.
+        private static readonly string[] R0Saves = { "detail", "miss", "draft", "night", "reply" };
+
+        [UnityTest]
+        public IEnumerator DesktopLoadsR0Save([ValueSource(nameof(R0Saves))] string sample)
+        {
+            const string slot = "Kaoline.P3.pudding";
+            var path = System.IO.Path.Combine(Application.dataPath, "..", "Docs", "R0", "Saves", sample + ".json");
+            var data = System.IO.File.ReadAllText(path);
+            bool hadSave = PlayerPrefs.HasKey(slot);
+            string prior = PlayerPrefs.GetString(slot);
+            try
+            {
+                // Reopen the title so its Continue button sees the sample even on a clean machine.
+                Press("start-run");
+                Press("play-day");
+                PlayerPrefs.SetString(slot, data);
+                Press("start-menu");
+                Press("to-title");
+                Press("dialog-ok");
+                Press("load-game");
+                yield return null;
+                Assert.That(root.Q("dialog-overlay"), Is.Null, sample);
+                switch (sample)
+                {
+                    case "detail":
+                        Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
+                        Assert.That(root.Q("start-connection"), Is.Not.Null);
+                        break;
+                    case "miss":
+                        Assert.That(root.Q<Button>("connect-PT103").text, Is.EqualTo("선택됨"));
+                        Assert.That(root.Q("connect-PT101").enabledSelf, Is.False);
+                        Press("remove-scrap-2");
+                        Assert.That(root.Q("connect-PT101").enabledSelf, Is.True);
+                        break;
+                    case "draft":
+                        Assert.That(root.Q("symbols").childCount, Is.EqualTo(2));
+                        Press("submit-face");
+                        Assert.That(root.Q<Label>("followers").text, Is.EqualTo("60"));
+                        break;
+                    case "night":
+                        Assert.That(root.Q("letter-F101"), Is.Not.Null);
+                        Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
+                        break;
+                    case "reply":
+                        Assert.That(root.Q("published-symbols").childCount, Is.EqualTo(30));
+                        Assert.That(root.Q<Label>("followers").text, Is.EqualTo("75"));
+                        Assert.That(root.Q("face-LOVE").enabledInHierarchy, Is.False);
+                        break;
+                }
+            }
+            finally
+            {
+                if (hadSave) PlayerPrefs.SetString(slot, prior);
+                else PlayerPrefs.DeleteKey(slot);
+                PlayerPrefs.Save();
+            }
+        }
+
         [UnityTest]
         public IEnumerator DesktopFitsViewport()
         {

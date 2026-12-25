@@ -4,7 +4,13 @@
     justify-content: center; align-items: center; color: #392952; font-size: 17px;
 }
 .desktop-frame { width: 100%; height: 100%; }
-.desktop-body { flex-direction: row; flex-grow: 1; min-height: 0; padding: 19px 18px 18px; }
+.desktop-body { flex-grow: 1; min-height: 0; overflow: hidden; }
+.desktop-body > .pixel-window { position: absolute; }
+.desktop-body .window-bar:hover { background-color: #f8c8ef; }
+#resize { align-self: flex-end; flex-shrink: 0; width: 28px; height: 24px; flex-direction: row; justify-content: flex-end; align-items: flex-end; padding: 0 3px 3px 0; }
+#resize > VisualElement { width: 4px; margin-left: 3px; background-color: #6444ae; }
+#resize:hover { background-color: #ffdfef; }
+#resize:hover > VisualElement { background-color: #b02070; }
 .desk .pixel-window, .desk .photo-dialog {
     border-width: 3px; border-radius: 3px; border-color: #443363;
     background-color: #fff9fc; overflow: hidden; flex-shrink: 0;
@@ -67,18 +73,16 @@
 .day-art { height: 250px; margin: 9px; }
 .day-stat { flex-direction: row; align-items: center; height: 34px; }
 .stat-copy { font-size: 16px; }
-.desk-side { width: 274px; margin-right: 16px; flex-shrink: 0; justify-content: center; }
 .desk-side .window-bar { background-color: #c4b3fb; }
 .desk-hero { width: 266px; height: 312px; }
 .account { height: 36px; -unity-text-align: middle-center; -unity-font-style: bold; }
-.stats-box { margin: 13px 0; padding: 6px; }
+.stats-box { padding: 6px; }
 .desk .desk-side .meter { width: auto; height: 38px; padding: 0 3px; }
 .desk-side .meter .meta { color: #3b2d59; font-size: 16px; }
 .desk-side .meter-value { font-size: 20px; }
 .desk-side .meter-change { font-size: 14px; }
 .chart { height: 125px; padding: 12px; border-bottom-width: 1px; border-bottom-color: #dac8ec; }
 .graph-note { font-size: 14px; -unity-text-align: middle-center; padding: 5px 0; }
-.desk .desk-app { flex-grow: 1; flex-basis: 0; min-width: 0; }
 .app-bar { height: 43px; padding: 0 13px; }
 .app-bar .bar-title { font-size: 19px; }
 .app-guide { font-size: 16px; }
@@ -96,7 +100,7 @@
 .window-tools { margin-left: 20px; flex-direction: row; }
 .desk .window-tools .window-tool { width: 33px; height: 30px; min-height: 0; margin: 0 0 0 5px; padding: 0; background-color: #fff4ff; border-width: 2px; border-color: #57447d; color: #432453; }
 .desk .window-tools .window-tool:hover { background-color: #fff; border-color: #a33689; }
-.maximized .desk-side, .minimized .desk-app { display: none; }
+.minimized .desk-app { display: none; }
 .desk .calendar .meta, .desk .day-title, .desk .tagline { font-size: 23px; }
 .desk .desk-app .meta, .desk .desk-app .description, .desk .app-guide, .desk .graph-note { font-size: 18px; }
 .desk .desk-app .social-post .quote { font-size: 17px; }
@@ -104,7 +108,6 @@
 .desk .desktop-frame .app-bar { height: 50px; }
 .desk .desk-app .read-body { height: 44px; }
 .desk .desk-app .answer-tools .description { white-space: normal; }
-.desk .puzzle { width: 292px; margin-left: 16px; align-self: center; }
 .puzzle-guide { font-size: 18px; -unity-text-align: middle-center; margin: 18px 0 8px; }
 .scrap-slot { margin: 8px 15px; padding: 12px; height: 174px; background-color: #f5efff; border-width: 2px; border-color: #c1acde; justify-content: space-between; }
 .slot-empty { font-size: 26px; flex-grow: 1; -unity-text-align: middle-center; color: #7855a3; }
@@ -131,7 +134,7 @@
 .writing .remove-symbol { width: 76px; height: 34px; min-height: 32px; padding: 2px; margin: 2px; }
 .writing .remove-symbol:hover { background-color: #ffc3d2; }
 .writing .remove-symbol .symbol { width: 67px; height: 28px; margin: 0; }
-.writing .photo { margin: 10px 0; }
+.writing .photo { margin: 10px 0; flex-shrink: 0; }
 .writing .photo .photo-image { height: 226px; }
 .writing .primary { height: 48px; }
 .desk-columns > .compose, .answer-tools { width: 356px; padding: 12px; margin: 0; background-color: #f7eaf9; flex-shrink: 0; }

@@ -9,6 +9,7 @@ namespace Kaoline
     {
         private const string SaveKey = "Kaoline.P3.pudding";
         private VisualElement screen;
+        private DesktopWindows windows;
         private bool showGraph = true;
 
         private void SetupDesktop()
@@ -198,6 +199,11 @@ namespace Kaoline
                 overlay.Close();
             }, "quiet", "toggle-graph");
             menu.Add(graph);
+            menu.Add(Control("창 위치 초기화", () =>
+            {
+                overlay.Close();
+                windows.Reset();
+            }, "quiet", "reset-windows"));
             menu.Add(Control("진행 저장", () =>
             {
                 overlay.Close();
@@ -241,17 +247,18 @@ namespace Kaoline
             void Minimize()
             {
                 frame.Q(className: "desktop-body").AddToClassList("minimized");
-                frame.Q("puzzle").style.display = DisplayStyle.None;
+                RefreshCaption();
                 header.Q<Button>("sns").Focus();
             }
             Tool("minimize", "─", "최소화", Minimize);
-            Tool("maximize", "□", "확대 / 복원", () => frame.ToggleInClassList("maximized"));
+            Tool("maximize", "□", "확대 / 복원", () => windows.ToggleSize());
             Tool("close-window", "×", "창 닫기", () =>
             {
                 if (nav.Page == Page.Feed) Minimize();
                 else BackToFeed();
             });
             frame.Q(className: "graph-box").style.display = showGraph ? DisplayStyle.Flex : DisplayStyle.None;
+            windows = new DesktopWindows(frame);
             frame.Q("history").generateVisualContent += DrawHistory;
             RefreshDesktop(default);
         }
@@ -285,16 +292,25 @@ namespace Kaoline
                 if (body.ClassListContains("minimized"))
                 {
                     body.RemoveFromClassList("minimized");
+                    body.Q("app").BringToFront();
                     RefreshCaption();
                     root.Q<Button>("minimize").Focus();
                 }
-                else SwitchTimeline(!run.IsEvening);
+                else
+                {
+                    body.Q("app").BringToFront();
+                    SwitchTimeline(!run.IsEvening);
+                }
             });
             for (int i = 2; i <= 3; i++)
             {
                 App("sns-" + i, $"SNS {i} · 준비 중", "feed", null);
                 header.ElementAt(i).SetEnabled(false);
             }
+            App("show-puzzle", "스크랩", "feed", () =>
+            {
+                root.Q("puzzle").BringToFront();
+            });
             header.Add(Box("spacer"));
             header.Add(Text($"{stage.day}일 차   ·   D-{20 - stage.day}", "dday"));
             header.Add(art.Picture(run.IsEvening ? "Desk/moon" : "Desk/sun", "tiny-icon"));
@@ -335,9 +351,11 @@ namespace Kaoline
 
         private void RefreshCaption()
         {
+            windows.Show(nav.Page == Page.Draft, nav.Page == Page.Letter);
             root.Q("puzzle").style.display = nav.Page == Page.Feed && run.CanConnect &&
                 !root.Q(className: "desktop-body").ClassListContains("minimized") ?
                 DisplayStyle.Flex : DisplayStyle.None;
+            header.Q("show-puzzle").style.display = root.Q("puzzle").style.display;
             root.Q<Label>("app-title").text = nav.Page switch
             {
                 Page.Letter => "팬 댓글",

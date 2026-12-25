@@ -8,6 +8,108 @@ namespace Kaoline.Tests
 {
     public sealed partial class PuddingScreenTests
     {
+        private static IEnumerator DragWindow(VisualElement handle, Vector2 delta)
+        {
+            var start = handle.worldBound.center;
+            var target = handle.panel.Pick(start);
+            Assert.That(target == handle || handle.Contains(target), Is.True, handle.name);
+            var mouse = new Event { type = EventType.MouseDown, button = 0, mousePosition = start };
+            using (var down = PointerDownEvent.GetPooled(mouse))
+            {
+                down.target = target;
+                target.SendEvent(down);
+            }
+            yield return null;
+            mouse.type = EventType.MouseDrag;
+            mouse.mousePosition = start + delta;
+            using (var move = PointerMoveEvent.GetPooled(mouse))
+            {
+                move.target = target;
+                target.SendEvent(move);
+            }
+            yield return null;
+            mouse.type = EventType.MouseUp;
+            using (var up = PointerUpEvent.GetPooled(mouse))
+            {
+                up.target = target;
+                target.SendEvent(up);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator DesktopWindowsMoveStackAndRespectTaskbar()
+        {
+            Press("start-run");
+            Press("play-day");
+            yield return null;
+            yield return null;
+            var profile = root.Q("profile");
+            var app = root.Q("app");
+            var original = profile.layout;
+            yield return DragWindow(profile.Q(className: "window-bar"), new Vector2(400, 0));
+            Assert.That(profile.layout.x, Is.EqualTo(original.x + 400).Within(1));
+            Assert.That(root.panel.Pick(profile.worldBound.center), Is.SameAs(profile));
+            yield return DragWindow(root.Q("app-bar"), new Vector2(-3000, 3000));
+            Assert.That(app.layout.x, Is.EqualTo(0).Within(1));
+            Assert.That(app.worldBound.yMax, Is.EqualTo(root.Q("taskbar").worldBound.yMin).Within(1));
+            Assert.That(app.Contains(root.panel.Pick(profile.worldBound.center)), Is.True);
+            Press("start-menu");
+            yield return null;
+            Assert.That(app.enabledInHierarchy, Is.False);
+            Press("reset-windows");
+            yield return null;
+            Assert.That(profile.layout, Is.EqualTo(original));
+            Assert.That(app.enabledInHierarchy, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator DesktopBrowserResizesAndOtherPagesRetainTheirBounds()
+        {
+            Press("start-run");
+            Press("play-day");
+            yield return null;
+            yield return null;
+            var app = root.Q("app");
+            var grip = root.Q("resize");
+            yield return DragWindow(grip, new Vector2(100, -200));
+            Assert.That(app.style.width.value.value, Is.EqualTo(906).Within(0.1));
+            Assert.That(app.style.height.value.value, Is.EqualTo(779).Within(0.1));
+            var resized = app.layout;
+            Press("maximize");
+            yield return null;
+            Assert.That(grip.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Press("show-puzzle");
+            yield return null;
+            var puzzle = root.Q("puzzle");
+            yield return DragWindow(puzzle.Q(className: "window-bar"), new Vector2(-50, 10));
+            Assert.That(puzzle.style.width.value.value, Is.EqualTo(292));
+            Assert.That(puzzle.layout.x, Is.EqualTo(1080).Within(1));
+            Press("maximize");
+            Press("minimize");
+            Press("sns");
+            yield return null;
+            Assert.That(app.layout, Is.EqualTo(resized));
+            Press("connect-PT104");
+            Press("connect-PT101");
+            Press("dialog-ok");
+            yield return null;
+            Assert.That(grip.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            yield return DragWindow(root.Q("app-bar"), new Vector2(-100, 0));
+            var draft = app.layout;
+            Assert.That(draft.x, Is.EqualTo(208).Within(1));
+            Press("quote-PT101");
+            yield return null;
+            Assert.That(app.layout, Is.EqualTo(resized));
+            Press("back-to-quote");
+            yield return null;
+            Assert.That(app.layout, Is.EqualTo(draft));
+            Press("submit-face");
+            yield return null;
+            Assert.That(grip.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(app.layout.x, Is.EqualTo(308).Within(1));
+        }
+
         [UnityTest]
         public IEnumerator DesktopRestoresDraftAndRejectsBadSave()
         {

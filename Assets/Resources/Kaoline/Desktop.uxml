@@ -2,26 +2,32 @@
     <Style src="Desktop.uss" />
     <ui:VisualElement class="desktop-frame" name="desktop-frame">
         <ui:VisualElement class="desktop-body">
-            <ui:VisualElement class="desk-side">
-                <ui:VisualElement class="pixel-window">
-                    <ui:VisualElement class="window-bar"><ui:Label text="내 프로필" class="bar-title"/><ui:Label text="*"/></ui:VisualElement>
-                    <ui:Image name="character" class="desk-hero" picking-mode="Ignore" />
-                    <ui:Label name="account" class="account" />
-                </ui:VisualElement>
-                <ui:VisualElement class="pixel-window stats-box" name="desk-stats" />
-                <ui:VisualElement class="pixel-window graph-box">
-                    <ui:VisualElement class="window-bar"><ui:Label class="bar-title" text="팔로워 추이"/></ui:VisualElement>
-                    <ui:VisualElement name="history" class="chart" />
-                    <ui:Label class="graph-note" text="시작   ·   게시   ·   답장 1~5" />
-                </ui:VisualElement>
+            <ui:VisualElement class="pixel-window desk-side" name="profile">
+                <ui:VisualElement class="window-bar"><ui:Label text="내 프로필" class="bar-title"/><ui:Label text="*"/></ui:VisualElement>
+                <ui:Image name="character" class="desk-hero" picking-mode="Ignore" />
+                <ui:Label name="account" class="account" />
             </ui:VisualElement>
-            <ui:VisualElement class="pixel-window desk-app">
+            <ui:VisualElement class="pixel-window desk-side" name="status">
+                <ui:VisualElement class="window-bar"><ui:Label class="bar-title" text="계정 상태"/></ui:VisualElement>
+                <ui:VisualElement class="stats-box" name="desk-stats" />
+            </ui:VisualElement>
+            <ui:VisualElement class="pixel-window desk-side graph-box" name="graph">
+                <ui:VisualElement class="window-bar"><ui:Label class="bar-title" text="팔로워 추이"/></ui:VisualElement>
+                <ui:VisualElement name="history" class="chart" />
+                <ui:Label class="graph-note" text="시작   ·   게시   ·   답장 1~5" />
+            </ui:VisualElement>
+            <ui:VisualElement class="pixel-window desk-app" name="app">
                 <ui:VisualElement class="window-bar app-bar" name="app-bar">
                     <ui:Label class="bar-title" name="app-title"/>
                     <ui:Label class="app-guide" name="app-guide"/>
                     <ui:VisualElement name="window-tools" class="window-tools" />
                 </ui:VisualElement>
                 <ui:VisualElement class="workspace" name="desk-workspace"/>
+                <ui:VisualElement name="resize">
+                    <ui:VisualElement picking-mode="Ignore" style="height: 6px;" />
+                    <ui:VisualElement picking-mode="Ignore" style="height: 12px;" />
+                    <ui:VisualElement picking-mode="Ignore" style="height: 18px;" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window puzzle" name="puzzle"/>
         </ui:VisualElement>

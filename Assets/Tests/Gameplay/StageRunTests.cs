@@ -5,6 +5,41 @@ namespace Kaoline.Tests
 {
     public sealed class StageRunTests
     {
+        [TestCase("PT101", 1, "PT101", ScrapState.Matched)]
+        [TestCase("PT101", 2, "PT104", ScrapState.Matched)]
+        [TestCase("PT103", 1, "PT103", ScrapState.Miss)]
+        [TestCase("PT103", 2, "PT104", ScrapState.Miss)]
+        public void RemovingEitherSlotPreservesOnlyTheOther(string second, int slot, string kept, ScrapState state)
+        {
+            var run = new StageRun(StageDefinition.Load());
+            Assert.That(run.Scraps.State, Is.EqualTo(ScrapState.Empty));
+            Assert.That(run.SelectFirst("PT104"), Is.True);
+            Assert.That(run.AttachScrap("PT104"), Is.EqualTo(Connection.Invalid));
+            Assert.That(run.SelectFirst(second), Is.False);
+            run.AttachScrap(second);
+            Assert.That(run.Scraps.State, Is.EqualTo(state));
+            Assert.That(run.AttachScrap("PT106"), Is.EqualTo(Connection.Invalid));
+            Assert.That(run.RemoveScrap(slot), Is.True);
+            Assert.That(run.Scraps.First.id, Is.EqualTo(kept));
+            Assert.That(run.Scraps.State, Is.EqualTo(ScrapState.Partial));
+            Assert.That(run.HasDraft, Is.False);
+            Assert.That(run.RemoveScrap(2), Is.False);
+            Assert.That(run.RemoveScrap(1), Is.True);
+            Assert.That(run.Scraps.State, Is.EqualTo(ScrapState.Empty));
+        }
+
+        [Test]
+        public void PublishedScrapsCannotChange()
+        {
+            var run = new StageRun(StageDefinition.Load());
+            run.SelectFirst("PT101");
+            Assert.That(run.AttachScrap("PT104"), Is.EqualTo(Connection.Found));
+            Assert.That(run.PublishSymbols(new string[0]), Is.True);
+            Assert.That(run.RemoveScrap(1), Is.False);
+            Assert.That(run.AttachScrap("PT103"), Is.EqualTo(Connection.Invalid));
+            Assert.That(run.SelectFirst("PT103"), Is.False);
+        }
+
         [Test]
         public void UploadedPostOwnsConversationAndRetainsItsContent()
         {

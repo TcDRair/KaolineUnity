@@ -383,7 +383,21 @@ namespace Kaoline
 
         private void PickPost(Post item)
         {
-            if (desktop && (item == anchor || attached != null || run.HasDraft)) return;
+            if (desktop)
+            {
+                if (run.SelectFirst(item.id))
+                {
+                    record.Add("first", item.id);
+                    if (nav.Page == Page.Feed) RefreshFeed(null);
+                    else BackToFeed();
+                    return;
+                }
+                var result = run.AttachScrap(item.id);
+                if (result == Connection.Invalid) return;
+                record.Add("connect", $"{run.Scraps.First.id} {item.id} {result}");
+                ShowConnection(result);
+                return;
+            }
             if (item == anchor) CancelConnection();
             else if (anchor == null) StartConnection(item);
             else Attach(item);
@@ -417,15 +431,10 @@ namespace Kaoline
 
         private void Attach(Post item)
         {
-            if (anchor == null || (desktop && (attached != null || run.HasDraft))) return;
+            if (anchor == null) return;
             var result = run.Connect(anchor.id, item.id);
             record.Add("connect", $"{anchor.id} {item.id} {result}");
             if (result == Connection.Invalid) return;
-            if (desktop)
-            {
-                ShowConnection(result, item);
-                return;
-            }
             if (social && result == Connection.Miss && nav.Page == Page.Feed)
             {
                 misses.Add(item);
@@ -478,10 +487,10 @@ namespace Kaoline
             if (!desktop) AddQuote(content, item.link, item.reply ? "답장한 게시물" : "인용 게시물");
             if (desktop && run.CanConnect)
             {
-                bool selected = item == anchor || item == attached || item == run.DraftFirst || item == run.DraftSecond;
+                bool selected = run.Scraps.Contains(item);
                 var scrap = Control(selected ? "선택됨" : "스크랩", () => PickPost(item),
-                    "primary detail-action", anchor == null ? "start-connection" : "attach-post");
-                scrap.SetEnabled(!selected && attached == null && !run.HasDraft);
+                    "primary detail-action", run.Scraps.First == null ? "start-connection" : "attach-post");
+                scrap.SetEnabled(run.Scraps.CanAdd(item));
                 content.Add(scrap);
                 return;
             }
@@ -509,7 +518,7 @@ namespace Kaoline
         {
             var trend = stage.trend;
             content.AddToClassList("draft");
-            var sources = Pair(run.DraftFirst, run.DraftSecond);
+            var sources = Pair(run.Scraps.First, run.Scraps.Second);
             var toggle = Control("근거 두 글 접기", null, "source-toggle", "toggle-sources");
             toggle.clicked += () =>
             {

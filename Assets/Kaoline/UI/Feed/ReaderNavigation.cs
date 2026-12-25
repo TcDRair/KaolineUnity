@@ -13,7 +13,6 @@ namespace Kaoline
         private readonly Dictionary<Letter, List<string>> selections = new();
         public readonly List<string> Draft = new();
         public Page Page { get; private set; }
-        internal Post MissedPost { get; set; }
         public Post Post { get; private set; }
         public Letter Letter { get; private set; }
         public bool CanReturn => history.Count > 0;

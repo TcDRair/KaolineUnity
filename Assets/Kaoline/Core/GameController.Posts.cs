@@ -26,11 +26,11 @@ namespace Kaoline
             bar.Add(tools);
             puzzle.Add(bar);
             puzzle.Add(Text("트렌드 캐치 · 두 글을 스크랩하세요", "puzzle-guide"));
-            Slot(1, run.DraftFirst ?? anchor);
-            Slot(2, run.DraftSecond ?? attached);
+            Slot(1, run.Scraps.First);
+            Slot(2, run.Scraps.Second);
             Slot(3, null);
-            puzzle.Add(Text(run.HasDraft ? "트렌드 발견!" : attached != null ? "2 / 2 · 스크랩 취소 후 재선택" :
-                anchor == null ? "0 / 2" : "1 / 2", "puzzle-result", "puzzle-result"));
+            puzzle.Add(Text(run.HasDraft ? "트렌드 발견!" : run.Scraps.Second != null ? "2 / 2 · 스크랩 취소 후 재선택" :
+                run.Scraps.First == null ? "0 / 2" : "1 / 2", "puzzle-result", "puzzle-result"));
 
             void Slot(int number, Post post)
             {
@@ -45,13 +45,9 @@ namespace Kaoline
                     slot.Add(art.Picture("Words/" + post.words, "slot-words"));
                     slot.Add(Control("스크랩 취소", () =>
                     {
-                        var keep = number == 1 ? run.DraftSecond ?? attached : run.DraftFirst ?? anchor;
-                        run.ClearDraft();
-                        nav.Draft.Clear();
-                        anchor = keep;
-                        attached = null;
-                        misses.Clear();
-                        if (nav.Page == Page.Draft) BackToFeed();
+                        if (!run.RemoveScrap(number)) return;
+                    nav.Draft.Clear();
+                    if (nav.Page == Page.Draft) BackToFeed();
                         else RenderPage();
                     }, "quiet", "remove-scrap-" + number));
                 }
@@ -60,25 +56,21 @@ namespace Kaoline
             }
         }
 
-        private void ShowConnection(Connection result, Post item)
+        private void ShowConnection(Connection result)
         {
             if (result == Connection.Miss)
             {
-                attached = item;
-                misses.Add(item);
                 if (nav.Page != Page.Feed) BackToFeed();
                 RefreshFeed(null);
                 puzzleHidden = false;
                 RefreshCaption();
                 root.Q("puzzle").BringToFront();
                 bool Matches(Post post) => post.id == stage.trend.basePost || post.id == stage.trend.attachedPost;
-                Notice("연결 실패", Matches(anchor) || Matches(item)
+                Notice("연결 실패", Matches(run.Scraps.First) || Matches(run.Scraps.Second)
                     ? "두 글 중 하나만 트렌드와 관련 있어요. 트렌드 파악 창에서 한 글을 취소하고 다른 글을 스크랩하세요."
                     : "두 글 모두 트렌드와 관련이 없어요. 트렌드 파악 창에서 두 글을 모두 취소하고 다시 스크랩하세요.", "확인");
                 return;
             }
-            anchor = attached = null;
-            misses.Clear();
             if (nav.Page != Page.Feed) BackToFeed();
             RefreshFeed(null);
             timeline.Panel.Q<Button>("open-draft").Focus();

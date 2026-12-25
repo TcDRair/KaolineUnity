@@ -235,11 +235,11 @@ namespace Kaoline
                 if (button == null) continue;
                 if (desktop)
                 {
-                    bool selected = post == anchor || misses.Contains(post) || post == run.DraftFirst || post == run.DraftSecond;
+                    bool selected = run.Scraps.Contains(post);
                     row.EnableInClassList("post-selected", selected);
                     button.text = selected ? "선택됨" : "스크랩";
                     button.EnableInClassList("selected", selected);
-                    button.SetEnabled(!selected && !run.HasDraft && misses.Count == 0);
+                    button.SetEnabled(run.Scraps.CanAdd(post));
                     continue;
                 }
                 bool missed = picking && misses.Contains(post);

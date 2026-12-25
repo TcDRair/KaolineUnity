@@ -50,9 +50,8 @@ namespace Kaoline
         internal ScoreChange ReplyChange(string id) => replies[id].change;
         public StageDefinition Stage { get; }
         public bool IsEvening { get; private set; }
-        public Post DraftFirst { get; private set; }
-        public Post DraftSecond { get; private set; }
-        public bool HasDraft => DraftFirst != null && CanConnect;
+        public ScrapSelection Scraps { get; } = new();
+        public bool HasDraft => CanConnect && Scraps.State == ScrapState.Matched;
         public Publication Upload { get; private set; }
         public int Followers { get; private set; }
         public int Suspicion { get; private set; }
@@ -63,27 +62,46 @@ namespace Kaoline
 
         public StageRun(StageDefinition stage) => Stage = stage;
 
+        public bool SelectFirst(string id)
+        {
+            var post = Stage.FindPost(id);
+            if (!CanConnect || Scraps.State != ScrapState.Empty || post == null) return false;
+            Scraps.SetFirst(post);
+            return true;
+        }
+
+        public bool RemoveScrap(int slot) => CanConnect && Scraps.Remove(slot);
+
+        public Connection AttachScrap(string id)
+        {
+            var second = Stage.FindPost(id);
+            if (!CanConnect || Scraps.State != ScrapState.Partial || !Scraps.CanAdd(second))
+                return Connection.Invalid;
+            var first = Scraps.First;
+            var result = Judge(first, second);
+            Scraps.SetPair(first, second, result == Connection.Found);
+            return result;
+        }
+
+        // Comparison layouts can retry a miss immediately without filling the second slot.
         public Connection Connect(string baseId, string attachedId)
         {
             var first = Stage.FindPost(baseId);
             var second = Stage.FindPost(attachedId);
-            if (!CanConnect || first == second || first == null || second == null)
+            if (!CanConnect || first == second || first == null || second == null ||
+                Scraps.State == ScrapState.Miss || Scraps.State == ScrapState.Partial)
                 return Connection.Invalid;
-
-            var trend = Stage.trend;
-            if ((baseId == trend.basePost && attachedId == trend.attachedPost) ||
-                (baseId == trend.attachedPost && attachedId == trend.basePost))
-            {
-                DraftFirst = first;
-                DraftSecond = second;
-                return Connection.Found;
-            }
-            return Connection.Miss;
+            var result = Judge(first, second);
+            if (result == Connection.Found) Scraps.SetPair(first, second, true);
+            return result;
         }
 
-        internal void ClearDraft()
+        private Connection Judge(Post first, Post second)
         {
-            if (CanConnect) DraftFirst = DraftSecond = null;
+            var trend = Stage.trend;
+            bool hit = (first.id == trend.basePost && second.id == trend.attachedPost) ||
+                       (first.id == trend.attachedPost && second.id == trend.basePost);
+            return hit ? Connection.Found : Connection.Miss;
         }
 
         public bool PublishSymbols(IReadOnlyList<string> ids)
@@ -92,7 +110,7 @@ namespace Kaoline
             var symbols = ids.Select(Stage.FindFace).ToArray();
             if (symbols.Any(face => face == null)) return false;
 
-            Upload = new Publication(Stage, DraftFirst, DraftSecond, symbols);
+            Upload = new Publication(Stage, Scraps.First, Scraps.Second, symbols);
             var matches = ids.Any(id => Stage.trend.accepted.Contains(id));
             UploadChange = Apply(Stage.rewards.upload, matches ? Stage.rewards.bonus : 0);
             return true;

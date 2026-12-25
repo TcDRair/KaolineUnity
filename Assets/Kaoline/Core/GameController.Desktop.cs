@@ -134,14 +134,14 @@ namespace Kaoline
             var info = Box("day-info");
             var snapshot = run;
             if (!inGame)
-                StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out snapshot, out _, out _);
+                StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out snapshot, out _);
             var stages = stage.day > 1 ? StageCatalog.Load().Stages : Array.Empty<StageDefinition>();
             for (int i = 1; i <= 20; i++)
             {
                 if (i == stage.day)
                     grid.Add(Control(i.ToString(), () => Select(stage, snapshot, inGame), "primary", "day-" + i));
                 else if (i < stage.day && Array.Find(stages, item => item.day == i) is StageDefinition past &&
-                    StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey + "." + past.id), past, out var saved, out _, out _))
+                    StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey + "." + past.id), past, out var saved, out _))
                     grid.Add(Control(i.ToString(), () => Select(past, saved, true), "quiet", "day-" + i));
                 else grid.Add(Text(i.ToString(), "date-cell"));
             }
@@ -191,16 +191,13 @@ namespace Kaoline
 
         private void LoadGame()
         {
-            if (!StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out run, out nav, out anchor))
+            if (!StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out run, out nav))
             {
                 Notice("이어하기", "저장한 데이터가 현재 버전과 맞지 않아요.", "닫기");
                 return;
             }
-            misses.Clear();
             record = new PlayRecord(BuildId, stage.id);
             record.Add("load", stage.rules);
-            attached = nav.MissedPost;
-            if (attached != null) misses.Add(attached);
             if (run.CanOpenEvening) run.OpenEvening();
             var page = nav.Page;
             var post = nav.Post;
@@ -240,7 +237,7 @@ namespace Kaoline
                 overlay.Close();
                 try
                 {
-                    var save = StageSaveData.Encode(run, nav, anchor, attached);
+                    var save = StageSaveData.Encode(run, nav);
                     PlayerPrefs.SetString(SaveKey, save);
                     if (run.Complete) PlayerPrefs.SetString(SaveKey + "." + stage.id, save);
                     PlayerPrefs.Save();

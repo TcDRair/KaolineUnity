@@ -15,7 +15,11 @@ public static class MeetingBuild
         if (target != BuildTarget.StandaloneWindows64 && target != BuildTarget.WebGL)
             throw new BuildFailedException("Windows x64 또는 WebGL 플랫폼으로 전환하세요.");
         StageBuildCheck.Validate();
-        var directory = Path.GetFullPath("Builds/P3/" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + target);
+        // The sharing job supplies a fresh directory per target. Menu builds keep their timestamped paths.
+        var directory = Path.GetFullPath(Environment.GetEnvironmentVariable("KAOLINE_BUILD_OUTPUT")
+            ?? ("Builds/P3/" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + target));
+        if (Directory.Exists(directory))
+            throw new BuildFailedException("Build directory already exists: " + directory);
         Directory.CreateDirectory(directory);
         const string layout = "Desktop";
         var path = Path.Combine(directory, layout);

@@ -30,7 +30,10 @@ if ($report.'test-run'.result -ne 'Passed' -or $report.'test-run'.passed -ne '1'
 $csv = Join-Path $project 'profile.csv'
 function Get-ProbeMedian($values) {
     $sorted = @($values | Sort-Object)
-    $sorted[[int][math]::Floor($sorted.Count / 2)]
+    $middle = [int][math]::Floor($sorted.Count / 2)
+    if ($sorted.Count % 2) { return $sorted[$middle] }
+    # Filtering collections can leave an even number of samples.
+    return ($sorted[$middle - 1] + $sorted[$middle]) / 2
 }
 Import-Csv $csv | Group-Object action | ForEach-Object {
     $ms = Get-ProbeMedian ($_.Group | ForEach-Object { [double]$_.milliseconds })

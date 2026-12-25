@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 using static Kaoline.Ui;
+using static Kaoline.StatusView;
 
 namespace Kaoline
 {
@@ -232,42 +233,6 @@ namespace Kaoline
                 next.Add(Control("처음부터", StartRun, "primary advance", "restart"));
             else
                 next.Add(Text($"답장 {run.Answered}/{run.Upload.Comments.Count}", "meta reply-count", "progress"));
-        }
-
-        private static string Signed(int delta) => delta.ToString("+0;-0;0");
-
-        private static string Tone(int delta, bool positiveIsGood) =>
-            (delta > 0) == positiveIsGood ? "gain" : "loss";
-
-        private static VisualElement Meter(string title, int value, string name, int delta, bool positiveIsGood)
-        {
-            var meter = Box("meter");
-            meter.Add(Text(title, "meta"));
-            meter.Add(Text(value.ToString(), "meter-value", name));
-            if (delta != 0)
-            {
-                var chip = Text(Signed(delta), "meter-change " + Tone(delta, positiveIsGood), name + "-delta");
-                meter.Add(chip);
-                chip.schedule.Execute(() => chip.AddToClassList("faded")).ExecuteLater(3500);
-            }
-            return meter;
-        }
-
-        private static VisualElement ChangeLine(ScoreChange change, string reason)
-        {
-            var line = Box("change-line");
-            if (change.Bonus != 0) reason += " · 보너스 " + Signed(change.Bonus) + " 포함";
-            line.Add(Text(reason, "change-reason"));
-            void Add(string title, string name, int from, int to, bool positiveIsGood)
-            {
-                if (from == to) return;
-                int delta = to - from;
-                line.Add(Text($"{title} {from} → {to} ({Signed(delta)})",
-                    "change-value " + Tone(delta, positiveIsGood), name + "-change"));
-            }
-            Add("팔로워", "followers", change.OldFollowers, change.Followers, true);
-            Add("의심도", "suspicion", change.OldSuspicion, change.Suspicion, false);
-            return line;
         }
 
         private void SwitchTimeline(bool feed)

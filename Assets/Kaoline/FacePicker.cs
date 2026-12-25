@@ -12,7 +12,7 @@ namespace Kaoline
 
         public FacePicker(StageArt art) => this.art = art;
 
-        public VisualElement Build(PuddingStage stage, bool upload, List<string> selected,
+        public VisualElement Build(StageDefinition stage, bool upload, List<string> selected,
             Action submit, Action<string> onPick, bool editable = false)
         {
             var compose = template.Instantiate().Q("compose");
@@ -49,7 +49,7 @@ namespace Kaoline
                 }
                 if (upload)
                 {
-                    title.text = $"기호 조합   {selected.Count} / {PuddingStage.UploadLimit}";
+                    title.text = $"기호 조합   {selected.Count} / {StageDefinition.UploadLimit}";
                     for (int i = 0; i < selected.Count; i++)
                     {
                         var face = stage.FindFace(selected[i]);
@@ -71,7 +71,7 @@ namespace Kaoline
                 foreach (var child in grid.Children())
                 {
                     child.EnableInClassList("chosen", selected.Contains((string)child.userData));
-                    child.SetEnabled(!upload || selected.Count < PuddingStage.UploadLimit);
+                    child.SetEnabled(!upload || selected.Count < StageDefinition.UploadLimit);
                 }
                 hint.text = "";
                 if (upload || !editable) meaning.text = selected.Count > 0
@@ -85,7 +85,7 @@ namespace Kaoline
                 var button = Control("", () =>
                 {
                     if (!upload) selected.Clear();
-                    if (selected.Count >= PuddingStage.UploadLimit) return;
+                    if (selected.Count >= StageDefinition.UploadLimit) return;
                     selected.Add(face.id);
                     onPick(face.id);
                     Refresh();

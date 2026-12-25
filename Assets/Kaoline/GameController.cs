@@ -4,7 +4,7 @@ using static Kaoline.Ui;
 
 namespace Kaoline
 {
-    public sealed partial class PuddingGame : MonoBehaviour
+    public sealed partial class GameController : MonoBehaviour
     {
         private const string ResourceRoot = "Kaoline/";
         private enum Layout { A, B, C, Desktop }
@@ -12,8 +12,8 @@ namespace Kaoline
         private bool desktop => layout == Layout.Desktop;
         private bool social => layout != Layout.A;
         private bool dense => desktop || layout == Layout.C;
-        private PuddingStage stage;
-        private PuddingRun run;
+        private StageDefinition stage;
+        private StageRun run;
         private ReaderNavigation nav;
         private readonly StageArt art = new();
         private TimelineView timeline;
@@ -31,7 +31,7 @@ namespace Kaoline
 
         private void Start()
         {
-            stage = PuddingStage.Load();
+            stage = StageDefinition.Load();
             panelSettings = Instantiate(Resources.Load<PanelSettings>(ResourceRoot + "PuddingPanel"));
             var ui = new GameObject("Kaoline UI");
             ui.transform.SetParent(transform, false);
@@ -118,7 +118,7 @@ namespace Kaoline
 
         private void StartRun()
         {
-            run = new PuddingRun(stage);
+            run = new StageRun(stage);
             nav = new ReaderNavigation(stage.letters[0]);
             record = new PlayRecord(BuildId, stage.id);
             record.Add("start", stage.rules);

@@ -3,7 +3,7 @@ using static Kaoline.Ui;
 
 namespace Kaoline
 {
-    public sealed partial class PuddingGame
+    public sealed partial class GameController
     {
         private void RefreshPuzzle()
         {

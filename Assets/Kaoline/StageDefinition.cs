@@ -3,7 +3,7 @@ using System;
 namespace Kaoline
 {
     [Serializable]
-    public sealed class PuddingStage
+    public sealed class StageDefinition
     {
         public string id, title, version, theme, account, avatar, uploadTime, rules;
         public int order, day;
@@ -14,7 +14,7 @@ namespace Kaoline
         public Face[] faces;
 
         public const int UploadLimit = 30;
-        public static PuddingStage Load() => StageCatalog.Load().Default;
+        public static StageDefinition Load() => StageCatalog.Load().Default;
         public Post FindPost(string key) => Array.Find(posts, post => post.id == key);
         public Face FindFace(string key) => Array.Find(faces, face => face.id == key);
         public Letter FindLetter(string key) => Array.Find(letters, letter => letter.id == key);

@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Kaoline.Tests
 {
-    public sealed partial class PuddingScreenTests
+    public sealed partial class GameScreenTests
     {
         private static IEnumerator DragWindow(VisualElement handle, Vector2 delta)
         {

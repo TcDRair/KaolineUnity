@@ -5,7 +5,7 @@ using static Kaoline.Ui;
 
 namespace Kaoline
 {
-    public sealed partial class PuddingGame
+    public sealed partial class GameController
     {
         private const string SaveKey = "Kaoline.P3.pudding";
         private VisualElement screen;
@@ -134,19 +134,19 @@ namespace Kaoline
             var info = Box("day-info");
             var snapshot = run;
             if (!inGame)
-                PuddingSave.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out snapshot, out _, out _);
-            var stages = stage.day > 1 ? StageCatalog.Load().Stages : Array.Empty<PuddingStage>();
+                StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out snapshot, out _, out _);
+            var stages = stage.day > 1 ? StageCatalog.Load().Stages : Array.Empty<StageDefinition>();
             for (int i = 1; i <= 20; i++)
             {
                 if (i == stage.day)
                     grid.Add(Control(i.ToString(), () => Select(stage, snapshot, inGame), "primary", "day-" + i));
-                else if (i < stage.day && Array.Find(stages, item => item.day == i) is PuddingStage past &&
-                    PuddingSave.TryLoad(PlayerPrefs.GetString(SaveKey + "." + past.id), past, out var saved, out _, out _))
+                else if (i < stage.day && Array.Find(stages, item => item.day == i) is StageDefinition past &&
+                    StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey + "." + past.id), past, out var saved, out _, out _))
                     grid.Add(Control(i.ToString(), () => Select(past, saved, true), "quiet", "day-" + i));
                 else grid.Add(Text(i.ToString(), "date-cell"));
             }
 
-            void Select(PuddingStage selected, PuddingRun data, bool review)
+            void Select(StageDefinition selected, StageRun data, bool review)
             {
                 info.Clear();
                 foreach (var cell in grid.Children())
@@ -191,7 +191,7 @@ namespace Kaoline
 
         private void LoadGame()
         {
-            if (!PuddingSave.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out run, out nav, out anchor))
+            if (!StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out run, out nav, out anchor))
             {
                 Notice("이어하기", "저장한 데이터가 현재 버전과 맞지 않아요.", "닫기");
                 return;
@@ -240,7 +240,7 @@ namespace Kaoline
                 overlay.Close();
                 try
                 {
-                    var save = PuddingSave.Encode(run, nav, anchor, attached);
+                    var save = StageSaveData.Encode(run, nav, anchor, attached);
                     PlayerPrefs.SetString(SaveKey, save);
                     if (run.Complete) PlayerPrefs.SetString(SaveKey + "." + stage.id, save);
                     PlayerPrefs.Save();

@@ -7,7 +7,7 @@ namespace Kaoline
 {
     public static class StageValidator
     {
-        public static void Check(PuddingStage stage, WordIndex words, Func<string, bool> hasArt)
+        public static void Check(StageDefinition stage, WordIndex words, Func<string, bool> hasArt)
         {
             void Require(bool valid, string path, string example)
             {

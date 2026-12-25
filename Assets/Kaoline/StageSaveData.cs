@@ -6,15 +6,15 @@ namespace Kaoline
 {
     // Store player decisions in submission order. Replay the rules instead of trusting saved totals.
     [Serializable]
-    internal sealed class PuddingSave
+    internal sealed class StageSaveData
     {
         public string stageId, version, first, second, missed, selectedLetter, page, post;
         public bool published, evening;
         public string[] symbols, comments, replies;
 
-        internal static string Encode(PuddingRun run, ReaderNavigation nav, Post anchor, Post attached = null)
+        internal static string Encode(StageRun run, ReaderNavigation nav, Post anchor, Post attached = null)
         {
-            return JsonUtility.ToJson(new PuddingSave
+            return JsonUtility.ToJson(new StageSaveData
             {
                 stageId = run.Stage.id,
                 version = run.Stage.version,
@@ -32,25 +32,25 @@ namespace Kaoline
             });
         }
 
-        internal static bool TryLoad(string data, PuddingStage stage, out PuddingRun run,
+        internal static bool TryLoad(string data, StageDefinition stage, out StageRun run,
             out ReaderNavigation nav, out Post anchor)
         {
             run = null;
             nav = null;
             anchor = null;
             if (string.IsNullOrEmpty(data)) return false;
-            PuddingSave save;
-            try { save = JsonUtility.FromJson<PuddingSave>(data); }
+            StageSaveData save;
+            try { save = JsonUtility.FromJson<StageSaveData>(data); }
             catch (ArgumentException) { return false; }
             if (save == null || save.stageId != stage.id || save.version != stage.version ||
-                save.symbols == null || save.symbols.Length > PuddingStage.UploadLimit ||
+                save.symbols == null || save.symbols.Length > StageDefinition.UploadLimit ||
                 save.symbols.Any(id => stage.FindFace(id) == null) ||
                 save.comments == null || save.replies == null || save.comments.Length != save.replies.Length ||
                 save.comments.Length > stage.letters.Length) return false;
 
             var letter = stage.FindLetter(save.selectedLetter);
             if (letter == null) return false;
-            var restored = new PuddingRun(stage);
+            var restored = new StageRun(stage);
             var reader = new ReaderNavigation(letter);
             if (!string.IsNullOrEmpty(save.second))
             {

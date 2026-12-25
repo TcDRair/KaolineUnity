@@ -12,7 +12,7 @@ using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 
 namespace Kaoline.Tests
 {
-    public sealed partial class PuddingScreenTests
+    public sealed partial class GameScreenTests
     {
         private VisualElement root;
 
@@ -63,7 +63,7 @@ namespace Kaoline.Tests
                 foreach (var letter in new[] { "F102", "F105", "F104", "F103", "F101" })
                 {
                     yield return Click("letter-" + letter);
-                    Assert.That(root.Q<Label>("recipient").text, Does.StartWith(PuddingStage.Load().FindLetter(letter).author), letter);
+                    Assert.That(root.Q<Label>("recipient").text, Does.StartWith(StageDefinition.Load().FindLetter(letter).author), letter);
                     yield return Click("face-LOVE");
                     yield return Click("submit-face");
                 }

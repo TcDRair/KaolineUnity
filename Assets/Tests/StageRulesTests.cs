@@ -6,10 +6,10 @@ namespace Kaoline.Tests
 {
     public sealed class StageRulesTests
     {
-        private PuddingStage pilot;
+        private StageDefinition pilot;
 
         [SetUp]
-        public void LoadStage() => pilot = PuddingStage.Load();
+        public void LoadStage() => pilot = StageDefinition.Load();
 
         [Test]
         public void BuildContainsOneFiveCommentEpisode()
@@ -29,7 +29,7 @@ namespace Kaoline.Tests
             foreach (var a in pilot.posts)
             foreach (var b in pilot.posts)
             {
-                var run = new PuddingRun(pilot);
+                var run = new StageRun(pilot);
                 bool hit = (a.id == "PT101" && b.id == "PT104") || (a.id == "PT104" && b.id == "PT101");
                 var expected = a == b ? Connection.Invalid : hit ? Connection.Found : Connection.Miss;
                 Assert.That(run.Connect(a.id, b.id), Is.EqualTo(expected), $"{a.id} {b.id}");
@@ -40,7 +40,7 @@ namespace Kaoline.Tests
             }
             Assert.That(checkedPairs, Is.EqualTo(90));
             Assert.That(found, Is.EqualTo(2));
-            Assert.That(new PuddingRun(pilot).Connect("PT101", "missing"), Is.EqualTo(Connection.Invalid));
+            Assert.That(new StageRun(pilot).Connect("PT101", "missing"), Is.EqualTo(Connection.Invalid));
         }
 
         [TestCase(0, "SMILE", 40)]
@@ -49,7 +49,7 @@ namespace Kaoline.Tests
         [TestCase(30, "PUDDING", 60)]
         public void PilotRequiresOneUploadAndPaysAtMostOneBonus(int count, string symbol, int expected)
         {
-            var run = new PuddingRun(pilot);
+            var run = new StageRun(pilot);
             Assert.That(run.OpenEvening(), Is.False);
             run.Connect("PT101", "PT105");
             Assert.That(run.PublishSymbols(new[] { "LOVE" }), Is.False);
@@ -81,9 +81,9 @@ namespace Kaoline.Tests
         public void InvalidContentReportsStageRowAndField()
         {
             var index = StageCatalog.Read<WordIndex>("WordIndex");
-            void Reject(Action<PuddingStage> mutate, string field)
+            void Reject(Action<StageDefinition> mutate, string field)
             {
-                var copy = StageCatalog.Read<PuddingStage>("PuddingPilot");
+                var copy = StageCatalog.Read<StageDefinition>("PuddingPilot");
                 mutate(copy);
                 var error = Assert.Throws<FormatException>(() => StageValidator.Check(copy, index, path => path != "Media/missing"));
                 Assert.That(error.Message, Does.Contain("pudding-pilot").And.Contain(field));

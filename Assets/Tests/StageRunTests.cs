@@ -3,12 +3,12 @@ using NUnit.Framework;
 
 namespace Kaoline.Tests
 {
-    public sealed class PuddingRunTests
+    public sealed class StageRunTests
     {
         [Test]
         public void UploadedPostOwnsConversationAndRetainsItsContent()
         {
-            var run = new PuddingRun(PuddingStage.Load());
+            var run = new StageRun(StageDefinition.Load());
             Assert.That(run.Reply("F101", "LOVE"), Is.EqualTo(Judgment.None));
             run.Connect("PT104", "PT101");
             var symbols = new[] { "LOVE", "PUDDING", "LOVE" };
@@ -36,11 +36,11 @@ namespace Kaoline.Tests
         [Test]
         public void EachCommentScoresAllFacesOnce()
         {
-            var stage = PuddingStage.Load();
+            var stage = StageDefinition.Load();
             foreach (var comment in stage.letters)
             foreach (var face in stage.faces)
             {
-                var run = new PuddingRun(stage);
+                var run = new StageRun(stage);
                 run.Connect("PT101", "PT104");
                 run.PublishSymbols(new string[0]);
                 run.OpenEvening();

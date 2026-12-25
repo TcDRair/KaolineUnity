@@ -10,9 +10,9 @@ namespace Kaoline
     {
         public string primary;
         public string[] resources;
-        public PuddingStage[] Stages { get; private set; }
-        public PuddingStage Default => Find(primary);
-        public PuddingStage Find(string id) => Array.Find(Stages, stage => stage.id == id);
+        public StageDefinition[] Stages { get; private set; }
+        public StageDefinition Default => Find(primary);
+        public StageDefinition Find(string id) => Array.Find(Stages, stage => stage.id == id);
 
         public static T Read<T>(string name) where T : class
         {
@@ -35,10 +35,10 @@ namespace Kaoline
             var words = Read<WordIndex>("WordIndex");
             if (catalog.resources == null || catalog.resources.Length == 0)
                 throw new FormatException("StageList.resources에 PuddingPilot 같은 리소스 이름을 추가하세요.");
-            var stages = new List<PuddingStage>();
+            var stages = new List<StageDefinition>();
             foreach (var name in catalog.resources)
             {
-                var stage = Read<PuddingStage>(name);
+                var stage = Read<StageDefinition>(name);
                 StageValidator.Check(stage, words, path => Resources.Load<Texture2D>("Kaoline/" + path) != null);
                 if (stages.Any(other => other.id == stage.id || other.order == stage.order))
                     throw new FormatException($"{name}의 id 및 order는 각각 고유해야 합니다. 예시 pudding-new, 3");

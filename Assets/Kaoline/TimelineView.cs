@@ -11,7 +11,7 @@ namespace Kaoline
         private readonly VisualTreeAsset template = Resources.Load<VisualTreeAsset>("Kaoline/PostCard");
         private readonly VisualTreeAsset postTemplate = Resources.Load<VisualTreeAsset>("Kaoline/SocialPost");
         private readonly StageArt art;
-        private readonly PuddingRun run;
+        private readonly StageRun run;
         private readonly bool social;
         private readonly bool dense;
         private Button preview;
@@ -25,7 +25,7 @@ namespace Kaoline
         public VisualElement Panel { get; private set; }
         public ScrollView Scroll { get; private set; }
 
-        public TimelineView(StageArt art, PuddingRun run, bool social, bool dense, bool desktop = false)
+        public TimelineView(StageArt art, StageRun run, bool social, bool dense, bool desktop = false)
         {
             this.art = art;
             this.run = run;

@@ -15,7 +15,7 @@ namespace Kaoline
         public readonly IReadOnlyList<Post> Sources;
         public readonly IReadOnlyList<Letter> Comments;
 
-        internal Publication(PuddingStage stage, Post first, Post second, Face[] symbols)
+        internal Publication(StageDefinition stage, Post first, Post second, Face[] symbols)
         {
             Author = stage.account;
             Time = stage.uploadTime;
@@ -41,14 +41,14 @@ namespace Kaoline
         }
     }
 
-    public sealed class PuddingRun
+    public sealed class StageRun
     {
         private readonly Dictionary<string, (Face face, Judgment grade, ScoreChange change)> replies = new();
         private readonly List<string> replyOrder = new();
         internal IReadOnlyList<string> ReplyOrder => replyOrder;
         internal ScoreChange UploadChange { get; private set; }
         internal ScoreChange ReplyChange(string id) => replies[id].change;
-        public PuddingStage Stage { get; }
+        public StageDefinition Stage { get; }
         public bool IsEvening { get; private set; }
         public Post DraftFirst { get; private set; }
         public Post DraftSecond { get; private set; }
@@ -61,7 +61,7 @@ namespace Kaoline
         public bool CanConnect => !IsEvening && Upload == null;
         public bool CanOpenEvening => !IsEvening && Upload != null;
 
-        public PuddingRun(PuddingStage stage) => Stage = stage;
+        public StageRun(StageDefinition stage) => Stage = stage;
 
         public Connection Connect(string baseId, string attachedId)
         {
@@ -88,7 +88,7 @@ namespace Kaoline
 
         public bool PublishSymbols(IReadOnlyList<string> ids)
         {
-            if (!HasDraft || ids == null || ids.Count > PuddingStage.UploadLimit) return false;
+            if (!HasDraft || ids == null || ids.Count > StageDefinition.UploadLimit) return false;
             var symbols = ids.Select(Stage.FindFace).ToArray();
             if (symbols.Any(face => face == null)) return false;
 

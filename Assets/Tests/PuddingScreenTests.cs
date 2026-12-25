@@ -37,13 +37,17 @@ namespace Kaoline.Tests
             Assert.That(root.Q<Button>("open-evening").enabledSelf, Is.False);
         }
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        // Test the player's input routing independently of the direct UI Toolkit submissions below.
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+        // Reuse the same hit tests in headless PlayMode without launching a networked test player.
         [UnityTest]
         public IEnumerator WindowsPointerAndKeyboardCompleteAllLayouts()
         {
+#if UNITY_EDITOR
+            Button hovered = null;
+#else
             var mouse = InputSystem.AddDevice<Mouse>();
             var keyboard = InputSystem.AddDevice<Keyboard>();
+#endif
             try
             {
                 yield return Click("start-run");
@@ -80,9 +84,13 @@ namespace Kaoline.Tests
                     yield return HoverWithoutSelecting("face-ANGRY", "다정하게 화답");
                     yield return Click("submit-face");
                     Assert.That(root.panel.focusController.focusedElement, Is.SameAs(root.Q("open-evening")));
+#if UNITY_EDITOR
+                    Press("open-evening");
+#else
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
                     yield return null;
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+#endif
                     yield return null;
                     foreach (var (id, face) in new[] { ("F105", "LOVE"), ("F103", "LAUGH"),
                         ("F104", "CHEER"), ("F102", "JOIN"), ("F101", "COMFORT") })
@@ -101,8 +109,10 @@ namespace Kaoline.Tests
             }
             finally
             {
+#if !UNITY_EDITOR
                 InputSystem.RemoveDevice(keyboard);
                 InputSystem.RemoveDevice(mouse);
+#endif
             }
 
             IEnumerator HoverWithoutSelecting(string name, string selected)
@@ -126,6 +136,35 @@ namespace Kaoline.Tests
                 var center = button.worldBound.center;
                 var hit = root.panel.Pick(center);
                 Assert.That(hit == button || button.Contains(hit), Is.True, name);
+#if UNITY_EDITOR
+                // Batchmode has no focused Game view to receive virtual mouse state.
+                if (hovered?.panel != null && hovered != button)
+                {
+                    using var leave = PointerLeaveEvent.GetPooled();
+                    leave.target = hovered;
+                    hovered.SendEvent(leave);
+                }
+                hovered = button;
+                using (var enter = PointerEnterEvent.GetPooled())
+                {
+                    enter.target = button;
+                    button.SendEvent(enter);
+                }
+                if (hoverOnly) yield break;
+                var pointer = new Event { mousePosition = center, button = 0, type = EventType.MouseDown };
+                using (var down = PointerDownEvent.GetPooled(pointer))
+                {
+                    down.target = button;
+                    button.SendEvent(down);
+                }
+                yield return null;
+                pointer.type = EventType.MouseUp;
+                using (var up = PointerUpEvent.GetPooled(pointer))
+                {
+                    up.target = button;
+                    button.SendEvent(up);
+                }
+#else
                 var position = new Vector2(center.x / root.layout.width * Screen.width,
                     (1 - center.y / root.layout.height) * Screen.height);
                 var state = new MouseState { position = position };
@@ -140,6 +179,7 @@ namespace Kaoline.Tests
                 yield return null;
                 InputSystem.QueueStateEvent(mouse, state.WithButton(MouseButton.Left, false));
                 yield return null;
+#endif
                 // UI Toolkit dispatches the release and updates keyboard focus after input processing.
                 yield return null;
                 yield return null;

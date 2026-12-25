@@ -37,7 +37,7 @@ namespace Kaoline
                     $"WordIndex의 {key} 원문과 Words/{key}.png를 대조하세요.");
             }
 
-            Require(!string.IsNullOrWhiteSpace(stage.id), "id", "고유한 이름을 지정하세요. 예시 pudding-pilot");
+            Require(!string.IsNullOrWhiteSpace(stage.id), "id", "고유한 이름을 지정하세요. 예시 episode-01");
             Required(stage.title, "title");
             Required(stage.version, "version");
             Required(stage.account, "account");
@@ -51,7 +51,8 @@ namespace Kaoline
                 scores.goodReply != null && scores.wrongReply != null, "rewards", "업로드와 답장 등급별 보상을 입력하세요.");
             Require(stage.posts?.Length >= 2, "posts", "서로 다른 게시물 2개 이상이 필요합니다.");
             Require(stage.faces?.Length > 0, "faces", "SMILE 같은 기호를 등록하세요.");
-            const int count = 5;
+            int count = stage.commentCount;
+            Require(count > 0, "commentCount", "1 이상의 댓글 수를 설정하세요.");
             Require(stage.letters?.Length == count, "letters", $"이 규칙에는 댓글 {count}개가 필요합니다.");
 
             var ids = new HashSet<string>();
@@ -123,6 +124,7 @@ namespace Kaoline
                 string path = $"letters[{i}]";
                 Id(letter?.id, path);
                 MessageFields(letter, path, true);
+                Require(letter.cropLeft >= 0, path + ".cropLeft", "왼쪽 여백은 0 이상이어야 합니다.");
                 int n = letter.best?.Length ?? 0;
                 Require(n == 2 || n == 3, path + ".best",
                     "슈퍼 정답 2~3개를 지정하세요.");

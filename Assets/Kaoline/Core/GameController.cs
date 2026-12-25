@@ -10,7 +10,7 @@ namespace Kaoline
 
         private void Start()
         {
-            var stage = StageDefinition.Load();
+            var catalog = StageCatalog.Load();
             panelSettings = Instantiate(Resources.Load<PanelSettings>(ResourceRoot + "GamePanelSettings"));
             var ui = new GameObject("Kaoline UI");
             ui.transform.SetParent(transform, false);
@@ -23,7 +23,7 @@ namespace Kaoline
             root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Social"));
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>(ResourceRoot + "GowunDodum-Regular"));
             root.AddToClassList("shell");
-            new DesktopController(root, panelSettings, stage).Show();
+            new DesktopController(root, panelSettings, catalog).Show();
         }
 
         private void OnDestroy()

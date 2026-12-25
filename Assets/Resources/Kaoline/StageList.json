@@ -1,4 +1,5 @@
 {
+  "calendarDays": 20,
   "primary": "pudding-pilot",
   "resources": [
     "PuddingPilot"

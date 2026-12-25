@@ -9,17 +9,15 @@ namespace Kaoline.Tests
         private StageDefinition pilot;
 
         [SetUp]
-        public void LoadStage() => pilot = StageDefinition.Load();
+        public void LoadStage() => pilot = StageCatalog.Load().Find("pudding-pilot");
 
         [Test]
-        public void BuildContainsOneFiveCommentEpisode()
+        public void PilotKeepsItsFiveCommentRules()
         {
             var catalog = StageCatalog.Load();
-            Assert.That(catalog.Stages.Length, Is.EqualTo(1));
-            Assert.That(catalog.Default.id, Is.EqualTo("pudding-pilot"));
+            Assert.That(catalog.Find("pudding-pilot"), Is.Not.Null);
             Assert.That(pilot.rules, Is.EqualTo("pilot-v1"));
             Assert.That(pilot.letters.Length, Is.EqualTo(5));
-            Assert.That(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Kaoline/PuddingDay"), Is.Null);
         }
 
         [Test]

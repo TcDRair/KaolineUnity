@@ -8,6 +8,7 @@ namespace Kaoline
     [Serializable]
     public sealed class StageCatalog
     {
+        public int calendarDays;
         public string primary;
         public string[] resources;
         public StageDefinition[] Stages { get; private set; }
@@ -32,22 +33,42 @@ namespace Kaoline
         public static StageCatalog Load()
         {
             var catalog = Read<StageCatalog>("StageList");
-            var words = Read<WordIndex>("WordIndex");
             if (catalog.resources == null || catalog.resources.Length == 0)
-                throw new FormatException("StageList.resources에 PuddingPilot 같은 리소스 이름을 추가하세요.");
+                throw new FormatException("StageList.resources에 스테이지 리소스를 추가하세요.");
+            catalog.Initialize(catalog.resources.Select(Read<StageDefinition>));
+            return catalog;
+        }
+
+        public StageDefinition OnDay(int day) => Array.Find(Stages, stage => stage.day == day);
+
+        internal void Initialize(IEnumerable<StageDefinition> definitions)
+        {
+            if (calendarDays <= 0)
+                throw new FormatException("StageList.calendarDays에 진행 일수를 지정하세요.");
+            var words = Read<WordIndex>("WordIndex");
             var stages = new List<StageDefinition>();
-            foreach (var name in catalog.resources)
+            var ids = new HashSet<string>();
+            var orders = new HashSet<int>();
+            var days = new HashSet<int>();
+            foreach (var stage in definitions)
             {
-                var stage = Read<StageDefinition>(name);
                 StageValidator.Check(stage, words, path => Resources.Load<Texture2D>("Kaoline/" + path) != null);
-                if (stages.Any(other => other.id == stage.id || other.order == stage.order))
-                    throw new FormatException($"{name}의 id 및 order는 각각 고유해야 합니다. 예시 pudding-new, 3");
+                if (!ids.Add(stage.id)) throw new FormatException($"[{stage.id}] id 중복");
+                if (!orders.Add(stage.order)) throw new FormatException($"[{stage.id}] order 중복");
+                if (stage.day > calendarDays || !days.Add(stage.day))
+                    throw new FormatException($"[{stage.id}] day는 1~{calendarDays} 범위에서 고유해야 합니다.");
+                foreach (var letter in stage.letters)
+                {
+                    if (letter.cropLeft == 0) continue;
+                    var image = Resources.Load<Texture2D>("Kaoline/Words/" + letter.words);
+                    if (letter.cropLeft >= image.width)
+                        throw new FormatException($"[{stage.id}] {letter.id}.cropLeft가 이미지 폭 이상입니다.");
+                }
                 stages.Add(stage);
             }
-            catalog.Stages = stages.OrderBy(stage => stage.order).ToArray();
-            if (catalog.Default == null)
-                throw new FormatException("StageList.primary에 등록된 ID를 지정하세요. 예시 pudding-pilot");
-            return catalog;
+            Stages = stages.OrderBy(stage => stage.order).ToArray();
+            if (Default == null)
+                throw new FormatException("StageList.primary에 등록된 ID를 지정하세요.");
         }
     }
 

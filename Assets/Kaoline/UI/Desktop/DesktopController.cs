@@ -9,16 +9,18 @@ namespace Kaoline
     {
         private const string ResourceRoot = "Kaoline/";
         private readonly VisualElement screen;
+        private readonly StageCatalog catalog;
         private readonly PanelSettings panelSettings;
         protected override string BuildId => $"P3 · {stage.version}";
         private DesktopWindows windows;
         private bool showGraph = true;
         private bool puzzleHidden;
 
-        public DesktopController(VisualElement screen, PanelSettings panelSettings, StageDefinition stage)
-            : base(Box("desk social dense"), stage)
+        public DesktopController(VisualElement screen, PanelSettings panelSettings, StageCatalog catalog)
+            : base(Box("desk social dense"), catalog.Default)
         {
             this.screen = screen;
+            this.catalog = catalog;
             this.panelSettings = panelSettings;
         }
 
@@ -65,7 +67,7 @@ namespace Kaoline
             var actions = Box("title-keys");
             var start = Control("시작하기", () => Calendar(false), "primary", "start-run");
             var load = Control("이어하기", LoadGame, "load", "load-game");
-            load.SetEnabled(SaveService.HasSave);
+            load.SetEnabled(SaveService.HasSave(stage));
             actions.Add(start);
             actions.Add(load);
             actions.Add(Control("종료", Quit, "exit", "quit-game"));
@@ -122,9 +124,9 @@ namespace Kaoline
 
         private void Calendar(bool inGame)
         {
-            CalendarView.Show(root, art, stage, inGame ? run : SaveService.Preview(stage), inGame, () =>
+            CalendarView.Show(root, art, catalog, inGame ? run : SaveService.Preview(stage), inGame, () =>
             {
-                if (inGame) Notice("다시 시작", "첫날을 처음부터 다시 할까요?", "시작", StartRun, true);
+                if (inGame) Notice("다시 시작", $"{stage.DayLabel}을 처음부터 다시 할까요?", "시작", StartRun, true);
                 else StartRun();
             });
         }
@@ -261,7 +263,7 @@ namespace Kaoline
                 root.Q("puzzle").BringToFront();
             });
             header.Add(Box("spacer"));
-            header.Add(Text($"D-{20 - stage.day:00}  ·", "dday"));
+            header.Add(Text($"D-{catalog.calendarDays - stage.day:00}  ·", "dday"));
             header.Add(art.Picture(run.IsEvening ? "Desk/moon" : "Desk/sun", "tiny-icon"));
 
             RefreshCaption();

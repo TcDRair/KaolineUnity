@@ -6,7 +6,8 @@ namespace Kaoline
     public sealed class StageDefinition
     {
         public string id, title, version, theme, account, avatar, uploadTime, rules;
-        public int order, day;
+        public int order, day, commentCount;
+        public string DayLabel => day == 1 ? "첫날" : day + "일 차";
         public Rewards rewards;
         public Post[] posts;
         public Letter[] letters;
@@ -49,6 +50,7 @@ namespace Kaoline
     [Serializable]
     public sealed class Letter : Message
     {
+        public int cropLeft;
         public string[] best, good;
         public Reaction superReaction, goodReaction, wrongReaction;
     }

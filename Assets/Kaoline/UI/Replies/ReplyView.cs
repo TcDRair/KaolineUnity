@@ -33,12 +33,11 @@ namespace Kaoline
                 card.Add(heading);
                 var row = Box("message-row");
                 var words = art.Picture("Words/" + letter.words, "comment-words");
-                // The pilot's five rasterized comments share a 226px mention prefix.
-                if (stage.id == "pudding-pilot" && letter.body.StartsWith("@kao_kao "))
+                if (letter.cropLeft > 0)
                 {
                     var texture = words.image;
-                    words.sourceRect = new UnityEngine.Rect(226, 0, texture.width - 226, texture.height);
-                    words.style.width = 42f * (texture.width - 226) / texture.height;
+                    words.sourceRect = new UnityEngine.Rect(letter.cropLeft, 0, texture.width - letter.cropLeft, texture.height);
+                    words.style.width = 42f * (texture.width - letter.cropLeft) / texture.height;
                     words.style.height = 42;
                 }
                 row.Add(words);

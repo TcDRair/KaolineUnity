@@ -6,9 +6,10 @@ namespace Kaoline
 {
     internal static class CalendarView
     {
-        public static void Show(VisualElement root, StageArt art, StageDefinition stage,
+        public static void Show(VisualElement root, StageArt art, StageCatalog catalog,
             StageRun snapshot, bool inGame, Action playDay)
         {
+            var stage = catalog.Default;
             var previous = root.ElementAt(0);
             previous.RemoveFromHierarchy();
             var calendar = Box("calendar");
@@ -32,12 +33,11 @@ namespace Kaoline
             left.Add(grid);
             body.Add(left);
             var info = Box("day-info");
-            var stages = stage.day > 1 ? StageCatalog.Load().Stages : Array.Empty<StageDefinition>();
-            for (int i = 1; i <= 20; i++)
+            for (int i = 1; i <= catalog.calendarDays; i++)
             {
                 if (i == stage.day)
                     grid.Add(Control(i.ToString(), () => Select(stage, snapshot, inGame), "primary", "day-" + i));
-                else if (i < stage.day && Array.Find(stages, item => item.day == i) is StageDefinition past &&
+                else if (i < stage.day && catalog.OnDay(i) is StageDefinition past &&
                     SaveService.Preview(past, completed: true) is StageRun saved)
                     grid.Add(Control(i.ToString(), () => Select(past, saved, true), "quiet", "day-" + i));
                 else grid.Add(Text(i.ToString(), "date-cell"));
@@ -74,7 +74,7 @@ namespace Kaoline
             body.Add(info);
             calendar.Add(body);
             var keys = Box("notice-keys");
-            var play = Control(inGame ? "다시 시작" : "첫날 시작", playDay, "primary", "play-day");
+            var play = Control(inGame ? "다시 시작" : stage.DayLabel + " 시작", playDay, "primary", "play-day");
             keys.Add(play);
             calendar.Add(keys);
             Select(stage, snapshot, inGame);

@@ -7,15 +7,19 @@ namespace Kaoline
     internal static class SaveService
     {
         private const int FormatVersion = 1;
-        private const string Slot = "Kaoline.P3.pudding";
-        public static bool HasSave => PlayerPrefs.HasKey(Slot);
+        // Keep both original P3 keys readable. New stages have independent continue slots.
+        private const string LegacySlot = "Kaoline.P3.pudding";
+        internal static string SlotFor(StageDefinition stage) =>
+            stage.id == "pudding-pilot" ? LegacySlot : "Kaoline.stage." + stage.id;
+        private static string CompletedSlot(StageDefinition stage) => LegacySlot + "." + stage.id;
+        public static bool HasSave(StageDefinition stage) => PlayerPrefs.HasKey(SlotFor(stage));
 
         public static bool TryLoad(StageDefinition stage, out GameSession session) =>
-            TryDecode(PlayerPrefs.GetString(Slot), stage, out session);
+            TryDecode(PlayerPrefs.GetString(SlotFor(stage)), stage, out session);
 
         public static StageRun Preview(StageDefinition stage, bool completed = false)
         {
-            var key = completed ? Slot + "." + stage.id : Slot;
+            var key = completed ? CompletedSlot(stage) : SlotFor(stage);
             return TryDecode(PlayerPrefs.GetString(key), stage, out var session) ? session.Run : null;
         }
 
@@ -24,8 +28,8 @@ namespace Kaoline
             var json = Encode(session);
             try
             {
-                PlayerPrefs.SetString(Slot, json);
-                if (session.Run.Complete) PlayerPrefs.SetString(Slot + "." + session.Run.Stage.id, json);
+                PlayerPrefs.SetString(SlotFor(session.Run.Stage), json);
+                if (session.Run.Complete) PlayerPrefs.SetString(CompletedSlot(session.Run.Stage), json);
                 PlayerPrefs.Save();
                 return true;
             }

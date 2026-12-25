@@ -8,6 +8,7 @@
   "account": "@kao_kao",
   "uploadTime": "10:35",
   "rules": "pilot-v1",
+  "commentCount": 5,
   "rewards": {
     "upload": {
       "followers": 40,
@@ -163,6 +164,7 @@
   "letters": [
     {
       "id": "F101",
+      "cropLeft": 226,
       "author": "@단□추",
       "link": "PT102",
       "body": "@kao_kao (╥﹏╥) …",
@@ -192,6 +194,7 @@
     },
     {
       "id": "F102",
+      "cropLeft": 226,
       "author": "@모^모!",
       "link": "PT106",
       "body": "@kao_kao (ง •̀ᴗ•́)ง ?",
@@ -222,6 +225,7 @@
     },
     {
       "id": "F103",
+      "cropLeft": 226,
       "author": "@포%포",
       "link": "PT104",
       "body": "@kao_kao Σ(°△°) !!! (≧▽≦)",
@@ -251,6 +255,7 @@
     },
     {
       "id": "F104",
+      "cropLeft": 226,
       "author": "@유#리",
       "link": "PT107",
       "body": "@kao_kao ♡♡ (ﾉ◕ヮ◕)ﾉ✧",
@@ -281,6 +286,7 @@
     },
     {
       "id": "F105",
+      "cropLeft": 226,
       "author": "@푸딩^&창",
       "link": "PT101",
       "body": "@kao_kao ( ˘͈ ᵕ ˘͈ ) ♡",

@@ -191,14 +191,6 @@ namespace Kaoline
             {
                 RefreshCaption();
                 RefreshPuzzle();
-                var status = timeline.Panel.Q<Label>("anchor-label");
-                if (anchor == null)
-                {
-                    status.style.display = DisplayStyle.Flex;
-                    status.text = run.IsEvening ? "내 게시물의 팬 댓글을 확인해 보세요." :
-                        run.Upload != null ? "오늘의 게시물을 올렸어요." :
-                        run.HasDraft ? "트렌드 캐치  2 / 2" : "트렌드 캐치  0 / 2     ·     첫 글을 선택하세요";
-                }
                 return;
             }
             if (!dense) return;
@@ -294,7 +286,6 @@ namespace Kaoline
                     post => Navigate(Page.Post, post), PickPost, letter => Navigate(Page.Letter, letter: letter),
                     () => Navigate(Page.Published), Photo);
                 workspace.Insert(0, timeline.Panel);
-                if (desktop) timeline.Panel.Q<Button>("feed-tab").text = "맨 위로";
             }
         }
 
@@ -386,11 +377,13 @@ namespace Kaoline
         {
             if (showingFeed) Navigate(Page.Feed);
             else SwitchTimeline(true);
-            timeline.Panel.Q<Button>("feed-tab").Focus();
+            if (desktop) timeline.Scroll.Focus();
+            else timeline.Panel.Q<Button>("feed-tab").Focus();
         }
 
         private void PickPost(Post item)
         {
+            if (desktop && (item == anchor || attached != null || run.HasDraft)) return;
             if (item == anchor) CancelConnection();
             else if (anchor == null) StartConnection(item);
             else Attach(item);
@@ -424,7 +417,7 @@ namespace Kaoline
 
         private void Attach(Post item)
         {
-            if (anchor == null) return;
+            if (anchor == null || (desktop && (attached != null || run.HasDraft))) return;
             var result = run.Connect(anchor.id, item.id);
             record.Add("connect", $"{anchor.id} {item.id} {result}");
             if (result == Connection.Invalid) return;
@@ -482,8 +475,17 @@ namespace Kaoline
             content.Add(Text($"{item.time} · 좋아요 {item.likes}", "meta"));
             content.Add(art.Picture("Words/" + item.words, "words"));
             content.Add(Photo(item.media));
-            AddQuote(content, item.link, item.reply ? "답장한 게시물" : "인용 게시물");
-            if (!run.CanConnect || (desktop && run.HasDraft))
+            if (!desktop) AddQuote(content, item.link, item.reply ? "답장한 게시물" : "인용 게시물");
+            if (desktop && run.CanConnect)
+            {
+                bool selected = item == anchor || item == attached || item == run.DraftFirst || item == run.DraftSecond;
+                var scrap = Control(selected ? "선택됨" : "스크랩", () => PickPost(item),
+                    "primary detail-action", anchor == null ? "start-connection" : "attach-post");
+                scrap.SetEnabled(!selected && attached == null && !run.HasDraft);
+                content.Add(scrap);
+                return;
+            }
+            if (!run.CanConnect)
                 return;
 
             if (anchor == null)
@@ -532,8 +534,9 @@ namespace Kaoline
             AddPublication(preview);
             content.Add(preview);
             content.Add(ChangeLine(run.UploadChange, "업로드"));
-            foreach (var source in post.Sources)
-                AddQuote(content, source.id, "근거 게시물");
+            if (!desktop)
+                foreach (var source in post.Sources)
+                    AddQuote(content, source.id, "근거 게시물");
             if (run.IsEvening)
                 content.Add(Control(ProgressText(), () => SwitchTimeline(false), "primary detail-action", "view-thread"));
             else
@@ -543,7 +546,7 @@ namespace Kaoline
         private void AddPublication(VisualElement content)
         {
             var copy = Box("publication-copy");
-            copy.Add(Text(run.Upload.Body, "section-title", "published-body"));
+            if (!desktop) copy.Add(Text(run.Upload.Body, "section-title", "published-body"));
             var row = Box("symbol-row");
             row.name = "published-symbols";
             foreach (var symbol in run.Upload.Symbols)
@@ -577,7 +580,7 @@ namespace Kaoline
 
         private VisualElement ReplyPicker(Letter letter) =>
             picker.Build(stage, false, nav.ReplyTo(letter), () => Reply(letter),
-                id => record.Add("select", letter.id + " " + id));
+                id => record.Add("select", letter.id + " " + id), desktop);
 
         private void BuildThread(VisualElement content)
         {
@@ -687,14 +690,42 @@ namespace Kaoline
         {
             var (face, grade) = run.Result(letter.id);
             var reply = Box("feedback reply-result");
-            reply.Add(Byline(stage.avatar, "내 답장"));
-            reply.Add(art.Picture("Words/" + face.words, "words"));
+            var mine = Byline(stage.avatar, "내 답장");
+            reply.Add(mine);
+            if (!desktop) reply.Add(art.Picture("Words/" + face.words, "words"));
             var (label, reaction, style) = grade switch
             {
                 Judgment.Super => ("슈퍼 정답", letter.superReaction, "good"),
                 Judgment.Good => ("정답", letter.goodReaction, "partial"),
                 _ => ("오답", letter.wrongReaction, "wrong")
             };
+            if (desktop)
+            {
+                var change = run.ReplyChange(letter.id);
+                var line = Box("reply-line");
+                line.Add(art.Picture("Words/" + face.words, "words"));
+                line.Add(Text($"{label}    팔로워 {Signed(change.Followers - change.OldFollowers)}    의심도 {Signed(change.Suspicion - change.OldSuspicion)}",
+                    "verdict " + style, "reply-verdict"));
+                reply.Add(line);
+                var fan = Byline(letter.avatar, letter.author);
+                // The pilot supplies comment times only. Sequence replies after the last incoming comment.
+                var latest = System.TimeSpan.Zero;
+                foreach (var comment in run.Upload.Comments)
+                    if (System.TimeSpan.TryParse(comment.time, out var time) && time > latest) latest = time;
+                foreach (var id in run.ReplyOrder)
+                {
+                    if (id == letter.id) break;
+                    latest += System.TimeSpan.FromMinutes(2);
+                }
+                string Stamp(int minutes) => (latest + System.TimeSpan.FromMinutes(minutes)).ToString(@"hh\:mm");
+                mine.Add(Text(Stamp(1), "meta"));
+                fan.Add(Text(Stamp(2), "meta"));
+                reply.Add(fan);
+                reply.Add(Text(grade == Judgment.Super ? "■■ ■■■■  (≧▽≦)" :
+                    grade == Judgment.Good ? "■■■  (^_^)" : "■■ ■■  (T_T)", "fan-response"));
+                if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
+                return reply;
+            }
             reply.Add(Byline(letter.avatar, letter.author));
             var response = Box("reaction");
             response.Add(Text(reaction.text, "description fan-response"));

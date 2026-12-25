@@ -7,17 +7,29 @@ namespace Kaoline
     {
         private void RefreshPuzzle()
         {
-            if (nav.Page != Page.Feed || !run.CanConnect) return;
+            if (!run.CanConnect) return;
             var puzzle = root.Q("puzzle");
             puzzle.Clear();
             var bar = Box("window-bar");
-            bar.Add(Text("스크랩 퍼즐", "bar-title"));
+            bar.Add(Text("트렌드 파악", "bar-title"));
+            var tools = Box("window-tools");
+            void Hide() { puzzleHidden = true; RefreshCaption(); }
+            void Tool(string glyph, string label, System.Action action, string name)
+            {
+                var button = Control(glyph, action, "window-tool", name);
+                button.tooltip = label;
+                tools.Add(button);
+            }
+            Tool("─", "최소화", Hide, "puzzle-minimize");
+            Tool("□", "확대 / 복원", windows.TogglePuzzle, "puzzle-maximize");
+            Tool("×", "창 닫기", Hide, "puzzle-close");
+            bar.Add(tools);
             puzzle.Add(bar);
-            puzzle.Add(Text("이어지는 두 글을 찾아보세요.", "puzzle-guide"));
+            puzzle.Add(Text("트렌드 캐치 · 두 글을 스크랩하세요", "puzzle-guide"));
             Slot(1, run.DraftFirst ?? anchor);
             Slot(2, run.DraftSecond ?? attached);
             Slot(3, null);
-            puzzle.Add(Text(run.HasDraft ? "트렌드 발견!" : attached != null ? "다른 글을 골라 보세요" :
+            puzzle.Add(Text(run.HasDraft ? "트렌드 발견!" : attached != null ? "2 / 2 · 스크랩 취소 후 재선택" :
                 anchor == null ? "0 / 2" : "1 / 2", "puzzle-result", "puzzle-result"));
 
             void Slot(int number, Post post)
@@ -31,13 +43,17 @@ namespace Kaoline
                 {
                     slot.Add(Text(post.author + "  ·  " + post.time, "author"));
                     slot.Add(art.Picture("Words/" + post.words, "slot-words"));
-                    if (!run.HasDraft)
-                        slot.Add(Control("빼기", () =>
-                        {
-                            var keep = number == 1 ? attached : anchor;
-                            CancelConnection();
-                            if (keep != null) StartConnection(keep);
-                        }, "quiet", "remove-scrap-" + number));
+                    slot.Add(Control("스크랩 취소", () =>
+                    {
+                        var keep = number == 1 ? run.DraftSecond ?? attached : run.DraftFirst ?? anchor;
+                        run.ClearDraft();
+                        nav.Draft.Clear();
+                        anchor = keep;
+                        attached = null;
+                        misses.Clear();
+                        if (nav.Page == Page.Draft) BackToFeed();
+                        else RenderPage();
+                    }, "quiet", "remove-scrap-" + number));
                 }
                 slot.SetEnabled(number != 3);
                 puzzle.Add(slot);
@@ -52,8 +68,13 @@ namespace Kaoline
                 misses.Add(item);
                 if (nav.Page != Page.Feed) BackToFeed();
                 RefreshFeed(null);
-                timeline.Panel.Q<Button>("cancel-connection").Focus();
-                Notice("연결 실패", "두 글이 이어지지 않아요. 첫 글은 그대로 두고 다른 글을 골라 보세요.", "다시 고르기");
+                puzzleHidden = false;
+                RefreshCaption();
+                root.Q("puzzle").BringToFront();
+                bool Matches(Post post) => post.id == stage.trend.basePost || post.id == stage.trend.attachedPost;
+                Notice("연결 실패", Matches(anchor) || Matches(item)
+                    ? "두 글 중 하나만 트렌드와 관련 있어요. 트렌드 파악 창에서 한 글을 취소하고 다른 글을 스크랩하세요."
+                    : "두 글 모두 트렌드와 관련이 없어요. 트렌드 파악 창에서 두 글을 모두 취소하고 다시 스크랩하세요.", "확인");
                 return;
             }
             anchor = attached = null;
@@ -72,7 +93,7 @@ namespace Kaoline
         {
             var panel = Box("panel reader split-window");
             var heading = Box("reader-heading");
-            heading.Add(Text(nav.Page == Page.Letter ? ThreadHeading() : stage.account, "author", "thread-heading"));
+            if (nav.Page == Page.Letter) heading.Add(Text(ProgressText(), "author", "thread-heading"));
             heading.Add(Control("홈 피드", BackToFeed, "quiet", "back-to-feed"));
             panel.Add(heading);
             columns = Box("desk-columns");
@@ -93,13 +114,9 @@ namespace Kaoline
             var left = Box("writing");
             var article = ReaderScroll();
             var inputs = picker.Build(stage, true, nav.Draft, Publish, id => record.Add("symbol", id), true);
-            article.Add(Text(stage.trend.title, "section-title"));
-            article.Add(art.Picture("Words/" + stage.trend.responseWords, "draft-caption"));
-            article.Add(Photo(stage.FindPost(stage.trend.basePost).media));
             article.Add(inputs.Q("symbols"));
-            article.Add(Text("넣은 기호를 누르면 지워져요.", "meta"));
-            foreach (var source in new[] { run.DraftFirst, run.DraftSecond })
-                AddQuote(article.contentContainer, source.id, "근거");
+            article.Add(Photo(stage.FindPost(stage.trend.basePost).media));
+            inputs.Q("meaning").style.display = DisplayStyle.None;
             left.Add(article);
             left.Add(inputs.Q("submit-face"));
             inputs.Q<Button>("undo-symbol").text = "끝 기호 지우기";
@@ -113,6 +130,14 @@ namespace Kaoline
             var panel = SplitWindow(out var columns);
             var list = ReaderScroll();
             columns.Add(list);
+            columns.AddToClassList("night-thread");
+            var post = Box("my-night-post");
+            post.Add(Text("내 게시물  ·  " + run.Upload.Time, "author"));
+            AddPublication(post);
+            var reactions = Box("post-actions");
+            TimelineView.AddReactions(reactions, 24);
+            post.Add(reactions);
+            list.Add(post);
             var side = Box("answer-tools");
             columns.Add(side);
             foreach (var letter in run.Upload.Comments)
@@ -123,12 +148,23 @@ namespace Kaoline
                 heading.Add(Text(letter.time, "meta"));
                 card.Add(heading);
                 var row = Box("message-row");
-                row.Add(art.Picture("Words/" + letter.words, "comment-words"));
+                var words = art.Picture("Words/" + letter.words, "comment-words");
+                // The pilot's five rasterized comments share a 226px mention prefix.
+                if (stage.id == "pudding-pilot" && letter.body.StartsWith("@kao_kao "))
+                {
+                    var texture = words.image;
+                    words.sourceRect = new UnityEngine.Rect(226, 0, texture.width - 226, texture.height);
+                    words.style.width = 42f * (texture.width - 226) / texture.height;
+                    words.style.height = 42;
+                }
+                row.Add(words);
                 row.Add(Photo(letter.media));
                 card.Add(row);
-                AddQuote(card, letter.link, "관련 글");
+                var actions = Box("post-actions");
+                TimelineView.AddReactions(actions, 12 + list.childCount * 7);
+                card.Add(actions);
                 var select = Control("", () => SelectComment(letter, true), "reply-target", "letter-" + letter.id);
-                card.Add(select);
+                actions.Add(select);
                 var detail = Box("conversation");
                 detail.name = "conversation-" + letter.id;
                 card.Add(detail);
@@ -153,22 +189,37 @@ namespace Kaoline
                     if (current && answered) detail.Add(ReactionView(letter));
                 }
                 side.Clear();
-                side.Add(Text(target.author + " 님에게", "author", "recipient"));
                 var choices = ReplyPicker(target);
                 side.Add(choices);
-                if (run.Result(target.id).grade != Judgment.None)
+                var conversation = list.Q("conversation-" + target.id);
+                var actions = choices.Q("actions");
+                actions.RemoveFromHierarchy();
+                if (run.Result(target.id).grade == Judgment.None)
+                {
+                    var editor = Box("inline-answer");
+                    editor.Add(Text(target.author + " 님에게 보내는 답글", "meta", "recipient"));
+                    var input = Box("reply-input");
+                    input.Add(art.Picture("Media/" + stage.avatar, "avatar"));
+                    input.Add(choices.Q("symbols"));
+                    input.Add(actions.Q("meaning"));
+                    var send = actions.Q<Button>("submit-face");
+                    send.text = "답글";
+                    input.Add(send);
+                    editor.Add(input);
+                    conversation.Add(editor);
+                }
+                else
                 {
                     choices.SetEnabled(false);
-                    choices.Q("actions").style.display = DisplayStyle.None;
-                    side.Add(Text(run.Complete ? "모든 댓글에 답장했어요!" : "답장을 보냈어요.", "section-title"));
-                    side.Add(Text(run.Complete ? "달력에서 오늘의 결과를 확인하세요." : "다른 댓글을 선택해 주세요.", "description"));
+                    var footer = Box("answer-footer");
+                    conversation.Add(footer);
                     if (run.Complete)
                     {
-                        side.Add(Text($"팔로워 {run.Followers}   ·   의심도 {run.Suspicion}", "day-title", "day-summary"));
-                        side.Add(Control("오늘의 기록", () => Calendar(true), "primary", "today"));
+                        footer.Add(Text($"팔로워 {run.Followers}   ·   의심도 {run.Suspicion}", "day-title", "day-summary"));
+                        footer.Add(Control("오늘의 기록", () => Calendar(true), "primary", "today"));
                     }
                     else
-                        side.Add(Control("다음 댓글", () =>
+                        footer.Add(Control("다음 댓글", () =>
                         {
                             foreach (var next in run.Upload.Comments)
                                 if (run.Result(next.id).grade == Judgment.None)
@@ -179,14 +230,8 @@ namespace Kaoline
                                 }
                         }, "primary", "next-comment"));
                 }
-                if (run.Result(target.id).grade != Judgment.None)
-                    Reveal(list.Q("conversation-" + target.id).ElementAt(0));
-                else if (scroll || target != stage.letters[0])
-                {
-                    var card = list.Q("comment-" + target.id);
-                    if (list.panel == null) Reveal(card);
-                    else list.schedule.Execute(() => list.ScrollTo(card));
-                }
+                if (run.Result(target.id).grade != Judgment.None || scroll || target != stage.letters[0])
+                    Reveal(conversation);
             }
         }
 

@@ -98,10 +98,10 @@ namespace Kaoline.Tests
             yield return DragWindow(root.Q("app-bar"), new Vector2(-100, 0));
             var draft = app.layout;
             Assert.That(draft.x, Is.EqualTo(208).Within(1));
-            Press("quote-PT101");
+            Press("back-to-feed");
             yield return null;
             Assert.That(app.layout, Is.EqualTo(resized));
-            Press("back-to-quote");
+            Press("open-draft");
             yield return null;
             Assert.That(app.layout, Is.EqualTo(draft));
             Press("submit-face");
@@ -144,6 +144,15 @@ namespace Kaoline.Tests
                 Press("remove-0");
                 Press("submit-face");
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
+                Press("letter-F101");
+                Press("face-ANGRY");
+                Press("submit-face");
+                yield return null;
+                Assert.That(root.Q<Label>("eye-key").text, Is.EqualTo("의심도 5"));
+                Assert.That(root.Q("eye-night").style.top.value.value, Is.EqualTo(95).Within(.01));
+                Assert.That(root.Q("heart-night").style.top.value.value, Is.EqualTo(20).Within(.01));
+                Assert.That(root.Q("heart-day").style.top.value.value, Is.EqualTo(0).Within(.01));
+                Assert.That(root.Q(className: "fan-response").parent.ClassListContains("byline"), Is.False);
             }
             finally
             {
@@ -163,7 +172,29 @@ namespace Kaoline.Tests
             {
                 Press("start-run");
                 Press("play-day");
-                Press("detail-PT101");
+                Assert.That(root.Q("detail-PT101"), Is.Null);
+                yield return null;
+                var author = root.Q("post-PT101").Q("author");
+                root.Q<ScrollView>("timeline").ScrollTo(author);
+                yield return null;
+                var center = author.worldBound.center;
+                var target = root.panel.Pick(center);
+                Assert.That(root.Q("post-PT101").Contains(target), Is.True);
+                var mouse = new Event { type = EventType.MouseDown, button = 0, mousePosition = center };
+                using (var down = PointerDownEvent.GetPooled(mouse))
+                {
+                    down.target = target;
+                    target.SendEvent(down);
+                }
+                yield return null;
+                mouse.type = EventType.MouseUp;
+                using (var up = PointerUpEvent.GetPooled(mouse))
+                {
+                    up.target = target;
+                    target.SendEvent(up);
+                }
+                yield return null;
+                Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
                 SaveAndExit();
                 Press("load-game");
                 Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
@@ -201,6 +232,24 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
+        public IEnumerator DesktopRejectsTwoUnrelatedScraps()
+        {
+            Press("start-run");
+            Press("play-day");
+            Press("connect-PT102");
+            Press("connect-PT103");
+            Assert.That(root.Q<Label>(className: "notice-copy").text, Does.Contain("두 글 모두"));
+            Press("dialog-ok");
+            Press("body-PT101");
+            Assert.That(root.Q("attach-post").enabledSelf, Is.False);
+            Press("remove-scrap-1");
+            Assert.That(root.Q("attach-post").enabledSelf, Is.True);
+            Press("back-to-feed");
+            Assert.That(root.Q<Button>("connect-PT103").text, Is.EqualTo("선택됨"));
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator DesktopDayAndNight()
         {
             const string slot = "Kaoline.P3.pudding";
@@ -217,12 +266,30 @@ namespace Kaoline.Tests
                 yield return Frame("Title");
                 Press("start-run");
                 yield return Frame("Calendar");
+                Assert.That(root.Query(className: "weekday").ToList().Count, Is.EqualTo(7));
+                Assert.That(root.Q(className: "day-art"), Is.Null);
                 Assert.That(root.Q("title-screen"), Is.Null);
                 Assert.That(root.Q("dialog-overlay"), Is.Null);
                 Press("back-calendar");
                 Press("start-run");
                 Press("play-day");
                 yield return Frame("Feed");
+                var feed = root.Q<ScrollView>("timeline");
+                Assert.That(root.Q("feed-tab").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                feed.scrollOffset = new Vector2(0, 200);
+                yield return null;
+                Assert.That(root.Q("feed-tab").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                Press("feed-tab");
+                Assert.That(feed.scrollOffset.y, Is.EqualTo(0));
+                Press("puzzle-minimize");
+                Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.None));
+                Press("show-puzzle");
+                Press("puzzle-maximize");
+                Assert.That(root.Q("puzzle").style.width.value.value, Is.EqualTo(1440));
+                Press("puzzle-maximize");
+                Press("puzzle-close");
+                Press("show-puzzle");
+                Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.Flex));
                 Assert.That(root.Q("scrap-3").enabledSelf, Is.False);
                 Assert.That(root.Q("sns-2").enabledSelf, Is.False);
                 Assert.That(root.Q("sns-3").enabledSelf, Is.False);
@@ -232,7 +299,10 @@ namespace Kaoline.Tests
                 Press("maximize");
                 Press("connect-PT101");
                 Press("minimize");
-                Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.None));
+                Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.Flex));
+                Press("puzzle-minimize");
+                Assert.That(root.Q("show-puzzle").style.display.value, Is.EqualTo(DisplayStyle.Flex));
+                Press("show-puzzle");
                 Press("sns");
                 Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.Flex));
                 Press("remove-scrap-1");
@@ -242,7 +312,19 @@ namespace Kaoline.Tests
                 yield return Frame("Warning");
                 Assert.That(root.Q("dialog-overlay"), Is.Not.Null);
                 Press("dialog-ok");
-                Assert.That(root.Q<Label>("anchor-label").text, Does.Contain("1/2"));
+                Assert.That(root.Q<Button>("connect-PT103").text, Is.EqualTo("선택됨"));
+                Assert.That(root.Q<Button>("connect-PT104").text, Is.EqualTo("선택됨"));
+                Assert.That(root.Q("connect-PT101").enabledSelf, Is.False);
+                Press("start-menu");
+                Press("save-game");
+                Press("dialog-ok");
+                Press("start-menu");
+                Press("to-title");
+                Press("dialog-ok");
+                Press("load-game");
+                Assert.That(root.Q("connect-PT101").enabledSelf, Is.False);
+                Press("remove-scrap-2");
+                Assert.That(root.Q("connect-PT101").enabledSelf, Is.True);
                 Press("connect-PT101");
                 yield return Frame("Trend");
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("0"));
@@ -253,23 +335,45 @@ namespace Kaoline.Tests
                 Press("remove-0");
                 yield return Frame("Draft");
                 Assert.That(root.Q<Button>("remove-0").tooltip, Does.Contain("화를 내기"));
-                Press("quote-PT101");
-                Press("back-to-quote");
+                Assert.That(root.Q("quote-PT101"), Is.Null);
                 Assert.That(root.Q("symbols").childCount, Is.EqualTo(2));
                 for (int i = 2; i < 30; i++) Press("face-LOVE");
                 Assert.That(root.Q<Button>("face-LOVE").enabledSelf, Is.False);
                 yield return Frame("Full");
                 Press("submit-face");
                 yield return Frame("NightStart");
+                Assert.That(root.Q("published-symbols").childCount, Is.EqualTo(30));
+                Assert.That(root.Q("published-body"), Is.Null);
+                Assert.That(root.Q("account").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("60"));
                 Assert.That(root.Q("open-evening"), Is.Null);
                 Press("letter-F105");
                 Press("face-LOVE");
+                Assert.That(root.Q("conversation-F105").Contains(root.Q("submit-face")), Is.True);
+                Assert.That(root.Q(className: "answer-tools").Contains(root.Q("face-LOVE")), Is.True);
+                yield return Frame("Inline");
                 Press("letter-F103");
                 Assert.That(root.Q<Button>("submit-face").enabledSelf, Is.False);
                 Press("letter-F105");
                 Press("submit-face");
                 yield return Frame("FirstAnswer");
+                Assert.That(root.Query(className: "history-node").ToList().Count, Is.EqualTo(4));
+                var day = root.Q("eye-day");
+                using (var enter = PointerEnterEvent.GetPooled())
+                {
+                    enter.target = day;
+                    day.SendEvent(enter);
+                }
+                Assert.That(root.Q<Label>("history-tip").text, Does.Contain("낮   팔로워 60"));
+                var node = root.Q("heart-night");
+                using (var click = ClickEvent.GetPooled())
+                {
+                    click.target = node;
+                    node.SendEvent(click);
+                }
+                Assert.That(root.Q<Label>("history-tip").text, Does.Contain("팔로워 75"));
+                Assert.That(root.Q("history-tip").style.display.value, Is.EqualTo(DisplayStyle.Flex));
+                yield return Frame("Graph");
                 CheckResultInView();
                 Press("start-menu");
                 Press("save-game");
@@ -288,11 +392,14 @@ namespace Kaoline.Tests
                     Press("submit-face");
                 }
                 yield return Frame("Finished");
+                Assert.That(root.Query(className: "history-node").ToList().Count, Is.EqualTo(4));
+                Assert.That(root.Q<Label>("heart-key").text, Is.EqualTo("팔로워 135"));
                 CheckResultInView();
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("135"));
                 Assert.That(root.Q<Label>("day-summary").text, Does.Contain("135"));
                 Press("today");
                 yield return Frame("Review");
+                Assert.That(root.Q(className: "day-art"), Is.Not.Null);
                 Press("back-calendar");
                 Press("today");
                 Press("play-day");

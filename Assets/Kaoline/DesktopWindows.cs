@@ -10,7 +10,8 @@ namespace Kaoline
         private readonly Button maximize;
         private readonly Rect[] positions = new Rect[3];
         private int mode;
-        private bool expanded;
+        private bool expanded, puzzleExpanded;
+        private Rect puzzleBounds;
         private bool Maximized => mode == 0 && expanded;
 
         public DesktopWindows(VisualElement frame)
@@ -29,8 +30,8 @@ namespace Kaoline
         {
             expanded = false;
             Place(area.Q("profile"), new Rect(18, 118, 274, 393));
-            Place(area.Q("status"), new Rect(18, 524, 274, 142));
-            Place(area.Q("graph"), new Rect(18, 679, 274, 210));
+            Place(area.Q("status"), new Rect(18, 524, 274, 365));
+            puzzleExpanded = false;
             Place(area.Q("puzzle"), new Rect(1130, 131, 292, 754));
             positions[0] = new Rect(308, 19, 806, 979);
             positions[1] = positions[2] = new Rect(308, 19, 1114, 979);
@@ -44,6 +45,14 @@ namespace Kaoline
             mode = next;
             app.BringToFront();
             Apply();
+        }
+
+        public void TogglePuzzle()
+        {
+            var puzzle = area.Q("puzzle");
+            if (!puzzleExpanded) puzzleBounds = puzzle.layout;
+            puzzleExpanded = !puzzleExpanded;
+            Place(puzzle, puzzleExpanded ? new Rect(0, 0, 1440, 1016) : puzzleBounds);
         }
 
         public void ToggleSize()
@@ -80,7 +89,7 @@ namespace Kaoline
             {
                 if (evt.button != 0 || pointer >= 0 || !window.enabledInHierarchy) return;
                 window.BringToFront();
-                if (window == app && Maximized) return;
+                if ((window == app && Maximized) || (window.name == "puzzle" && puzzleExpanded)) return;
                 var target = evt.target as VisualElement;
                 resize = target == grip;
                 if (!resize)

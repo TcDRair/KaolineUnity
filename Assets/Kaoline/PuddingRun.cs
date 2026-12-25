@@ -81,6 +81,11 @@ namespace Kaoline
             return Connection.Miss;
         }
 
+        internal void ClearDraft()
+        {
+            if (CanConnect) DraftFirst = DraftSecond = null;
+        }
+
         public bool PublishSymbols(IReadOnlyList<string> ids)
         {
             if (!HasDraft || ids == null || ids.Count > PuddingStage.UploadLimit) return false;

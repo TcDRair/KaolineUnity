@@ -8,11 +8,11 @@ namespace Kaoline
     [Serializable]
     internal sealed class PuddingSave
     {
-        public string stageId, version, first, second, selectedLetter, page, post;
+        public string stageId, version, first, second, missed, selectedLetter, page, post;
         public bool published, evening;
         public string[] symbols, comments, replies;
 
-        internal static string Encode(PuddingRun run, ReaderNavigation nav, Post anchor)
+        internal static string Encode(PuddingRun run, ReaderNavigation nav, Post anchor, Post attached = null)
         {
             return JsonUtility.ToJson(new PuddingSave
             {
@@ -20,6 +20,7 @@ namespace Kaoline
                 version = run.Stage.version,
                 first = run.DraftFirst?.id ?? anchor?.id,
                 second = run.DraftSecond?.id,
+                missed = attached?.id,
                 published = run.Upload != null,
                 evening = run.IsEvening,
                 symbols = run.Upload?.Symbols.Select(s => s.id).ToArray() ?? nav.Draft.ToArray(),
@@ -56,6 +57,11 @@ namespace Kaoline
                 if (restored.Connect(save.first, save.second) != Connection.Found) return false;
             }
             else if (!string.IsNullOrEmpty(save.first) && stage.FindPost(save.first) == null) return false;
+            if (!string.IsNullOrEmpty(save.missed))
+            {
+                if (restored.HasDraft || restored.Connect(save.first, save.missed) != Connection.Miss) return false;
+                reader.MissedPost = stage.FindPost(save.missed);
+            }
             if (save.published)
             {
                 if (!restored.PublishSymbols(save.symbols)) return false;

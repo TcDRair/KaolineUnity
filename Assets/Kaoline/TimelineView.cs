@@ -40,7 +40,7 @@ namespace Kaoline
         {
             Panel = Box("panel timeline");
             var tabs = Box("tabs");
-            feed = Control(social ? "홈 피드" : "피드", () => switchTab(true), showFeed ? "tab active" : "tab", "feed-tab");
+            feed = Control(social ? "홈 피드" : "피드", () => { if (desktop) Scroll.scrollOffset = Vector2.zero; else switchTab(true); }, showFeed ? "tab active" : "tab", "feed-tab");
             inbox = Control("", () => switchTab(false), showFeed ? "tab" : "tab active", "inbox-tab");
             selection = Text("", "selection-label", "anchor-label");
             cancel = Control("취소", cancelConnection, "quiet compact", "cancel-connection");
@@ -59,6 +59,16 @@ namespace Kaoline
             Scroll = new ScrollView { name = "timeline", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             Scroll.AddToClassList("feed-scroll");
             Panel.Add(Scroll);
+            if (desktop)
+            {
+                tabs.AddToClassList("floating-actions");
+                tabs.pickingMode = PickingMode.Ignore;
+                tabs.BringToFront();
+                feed.text = "맨 위로";
+                feed.style.display = DisplayStyle.None;
+                Scroll.verticalScroller.valueChanged += offset =>
+                    feed.style.display = offset > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            }
 
             if (run.Upload != null)
                 Scroll.Add(PublishedCard(openPublished));
@@ -88,16 +98,27 @@ namespace Kaoline
                         body.Add(words);
                         body.Add(photo(item.media));
                     }
-                    if (!string.IsNullOrEmpty(item.link))
+                    if (!desktop && !string.IsNullOrEmpty(item.link))
                     {
                         var source = run.Stage.FindPost(item.link);
                         body.Add(Control((item.reply ? "답글 · " : "인용 · ") + source.author + "  " + source.time + "  원문 보기",
                             () => openPost(source), "quote", "source-" + item.id));
                     }
                     var links = row.Q("links");
-                    links.Add(Text("좋아요 " + item.likes, "meta"));
-                    links.Add(Control("상세 보기", () => openPost(item), "post-link", "detail-" + item.id));
-                    if (run.CanConnect && !(desktop && run.HasDraft))
+                    if (desktop) AddReactions(links, item.likes);
+                    else links.Add(Text("좋아요 " + item.likes, "meta"));
+                    if (desktop)
+                    {
+                        row.RegisterCallback<ClickEvent>(evt =>
+                        {
+                            if (evt.button > 0) return;
+                            for (var element = evt.target as VisualElement; element != null && element != row; element = element.parent)
+                                if (element is Button) return;
+                            openPost(item);
+                        });
+                    }
+                    else links.Add(Control("상세 보기", () => openPost(item), "post-link", "detail-" + item.id));
+                    if (run.CanConnect)
                         links.Add(Control("", () => connect(item), "post-link", "connect-" + item.id));
                     Scroll.Add(row);
                 }
@@ -107,6 +128,53 @@ namespace Kaoline
                 foreach (var letter in run.Upload.Comments)
                     Scroll.Add(Card(letter, letter.time, () => openLetter(letter), "letter-" + letter.id));
             }
+        }
+
+        internal static void AddReactions(VisualElement row, int likes)
+        {
+            // Draw the three small outline icons without relying on emoji font coverage.
+            foreach (var label in new[] { "답글", "재게시", "좋아요" })
+            {
+                var icon = Box("reaction-icon");
+                icon.tooltip = label;
+                icon.generateVisualContent += context =>
+                {
+                    var pen = context.painter2D;
+                    pen.strokeColor = new Color32(92, 73, 124, 255);
+                    pen.lineWidth = 2;
+                    pen.lineJoin = LineJoin.Round;
+                    pen.lineCap = LineCap.Round;
+                    pen.BeginPath();
+                    if (label == "답글")
+                    {
+                        pen.MoveTo(new Vector2(8, 17));
+                        pen.LineTo(new Vector2(4, 21));
+                        pen.LineTo(new Vector2(5, 15));
+                        pen.BezierCurveTo(new Vector2(-5, 0), new Vector2(24, -2), new Vector2(20, 12));
+                        pen.QuadraticCurveTo(new Vector2(18, 19), new Vector2(8, 17));
+                    }
+                    else if (label == "재게시")
+                    {
+                        foreach (int sign in new[] { 1, -1 })
+                        {
+                            Vector2 P(float x, float y) => new(11 + sign * x, 11 + sign * y);
+                            pen.MoveTo(P(-9, -3)); pen.LineTo(P(-6, -6)); pen.LineTo(P(-3, -3));
+                            pen.MoveTo(P(-6, -6)); pen.LineTo(P(-6, 6)); pen.LineTo(P(2, 6));
+                        }
+                    }
+                    else
+                    {
+                        pen.MoveTo(new Vector2(11, 20));
+                        pen.BezierCurveTo(new Vector2(-8, 7), new Vector2(7, -2), new Vector2(11, 6));
+                        pen.BezierCurveTo(new Vector2(15, -2), new Vector2(30, 7), new Vector2(11, 20));
+                    }
+                    pen.Stroke();
+                };
+                row.Add(icon);
+                if (label != "답글")
+                    row.Add(Text((label == "재게시" ? Math.Max(1, likes / 4) : likes).ToString(), "reaction-count"));
+            }
+            row.Add(Box("spacer"));
         }
 
         public string FirstVisible()
@@ -151,7 +219,12 @@ namespace Kaoline
             inbox.style.display = picking || !run.IsEvening ? DisplayStyle.None : DisplayStyle.Flex;
             inbox.text = $"댓글 {run.Answered}/{run.Stage.letters.Length}";
             draft.style.display = run.HasDraft && !picking ? DisplayStyle.Flex : DisplayStyle.None;
-            feed.style.display = picking && !social ? DisplayStyle.None : DisplayStyle.Flex;
+            if (desktop)
+            {
+                preview.style.display = selection.style.display = cancel.style.display = DisplayStyle.None;
+                feed.style.display = Scroll.scrollOffset.y > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            else feed.style.display = picking && !social ? DisplayStyle.None : DisplayStyle.Flex;
             foreach (var post in run.Stage.posts)
             {
                 var row = Scroll.Q("post-" + post.id);
@@ -160,10 +233,17 @@ namespace Kaoline
                 row.EnableInClassList("post-selected", anchor == post);
                 var button = row.Q<Button>("connect-" + post.id);
                 if (button == null) continue;
-                if (desktop && run.HasDraft) button.style.display = DisplayStyle.None;
+                if (desktop)
+                {
+                    bool selected = post == anchor || misses.Contains(post) || post == run.DraftFirst || post == run.DraftSecond;
+                    row.EnableInClassList("post-selected", selected);
+                    button.text = selected ? "선택됨" : "스크랩";
+                    button.EnableInClassList("selected", selected);
+                    button.SetEnabled(!selected && !run.HasDraft && misses.Count == 0);
+                    continue;
+                }
                 bool missed = picking && misses.Contains(post);
                 button.text = !picking ? "첫 글 선택" : anchor == post ? "선택 취소" : missed ? "연결 안 됨" : "이 글 연결";
-                if (desktop && !missed) button.text = anchor == post ? "스크랩 취소" : "스크랩";
                 button.EnableInClassList("missed", missed);
                 button.SetEnabled(!missed);
                 button.EnableInClassList("selected", anchor == post);
@@ -195,7 +275,7 @@ namespace Kaoline
             card.Add(art.Picture("Media/" + post.Media, "thumbnail"));
             var copy = Box("card-copy");
             copy.Add(Text("내 게시물 · " + post.Time, "author"));
-            copy.Add(Text(post.Body, "description"));
+            if (!desktop) copy.Add(Text(post.Body, "description"));
             var symbols = Box("symbol-row");
             foreach (var symbol in post.Symbols.Take(3))
                 symbols.Add(art.Picture("Words/" + symbol.words, "mini-symbol"));

@@ -10,16 +10,18 @@
             <ui:VisualElement class="pixel-window desk-side" name="status">
                 <ui:VisualElement class="window-bar"><ui:Label class="bar-title" text="계정 상태"/></ui:VisualElement>
                 <ui:VisualElement class="stats-box" name="desk-stats" />
-            </ui:VisualElement>
-            <ui:VisualElement class="pixel-window desk-side graph-box" name="graph">
-                <ui:VisualElement class="window-bar"><ui:Label class="bar-title" text="팔로워 추이"/></ui:VisualElement>
-                <ui:VisualElement name="history" class="chart" />
-                <ui:Label class="graph-note" text="시작   ·   게시   ·   답장 1~5" />
+                <ui:VisualElement class="graph-box" name="graph">
+                    <ui:VisualElement class="legend">
+                        <ui:Label name="heart-key" text="팔로워"/>
+                        <ui:Label name="eye-key" text="의심도"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="history" class="chart" />
+                    <ui:VisualElement class="graph-phases"><ui:Label text="낮"/><ui:Label text="밤"/></ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window desk-app" name="app">
                 <ui:VisualElement class="window-bar app-bar" name="app-bar">
                     <ui:Label class="bar-title" name="app-title"/>
-                    <ui:Label class="app-guide" name="app-guide"/>
                     <ui:VisualElement name="window-tools" class="window-tools" />
                 </ui:VisualElement>
                 <ui:VisualElement class="workspace" name="desk-workspace"/>

@@ -41,6 +41,12 @@ namespace Kaoline
                 send.SetEnabled(upload || selected.Count > 0);
                 undo.SetEnabled(selected.Count > 0);
                 preview.Clear();
+                if (!upload && editable)
+                {
+                    if (selected.Count > 0)
+                        preview.Add(art.Picture("Words/" + stage.FindFace(selected[0]).words, "reply-preview"));
+                    meaning.text = selected.Count == 0 ? "답글 게시하기" : "";
+                }
                 if (upload)
                 {
                     title.text = $"기호 조합   {selected.Count} / {PuddingStage.UploadLimit}";
@@ -68,7 +74,7 @@ namespace Kaoline
                     child.SetEnabled(!upload || selected.Count < PuddingStage.UploadLimit);
                 }
                 hint.text = "";
-                meaning.text = selected.Count > 0
+                if (upload || !editable) meaning.text = selected.Count > 0
                     ? (upload ? "마지막 기호 · " : "보낼 답장 · ") + stage.FindFace(selected[selected.Count - 1]).tone
                     : upload ? "기호 없이도 올릴 수 있어요" : "답장할 기호를 골라주세요";
             }

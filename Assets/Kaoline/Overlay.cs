@@ -39,14 +39,10 @@ namespace Kaoline
                 var buttons = dialog.Query<Button>().ToList();
                 if (buttons.Count < 2)
                     return;
-                foreach (var button in buttons)
-                {
-                    if (button != root.panel.focusController.focusedElement)
-                    {
-                        button.Focus();
-                        break;
-                    }
-                }
+                int current = buttons.IndexOf(root.panel.focusController.focusedElement as Button);
+                bool previous = evt.direction == NavigationMoveEvent.Direction.Up ||
+                    evt.direction == NavigationMoveEvent.Direction.Left;
+                buttons[(current + (previous ? buttons.Count - 1 : 1)) % buttons.Count].Focus();
                 evt.StopPropagation();
             }, TrickleDown.TrickleDown);
             overlay.Add(dialog);

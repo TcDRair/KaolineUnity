@@ -13,7 +13,7 @@ namespace Kaoline
         public FacePicker(StageArt art) => this.art = art;
 
         public VisualElement Build(PuddingStage stage, bool upload, List<string> selected,
-            Action submit, Action<string> onPick)
+            Action submit, Action<string> onPick, bool editable = false)
         {
             var compose = template.Instantiate().Q("compose");
             var title = compose.Q<Label>("picker-title");
@@ -44,8 +44,23 @@ namespace Kaoline
                 if (upload)
                 {
                     title.text = $"기호 조합   {selected.Count} / {PuddingStage.UploadLimit}";
-                    foreach (string id in selected)
-                        preview.Add(art.Picture("Words/" + stage.FindFace(id).words, "symbol"));
+                    for (int i = 0; i < selected.Count; i++)
+                    {
+                        var face = stage.FindFace(selected[i]);
+                        var image = art.Picture("Words/" + face.words, "symbol");
+                        if (!editable) { preview.Add(image); continue; }
+                        int index = i;
+                        var remove = Control("", () =>
+                        {
+                            selected.RemoveAt(index);
+                            Refresh();
+                            if (preview.childCount > 0) preview.ElementAt(Math.Min(index, preview.childCount - 1)).Focus();
+                            else grid.ElementAt(0).Focus();
+                        }, "remove-symbol", "remove-" + index);
+                        remove.tooltip = face.tone + " 지우기";
+                        remove.Add(image);
+                        preview.Add(remove);
+                    }
                 }
                 foreach (var child in grid.Children())
                 {

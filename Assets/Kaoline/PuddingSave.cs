@@ -1,0 +1,77 @@
+using System;
+using System.Linq;
+using UnityEngine;
+
+namespace Kaoline
+{
+    // Store player decisions in submission order. Replay the rules instead of trusting saved totals.
+    [Serializable]
+    internal sealed class PuddingSave
+    {
+        public string stageId, version, first, second, selectedLetter;
+        public bool published, evening;
+        public string[] symbols, comments, replies;
+
+        internal static string Encode(PuddingRun run, ReaderNavigation nav, Post anchor)
+        {
+            return JsonUtility.ToJson(new PuddingSave
+            {
+                stageId = run.Stage.id,
+                version = run.Stage.version,
+                first = run.DraftFirst?.id ?? anchor?.id,
+                second = run.DraftSecond?.id,
+                published = run.Upload != null,
+                evening = run.IsEvening,
+                symbols = run.Upload?.Symbols.Select(s => s.id).ToArray() ?? nav.Draft.ToArray(),
+                comments = run.ReplyOrder.ToArray(),
+                replies = run.ReplyOrder.Select(id => run.Result(id).face.id).ToArray(),
+                selectedLetter = nav.Letter.id
+            });
+        }
+
+        internal static bool TryLoad(string data, PuddingStage stage, out PuddingRun run,
+            out ReaderNavigation nav, out Post anchor)
+        {
+            run = null;
+            nav = null;
+            anchor = null;
+            if (string.IsNullOrEmpty(data)) return false;
+            PuddingSave save;
+            try { save = JsonUtility.FromJson<PuddingSave>(data); }
+            catch (ArgumentException) { return false; }
+            if (save == null || save.stageId != stage.id || save.version != stage.version ||
+                save.symbols == null || save.symbols.Length > PuddingStage.UploadLimit ||
+                save.symbols.Any(id => stage.FindFace(id) == null) ||
+                save.comments == null || save.replies == null || save.comments.Length != save.replies.Length ||
+                save.comments.Length > stage.letters.Length) return false;
+
+            var letter = stage.FindLetter(save.selectedLetter);
+            if (letter == null) return false;
+            var restored = new PuddingRun(stage);
+            var reader = new ReaderNavigation(letter);
+            if (!string.IsNullOrEmpty(save.second))
+            {
+                if (restored.Connect(save.first, save.second) != Connection.Found) return false;
+            }
+            else if (!string.IsNullOrEmpty(save.first) && stage.FindPost(save.first) == null) return false;
+            if (save.published)
+            {
+                if (!restored.PublishSymbols(save.symbols)) return false;
+            }
+            else
+            {
+                if (!restored.HasDraft && save.symbols.Length > 0) return false;
+                reader.Draft.AddRange(save.symbols);
+            }
+            if (save.evening && !restored.OpenEvening()) return false;
+            for (int i = 0; i < save.comments.Length; i++)
+            {
+                if (restored.Reply(save.comments[i], save.replies[i]) == Judgment.None) return false;
+            }
+            run = restored;
+            nav = reader;
+            anchor = restored.DraftFirst == null ? stage.FindPost(save.first) : null;
+            return true;
+        }
+    }
+}

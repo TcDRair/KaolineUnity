@@ -12,7 +12,7 @@ using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 
 namespace Kaoline.Tests
 {
-    public sealed class PuddingScreenTests
+    public sealed partial class PuddingScreenTests
     {
         private VisualElement root;
 
@@ -27,6 +27,7 @@ namespace Kaoline.Tests
 
         private void StartLayout(string layout)
         {
+            Press("comparison-mode");
             Press("layout-" + layout);
             Assert.That(root.Q("select-stage"), Is.Null);
             Assert.That(root.Q<Label>("version").text, Does.StartWith("P2.4 · " + layout));
@@ -45,10 +46,28 @@ namespace Kaoline.Tests
             var keyboard = InputSystem.AddDevice<Keyboard>();
             try
             {
+                yield return Click("start-run");
+                yield return Click("play-day");
+                yield return Click("connect-PT104");
+                yield return Click("connect-PT101");
+                yield return Click("dialog-ok");
+                yield return Click("face-LOVE");
+                yield return Click("remove-0");
+                yield return Click("submit-face");
+                yield return Click("open-evening");
+                foreach (var letter in new[] { "F102", "F105", "F104", "F103", "F101" })
+                {
+                    yield return Click("letter-" + letter);
+                    Assert.That(root.Q<Label>("recipient").text, Does.StartWith(PuddingStage.Load().FindLetter(letter).author), letter);
+                    yield return Click("face-LOVE");
+                    yield return Click("submit-face");
+                }
+                Assert.That(root.Q("today"), Is.Not.Null);
                 foreach (string layout in new[] { "A", "B", "C" })
                 {
                     if (root.Q("start-run") == null) yield return Load();
                     bool social = layout != "A";
+                    yield return Click("comparison-mode");
                     yield return Click("layout-" + layout);
                     yield return Click("start-run");
                     foreach (string id in new[] { "PT104", "PT101" })

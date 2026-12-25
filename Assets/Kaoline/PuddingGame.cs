@@ -4,13 +4,14 @@ using static Kaoline.Ui;
 
 namespace Kaoline
 {
-    public sealed class PuddingGame : MonoBehaviour
+    public sealed partial class PuddingGame : MonoBehaviour
     {
         private const string ResourceRoot = "Kaoline/";
-        private enum Layout { A, B, C }
-        private Layout layout = Layout.B;
+        private enum Layout { A, B, C, Desktop }
+        private Layout layout = Layout.Desktop;
+        private bool desktop => layout == Layout.Desktop;
         private bool social => layout != Layout.A;
-        private bool dense => layout == Layout.C;
+        private bool dense => desktop || layout == Layout.C;
         private PuddingStage stage;
         private PuddingRun run;
         private ReaderNavigation nav;
@@ -26,7 +27,7 @@ namespace Kaoline
         private bool showingFeed;
         private bool portrait = true;
         private Letter conversation;
-        private string BuildId => $"P2.4 · {layout} · {stage.version}";
+        private string BuildId => desktop ? $"P3 · {stage.version}" : $"P2.4 · {layout} · {stage.version}";
 
         private void Start()
         {
@@ -43,10 +44,9 @@ namespace Kaoline
             root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Social"));
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>(ResourceRoot + "GowunDodum-Regular"));
             root.AddToClassList("shell");
-            root.RegisterCallback<GeometryChangedEvent>(_ => UpdateLayout());
-            overlay = new Overlay(root);
+            root.RegisterCallback<GeometryChangedEvent>(_ => { if (!desktop) UpdateLayout(); });
             picker = new FacePicker(art);
-            ShowTitle();
+            SetupDesktop();
         }
 
         private void OnDestroy()
@@ -132,6 +132,7 @@ namespace Kaoline
 
         private void BuildGame()
         {
+            if (desktop) { BuildDesktop(); return; }
             root.Clear();
             root.EnableInClassList("social", social);
             root.EnableInClassList("dense", dense);
@@ -186,6 +187,19 @@ namespace Kaoline
         private void RefreshFeed(Message active, bool miss = false)
         {
             timeline.Refresh(anchor, active, misses, miss);
+            if (desktop)
+            {
+                RefreshCaption();
+                var status = timeline.Panel.Q<Label>("anchor-label");
+                if (anchor == null)
+                {
+                    status.style.display = DisplayStyle.Flex;
+                    status.text = run.IsEvening ? "내 게시물의 팬 댓글을 확인해 보세요." :
+                        run.Upload != null ? "오늘의 게시물을 올렸어요." :
+                        run.HasDraft ? "트렌드 캐치  2 / 2" : "트렌드 캐치  0 / 2     ·     첫 글을 선택하세요";
+                }
+                return;
+            }
             if (!dense) return;
             var pin = workspace.Q("pinned-post");
             pin.Clear();
@@ -200,6 +214,7 @@ namespace Kaoline
 
         private void RefreshHeader(ScoreChange change = default)
         {
+            if (desktop) { RefreshDesktop(change); return; }
             header.Clear();
             var brand = Box("brand");
             if (social) brand.Add(art.Picture("Media/" + stage.avatar, "compact-avatar"));
@@ -278,6 +293,7 @@ namespace Kaoline
                     post => Navigate(Page.Post, post), PickPost, letter => Navigate(Page.Letter, letter: letter),
                     () => Navigate(Page.Published), Photo);
                 workspace.Insert(0, timeline.Panel);
+                if (desktop) timeline.Panel.Q<Button>("feed-tab").text = "맨 위로";
             }
         }
 
@@ -291,6 +307,7 @@ namespace Kaoline
         private void RenderPage()
         {
             var page = nav.Page;
+            if (desktop) RefreshCaption();
             reader?.RemoveFromHierarchy();
             reader = null;
             if (showingFeed || !social)
@@ -312,6 +329,8 @@ namespace Kaoline
 
         private VisualElement BuildReader()
         {
+            if (desktop && nav.Page == Page.Draft) return DesktopDraft();
+            if (desktop && nav.Page == Page.Letter) return DesktopNight();
             var panel = Box("panel reader");
             var heading = Box("reader-heading");
             bool thread = nav.Page == Page.Letter && social;
@@ -407,6 +426,11 @@ namespace Kaoline
             var result = run.Connect(anchor.id, item.id);
             record.Add("connect", $"{anchor.id} {item.id} {result}");
             if (result == Connection.Invalid) return;
+            if (desktop)
+            {
+                ShowConnection(result, item);
+                return;
+            }
             if (social && result == Connection.Miss && nav.Page == Page.Feed)
             {
                 misses.Add(item);
@@ -440,7 +464,8 @@ namespace Kaoline
             record.Add("night", stage.id);
             RefreshHeader();
             SwitchTimeline(false);
-            if (social) reader.Q<Button>("back-to-feed").Focus();
+            if (desktop) reader.Q<Button>("letter-" + nav.Letter.id).Focus();
+            else if (social) reader.Q<Button>("back-to-feed").Focus();
             else timeline.Panel.Q<Button>("inbox-tab").Focus();
         }
 
@@ -621,6 +646,7 @@ namespace Kaoline
             record.Add("reply", $"{letter.id} {choice[0]} {grade} {run.Followers} {run.Suspicion}");
             nav.ClearReply(letter);
             RefreshHeader(run.ReplyChange(letter.id));
+            if (desktop) { DisplayAnswer(); return; }
             if (social)
             {
                 reader.Q<Label>("thread-heading").text = ThreadHeading();
@@ -720,11 +746,16 @@ namespace Kaoline
         private void OpenQuote(Post item, Button link)
         {
             nav.OpenQuote(item, reader, link);
+            if (desktop) RefreshCaption();
             SetReader(BuildReader());
             reader.Q<Button>("back-to-quote").Focus();
         }
 
-        private void ReturnFromQuote() => SetReader(nav.Return(BuildReader));
+        private void ReturnFromQuote()
+        {
+            SetReader(nav.Return(BuildReader));
+            if (desktop) RefreshCaption();
+        }
 
         private void ShowPhoto(string key)
         {

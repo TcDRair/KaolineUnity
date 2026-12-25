@@ -44,6 +44,8 @@ namespace Kaoline
     public sealed class PuddingRun
     {
         private readonly Dictionary<string, (Face face, Judgment grade, ScoreChange change)> replies = new();
+        private readonly List<string> replyOrder = new();
+        internal IReadOnlyList<string> ReplyOrder => replyOrder;
         internal ScoreChange UploadChange { get; private set; }
         internal ScoreChange ReplyChange(string id) => replies[id].change;
         public PuddingStage Stage { get; }
@@ -113,6 +115,7 @@ namespace Kaoline
             var (grade, delta) = letter.best.Contains(faceId) ? (Judgment.Super, rewards.superReply)
                 : letter.good.Contains(faceId) ? (Judgment.Good, rewards.goodReply)
                 : (Judgment.Wrong, rewards.wrongReply);
+            replyOrder.Add(letterId);
             replies.Add(letterId, (face, grade, Apply(delta)));
             return grade;
         }

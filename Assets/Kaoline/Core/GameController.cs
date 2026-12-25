@@ -32,7 +32,7 @@ namespace Kaoline
         private void Start()
         {
             stage = StageDefinition.Load();
-            panelSettings = Instantiate(Resources.Load<PanelSettings>(ResourceRoot + "PuddingPanel"));
+            panelSettings = Instantiate(Resources.Load<PanelSettings>(ResourceRoot + "GamePanelSettings"));
             var ui = new GameObject("Kaoline UI");
             ui.transform.SetParent(transform, false);
             ui.SetActive(false);
@@ -40,7 +40,7 @@ namespace Kaoline
             document.panelSettings = panelSettings;
             ui.SetActive(true);
             root = document.rootVisualElement;
-            root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Pudding"));
+            root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Common"));
             root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Social"));
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>(ResourceRoot + "GowunDodum-Regular"));
             root.AddToClassList("shell");

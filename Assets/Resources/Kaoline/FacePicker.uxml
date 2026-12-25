@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="Pudding.uss" />
+    <Style src="Common.uss" />
     <ui:VisualElement name="compose" class="compose">
         <ui:VisualElement class="picker-heading">
             <ui:Label name="picker-title" text="보낼 카오모지" class="section-title" />

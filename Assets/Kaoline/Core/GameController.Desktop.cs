@@ -77,7 +77,7 @@ namespace Kaoline
             screen.Clear();
             root = screen;
             root.RemoveFromClassList("monitor");
-            var settings = Resources.Load<PanelSettings>(ResourceRoot + "PuddingPanel");
+            var settings = Resources.Load<PanelSettings>(ResourceRoot + "GamePanelSettings");
             panelSettings.referenceResolution = settings.referenceResolution;
             panelSettings.screenMatchMode = settings.screenMatchMode;
             overlay = new Overlay(root);

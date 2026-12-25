@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="Pudding.uss" />
+    <Style src="Common.uss" />
     <ui:Button name="post-card" class="control feed-card">
         <ui:Image name="photo" class="thumbnail" picking-mode="Ignore" />
         <ui:VisualElement class="card-copy" picking-mode="Ignore">

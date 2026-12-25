@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="Pudding.uss" />
+    <Style src="Common.uss" />
     <Style src="Social.uss" />
     <ui:VisualElement name="post" class="social-post">
         <ui:Image name="avatar" class="avatar" picking-mode="Ignore" />

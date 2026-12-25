@@ -7,7 +7,6 @@ namespace Kaoline
 {
     public sealed partial class GameController
     {
-        private const string SaveKey = "Kaoline.P3.pudding";
         private VisualElement screen;
         private DesktopWindows windows;
         private bool showGraph = true;
@@ -59,7 +58,7 @@ namespace Kaoline
             var actions = Box("title-keys");
             var start = Control("시작하기", () => Calendar(false), "primary", "start-run");
             var load = Control("이어하기", LoadGame, "load", "load-game");
-            load.SetEnabled(PlayerPrefs.HasKey(SaveKey));
+            load.SetEnabled(SaveService.HasSave);
             actions.Add(start);
             actions.Add(load);
             actions.Add(Control("종료", Quit, "exit", "quit-game"));
@@ -132,16 +131,14 @@ namespace Kaoline
             left.Add(grid);
             body.Add(left);
             var info = Box("day-info");
-            var snapshot = run;
-            if (!inGame)
-                StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out snapshot, out _);
+            var snapshot = inGame ? run : SaveService.Preview(stage);
             var stages = stage.day > 1 ? StageCatalog.Load().Stages : Array.Empty<StageDefinition>();
             for (int i = 1; i <= 20; i++)
             {
                 if (i == stage.day)
                     grid.Add(Control(i.ToString(), () => Select(stage, snapshot, inGame), "primary", "day-" + i));
                 else if (i < stage.day && Array.Find(stages, item => item.day == i) is StageDefinition past &&
-                    StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey + "." + past.id), past, out var saved, out _))
+                    SaveService.Preview(past, completed: true) is StageRun saved)
                     grid.Add(Control(i.ToString(), () => Select(past, saved, true), "quiet", "day-" + i));
                 else grid.Add(Text(i.ToString(), "date-cell"));
             }
@@ -191,14 +188,14 @@ namespace Kaoline
 
         private void LoadGame()
         {
-            if (!StageSaveData.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out run, out nav))
+            if (!SaveService.TryLoad(stage, out var restored))
             {
                 Notice("이어하기", "저장한 데이터가 현재 버전과 맞지 않아요.", "닫기");
                 return;
             }
+            session = restored;
             record = new PlayRecord(BuildId, stage.id);
             record.Add("load", stage.rules);
-            if (run.CanOpenEvening) run.OpenEvening();
             var page = nav.Page;
             var post = nav.Post;
             BuildGame();
@@ -235,15 +232,9 @@ namespace Kaoline
             menu.Add(Control("진행 저장", () =>
             {
                 overlay.Close();
-                try
-                {
-                    var save = StageSaveData.Encode(run, nav);
-                    PlayerPrefs.SetString(SaveKey, save);
-                    if (run.Complete) PlayerPrefs.SetString(SaveKey + "." + stage.id, save);
-                    PlayerPrefs.Save();
+                if (SaveService.TrySave(session))
                     Notice("저장 완료", "작성 중인 게시물과 제출한 답장까지 저장했어요.", "확인");
-                }
-                catch (PlayerPrefsException) { Notice("저장 실패", "저장 공간을 확인해 주세요.", "확인"); }
+                else Notice("저장 실패", "저장 공간을 확인해 주세요.", "확인");
             }, "primary", "save-game"));
             menu.Add(Control("타이틀로", () =>
             {

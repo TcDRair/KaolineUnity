@@ -13,8 +13,9 @@ namespace Kaoline
         private bool social => layout != Layout.A;
         private bool dense => desktop || layout == Layout.C;
         private StageDefinition stage;
-        private StageRun run;
-        private ReaderNavigation nav;
+        private GameSession session;
+        private StageRun run => session?.Run;
+        private ReaderNavigation nav => session.Reader;
         private readonly StageArt art = new();
         private TimelineView timeline;
         private FacePicker picker;
@@ -118,8 +119,7 @@ namespace Kaoline
 
         private void StartRun()
         {
-            run = new StageRun(stage);
-            nav = new ReaderNavigation(stage.letters[0]);
+            session = new GameSession(stage);
             record = new PlayRecord(BuildId, stage.id);
             record.Add("start", stage.rules);
             anchor = attached = null;

@@ -5,24 +5,31 @@ using static Kaoline.Ui;
 
 namespace Kaoline
 {
-    public sealed partial class GameController
+    internal sealed class DesktopController : PlayController
     {
-        private VisualElement screen;
+        private const string ResourceRoot = "Kaoline/";
+        private readonly VisualElement screen;
+        private readonly PanelSettings panelSettings;
+        protected override string BuildId => $"P3 · {stage.version}";
         private DesktopWindows windows;
         private bool showGraph = true;
         private bool puzzleHidden;
 
-        private void SetupDesktop()
+        public DesktopController(VisualElement screen, PanelSettings panelSettings, StageDefinition stage)
+            : base(Box("desk social dense"), stage)
         {
-            screen = root;
+            this.screen = screen;
+            this.panelSettings = panelSettings;
+        }
+
+        public void Show()
+        {
             screen.AddToClassList("monitor");
             screen.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Desktop"));
             panelSettings.referenceResolution = new Vector2Int(1440, 1080);
             panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
-            root = Box("desk social dense");
             root.name = "desktop";
             screen.Add(root);
-            overlay = new Overlay(root);
             DesktopTitle();
         }
 
@@ -70,17 +77,24 @@ namespace Kaoline
             start.Focus();
         }
 
+#if UNITY_EDITOR || DEBUG || UNITY_INCLUDE_TESTS
         private void ComparisonMode()
         {
-            layout = Layout.B;
             screen.Clear();
-            root = screen;
-            root.RemoveFromClassList("monitor");
+            screen.RemoveFromClassList("monitor");
             var settings = Resources.Load<PanelSettings>(ResourceRoot + "GamePanelSettings");
             panelSettings.referenceResolution = settings.referenceResolution;
             panelSettings.screenMatchMode = settings.screenMatchMode;
-            overlay = new Overlay(root);
-            ShowTitle();
+            new ComparisonController(screen, panelSettings, stage).ShowTitle();
+        }
+#endif
+
+        private void StartRun()
+        {
+            Begin();
+            BuildDesktop();
+            SwitchTimeline(true);
+            timeline.Panel.Q<Button>("feed-tab").Focus();
         }
 
         private void Quit()
@@ -122,12 +136,10 @@ namespace Kaoline
                 Notice("이어하기", "저장한 데이터가 현재 버전과 맞지 않아요.", "닫기");
                 return;
             }
-            session = restored;
-            record = new PlayRecord(BuildId, stage.id);
-            record.Add("load", stage.rules);
+            Begin(restored);
             var page = nav.Page;
             var post = nav.Post;
-            BuildGame();
+            BuildDesktop();
             SwitchTimeline(page != Page.Letter);
             if (page != Page.Feed && page != Page.Letter) Navigate(page, post);
 
@@ -170,6 +182,7 @@ namespace Kaoline
         private void BuildDesktop()
         {
             root.Clear();
+            posts = new PostView(run, art, true, overlay);
             timeline = new TimelineView(art, run, true, true, desktop: true);
             reader = null;
             var frame = Resources.Load<VisualTreeAsset>(ResourceRoot + "Desktop").Instantiate().Q("desktop-frame");
@@ -267,6 +280,186 @@ namespace Kaoline
                 Page.Post => "게시물 상세",
                 _ => "홈 피드"
             };
+        }
+
+        private void SwitchTimeline(bool feed)
+        {
+            showingFeed = feed;
+            timeline.Panel?.RemoveFromHierarchy();
+            if (feed)
+            {
+                timeline.Build(true, SwitchTimeline, null, () => Navigate(Page.Draft),
+                    post => Navigate(Page.Post, post), PickPost, null, () => Navigate(Page.Published), posts.Photo);
+                workspace.Insert(0, timeline.Panel);
+            }
+            Navigate(feed ? Page.Feed : Page.Letter);
+        }
+
+        private void Navigate(Page page, Post post = null)
+        {
+            nav.Navigate(page, post);
+            RenderPage();
+        }
+
+        private void RefreshFeed(Message active)
+        {
+            timeline.Refresh(null, active, null, false);
+            RefreshCaption();
+            RefreshPuzzle();
+        }
+
+        private void RenderPage()
+        {
+            reader?.RemoveFromHierarchy();
+            reader = null;
+            if (showingFeed)
+            {
+                timeline.Panel.style.display = nav.Page == Page.Feed ? DisplayStyle.Flex : DisplayStyle.None;
+                RefreshFeed(nav.Post);
+                if (nav.Page == Page.Feed) return;
+            }
+            else RefreshCaption();
+            SetReader(nav.Page switch
+            {
+                Page.Draft => DesktopDraft(),
+                Page.Letter => DesktopNight(),
+                _ => ReadPost()
+            });
+        }
+
+        private void SetReader(VisualElement panel)
+        {
+            reader?.RemoveFromHierarchy();
+            reader = panel;
+            workspace.Insert(showingFeed ? 1 : 0, reader);
+        }
+
+        private VisualElement ReadPost()
+        {
+            bool published = nav.Page == Page.Published;
+            var panel = Box("panel reader");
+            var heading = Box("reader-heading");
+            heading.Add(Text(published ? "내 게시물" : "게시물", "section-title"));
+            heading.Add(Control("홈 피드", BackToFeed, "quiet", "back-to-feed"));
+            panel.Add(heading);
+            var detail = ReaderView.ReaderScroll();
+            var content = Box("reader-content padded");
+            if (published)
+            {
+                posts.AddPublishedPreview(content);
+                content.Add(Control(ProgressText(), () => SwitchTimeline(false), "primary detail-action", "view-thread"));
+            }
+            else
+            {
+                var item = nav.Post;
+                posts.AddPost(content, item);
+                if (run.CanConnect)
+                {
+                    bool selected = run.Scraps.Contains(item);
+                    var scrap = Control(selected ? "선택됨" : "스크랩", () => PickPost(item),
+                        "primary detail-action", run.Scraps.First == null ? "start-connection" : "attach-post");
+                    scrap.SetEnabled(run.Scraps.CanAdd(item));
+                    content.Add(scrap);
+                }
+            }
+            detail.Add(content);
+            panel.Add(detail);
+            return panel;
+        }
+
+        private void BackToFeed()
+        {
+            if (showingFeed) Navigate(Page.Feed);
+            else SwitchTimeline(true);
+            timeline.Scroll.Focus();
+        }
+
+        private void RefreshPuzzle()
+        {
+            if (!run.CanConnect) return;
+            void Hide() { puzzleHidden = true; RefreshCaption(); }
+            void Remove(int number)
+            {
+                if (!run.RemoveScrap(number)) return;
+                nav.Draft.Clear();
+                if (nav.Page == Page.Draft) BackToFeed();
+                else RenderPage();
+            }
+            PuzzleView.Refresh(root.Q("puzzle"), art, run.Scraps, Hide, windows.TogglePuzzle, Remove);
+        }
+
+        private void ShowConnection(Connection result)
+        {
+            if (result == Connection.Miss)
+            {
+                if (nav.Page != Page.Feed) BackToFeed();
+                RefreshFeed(null);
+                puzzleHidden = false;
+                RefreshCaption();
+                root.Q("puzzle").BringToFront();
+                bool Matches(Post post) => post.id == stage.trend.basePost || post.id == stage.trend.attachedPost;
+                Notice("연결 실패", Matches(run.Scraps.First) || Matches(run.Scraps.Second)
+                    ? "두 글 중 하나만 트렌드와 관련 있어요. 트렌드 파악 창에서 한 글을 취소하고 다른 글을 스크랩하세요."
+                    : "두 글 모두 트렌드와 관련이 없어요. 트렌드 파악 창에서 두 글을 모두 취소하고 다시 스크랩하세요.", "확인");
+                return;
+            }
+            if (nav.Page != Page.Feed) BackToFeed();
+            RefreshFeed(null);
+            timeline.Panel.Q<Button>("open-draft").Focus();
+            Notice("트렌드 발견!", stage.trend.title, "작성하기", () =>
+            {
+                Navigate(Page.Draft);
+                reader.Q<Button>("submit-face").Focus();
+            });
+        }
+
+        private VisualElement DesktopDraft()
+        {
+            var inputs = picker.Build(stage, true, nav.Draft, Publish, id => record.Add("symbol", id), true);
+            return DraftView.Build(inputs, posts.Photo(stage.FindPost(stage.trend.basePost).media), BackToFeed);
+        }
+
+        private VisualElement DesktopNight() =>
+            ReplyView.Build(session, art, posts, ReplyPicker, ProgressText(), BackToFeed, () => Calendar(true));
+
+        private void DisplayAnswer()
+        {
+            SetReader(DesktopNight());
+            (reader.Q<Button>("next-comment") ?? reader.Q<Button>("today")).Focus();
+        }
+
+        private void PickPost(Post item)
+        {
+            if (run.SelectFirst(item.id))
+            {
+                record.Add("first", item.id);
+                if (nav.Page == Page.Feed) RefreshFeed(null);
+                else BackToFeed();
+                return;
+            }
+            var result = run.AttachScrap(item.id);
+            if (result == Connection.Invalid) return;
+            record.Add("connect", $"{run.Scraps.First.id} {item.id} {result}");
+            ShowConnection(result);
+        }
+
+        private void Publish()
+        {
+            if (!PublishDraft() || !run.OpenEvening()) return;
+            record.Add("night", stage.id);
+            RefreshDesktop(run.UploadChange);
+            SwitchTimeline(false);
+            reader.Q<Button>("letter-" + nav.Letter.id).Focus();
+        }
+
+        private VisualElement ReplyPicker(Letter letter) =>
+            BuildReplyPicker(letter, () => Reply(letter), true);
+
+        private void Reply(Letter letter)
+        {
+            if (!SubmitReply(letter)) return;
+            RefreshDesktop(run.ReplyChange(letter.id));
+            DisplayAnswer();
         }
     }
 }

@@ -20,6 +20,24 @@ namespace Kaoline
             this.overlay = overlay;
         }
 
+        public void AddPost(VisualElement content, Post item)
+        {
+            content.Add(Text(item.author, "detail-author"));
+            content.Add(Text($"{item.time} · 좋아요 {item.likes}", "meta"));
+            content.Add(art.Picture("Words/" + item.words, "words"));
+            content.Add(Photo(item.media));
+        }
+
+        public void AddPublishedPreview(VisualElement content)
+        {
+            var post = run.Upload;
+            content.Add(Text(post.Author + " · " + post.Time, "meta"));
+            var preview = Box("publication-preview");
+            AddPublication(preview);
+            content.Add(preview);
+            content.Add(ChangeLine(run.UploadChange, "업로드"));
+        }
+
         public void AddPublication(VisualElement content)
         {
             var copy = Box("publication-copy");

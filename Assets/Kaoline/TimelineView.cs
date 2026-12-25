@@ -17,6 +17,7 @@ namespace Kaoline
         private Button preview;
         private Post pinned;
         private Label selection;
+        private readonly bool desktop;
         private Button cancel;
         private Button draft;
         private Button inbox;
@@ -24,12 +25,13 @@ namespace Kaoline
         public VisualElement Panel { get; private set; }
         public ScrollView Scroll { get; private set; }
 
-        public TimelineView(StageArt art, PuddingRun run, bool social, bool dense)
+        public TimelineView(StageArt art, PuddingRun run, bool social, bool dense, bool desktop = false)
         {
             this.art = art;
             this.run = run;
             this.social = social;
             this.dense = dense;
+            this.desktop = desktop;
         }
 
         public void Build(bool showFeed, Action<bool> switchTab, Action cancelConnection, Action openDraft,
@@ -72,14 +74,14 @@ namespace Kaoline
                     var row = SocialRow(item.avatar, item.author, item.time, "post-" + item.id);
                     var body = row.Q("body");
                     var words = art.Picture("Words/" + item.words, "words");
-                    words.style.width = 33f * words.image.width / words.image.height;
+                    words.style.width = (desktop ? 40f : 33f) * words.image.width / words.image.height;
                     if (dense)
                     {
                         row.AddToClassList("dense-row");
                         var text = Control("", () => openPost(item), "read-body", "body-" + item.id);
                         text.Add(words);
                         body.Add(text);
-                        row.Add(photo(item.media));
+                        if (!string.IsNullOrEmpty(item.media)) (desktop ? body : row).Add(photo(item.media));
                     }
                     else
                     {
@@ -95,7 +97,7 @@ namespace Kaoline
                     var links = row.Q("links");
                     links.Add(Text("좋아요 " + item.likes, "meta"));
                     links.Add(Control("상세 보기", () => openPost(item), "post-link", "detail-" + item.id));
-                    if (run.CanConnect)
+                    if (run.CanConnect && !(desktop && run.HasDraft))
                         links.Add(Control("", () => connect(item), "post-link", "connect-" + item.id));
                     Scroll.Add(row);
                 }
@@ -158,8 +160,10 @@ namespace Kaoline
                 row.EnableInClassList("post-selected", anchor == post);
                 var button = row.Q<Button>("connect-" + post.id);
                 if (button == null) continue;
+                if (desktop && run.HasDraft) button.style.display = DisplayStyle.None;
                 bool missed = picking && misses.Contains(post);
                 button.text = !picking ? "첫 글 선택" : anchor == post ? "선택 취소" : missed ? "연결 안 됨" : "이 글 연결";
+                if (desktop && !missed) button.text = anchor == post ? "스크랩 취소" : "스크랩";
                 button.EnableInClassList("missed", missed);
                 button.SetEnabled(!missed);
                 button.EnableInClassList("selected", anchor == post);

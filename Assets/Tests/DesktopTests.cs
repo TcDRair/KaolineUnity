@@ -52,6 +52,53 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
+        public IEnumerator DesktopResumesDetailAndMigratesPublishedDay()
+        {
+            const string slot = "Kaoline.P3.pudding";
+            bool hadSave = PlayerPrefs.HasKey(slot);
+            string prior = PlayerPrefs.GetString(slot);
+            try
+            {
+                Press("start-run");
+                Press("play-day");
+                Press("detail-PT101");
+                SaveAndExit();
+                Press("load-game");
+                Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
+                Press("start-connection");
+                Press("connect-PT104");
+                Press("dialog-ok");
+                Press("submit-face");
+                SaveAndExit();
+                string saved = PlayerPrefs.GetString(slot);
+                string legacy = saved.Replace("\"evening\":true", "\"evening\":false")
+                    .Replace("\"page\":\"Letter\"", "\"page\":\"\"");
+                Assert.That(legacy, Is.Not.EqualTo(saved));
+                PlayerPrefs.SetString(slot, legacy);
+                Press("load-game");
+                yield return null;
+                Assert.That(root.Q("letter-F101"), Is.Not.Null);
+                Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
+            }
+            finally
+            {
+                if (hadSave) PlayerPrefs.SetString(slot, prior);
+                else PlayerPrefs.DeleteKey(slot);
+                PlayerPrefs.Save();
+            }
+
+            void SaveAndExit()
+            {
+                Press("start-menu");
+                Press("save-game");
+                Press("dialog-ok");
+                Press("start-menu");
+                Press("to-title");
+                Press("dialog-ok");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator DesktopDayAndNight()
         {
             const string slot = "Kaoline.P3.pudding";
@@ -68,8 +115,26 @@ namespace Kaoline.Tests
                 yield return Frame("Title");
                 Press("start-run");
                 yield return Frame("Calendar");
+                Assert.That(root.Q("title-screen"), Is.Null);
+                Assert.That(root.Q("dialog-overlay"), Is.Null);
+                Press("back-calendar");
+                Press("start-run");
                 Press("play-day");
                 yield return Frame("Feed");
+                Assert.That(root.Q("scrap-3").enabledSelf, Is.False);
+                Assert.That(root.Q("sns-2").enabledSelf, Is.False);
+                Assert.That(root.Q("sns-3").enabledSelf, Is.False);
+                Assert.That(root.Q("calendar"), Is.Null);
+                Press("maximize");
+                Assert.That(root.Q("desktop-frame").ClassListContains("maximized"), Is.True);
+                Press("maximize");
+                Press("connect-PT101");
+                Press("minimize");
+                Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.None));
+                Press("sns");
+                Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.Flex));
+                Press("remove-scrap-1");
+                Assert.That(root.Q<Label>("puzzle-result").text, Is.EqualTo("0 / 2"));
                 Press("connect-PT104");
                 Press("connect-PT103");
                 yield return Frame("Warning");
@@ -93,9 +158,9 @@ namespace Kaoline.Tests
                 Assert.That(root.Q<Button>("face-LOVE").enabledSelf, Is.False);
                 yield return Frame("Full");
                 Press("submit-face");
-                yield return Frame("Published");
+                yield return Frame("NightStart");
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("60"));
-                Press("open-evening");
+                Assert.That(root.Q("open-evening"), Is.Null);
                 Press("letter-F105");
                 Press("face-LOVE");
                 Press("letter-F103");
@@ -112,7 +177,7 @@ namespace Kaoline.Tests
                 Press("dialog-ok");
                 Press("load-game");
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("75"));
-                Assert.That(root.Q("submit-face"), Is.Null);
+                Assert.That(root.Q("face-LOVE").enabledInHierarchy, Is.False);
                 foreach (var (id, face) in new[] { ("F103", "LAUGH"), ("F104", "CHEER"), ("F102", "JOIN"), ("F101", "COMFORT") })
                 {
                     Press("letter-" + id);
@@ -123,10 +188,12 @@ namespace Kaoline.Tests
                 yield return Frame("Finished");
                 CheckResultInView();
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("135"));
+                Assert.That(root.Q<Label>("day-summary").text, Does.Contain("135"));
                 Press("today");
                 yield return Frame("Review");
                 Press("back-calendar");
-                Press("restart");
+                Press("today");
+                Press("play-day");
                 Press("dialog-ok");
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("0"));
             }
@@ -174,7 +241,7 @@ namespace Kaoline.Tests
                     Capture(target, $"Desktop-{width}x{height}");
                     var rect = root.Q("desktop").worldBound;
                     Assert.That(rect.width / rect.height, Is.EqualTo(4f / 3).Within(0.005));
-                    foreach (var name in new[] { "character", "desk-stats", "history", "open-evening", "calendar", "connect-PT104" })
+                    foreach (var name in new[] { "character", "desk-stats", "history", "sns", "scrap-3", "connect-PT104" })
                     {
                         var item = root.Q(name).worldBound;
                         Assert.That(item.width, Is.GreaterThan(0), name);

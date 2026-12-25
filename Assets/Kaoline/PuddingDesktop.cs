@@ -16,7 +16,7 @@ namespace Kaoline
             screen = root;
             screen.AddToClassList("monitor");
             screen.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Desktop"));
-            panelSettings.referenceResolution = new Vector2Int(960, 720);
+            panelSettings.referenceResolution = new Vector2Int(1440, 1080);
             panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
             root = Box("desk social dense");
             root.name = "desktop";
@@ -46,7 +46,8 @@ namespace Kaoline
         {
             root.Clear();
             Wallpaper(false);
-            var title = Window("카오라인", "title-window");
+            var title = Box("title-window");
+            title.name = "title-screen";
             var cover = Box("cover");
             cover.Add(art.Picture("Media/hero", "cover-portrait"));
             var copy = Box("cover-text");
@@ -57,7 +58,7 @@ namespace Kaoline
             title.Add(cover);
             var actions = Box("title-keys");
             var start = Control("시작하기", () => Calendar(false), "primary", "start-run");
-            var load = Control("불러오기", LoadGame, "load", "load-game");
+            var load = Control("이어하기", LoadGame, "load", "load-game");
             load.SetEnabled(PlayerPrefs.HasKey(SaveKey));
             actions.Add(start);
             actions.Add(load);
@@ -108,14 +109,26 @@ namespace Kaoline
 
         private void Calendar(bool inGame)
         {
-            var calendar = Window("스테이지 선택", "calendar");
+            var previous = root.ElementAt(0);
+            previous.RemoveFromHierarchy();
+            var calendar = Box("calendar");
+            calendar.name = "stage-screen";
+            var top = Box("calendar-heading");
+            top.Add(Control("←  뒤로가기", () =>
+            {
+                calendar.RemoveFromHierarchy();
+                root.Add(previous);
+                previous.Q<Button>(inGame ? "today" : "start-run").Focus();
+            }, "quiet", "back-calendar"));
+            top.Add(Text(stage.day + "일 차", "calendar-number"));
+            calendar.Add(top);
             var body = Box("calendar-body");
             var left = Box("dates");
-            left.Add(Text("활동 달력    /    1일 차", "section-title"));
+            left.Add(Text("활동 달력", "section-title"));
             var grid = Box("days");
             var day = Control(stage.day.ToString(), () => calendar.Q<Button>("play-day").Focus(), "primary", "day-1");
             grid.Add(day);
-            for (int i = 2; i <= 21; i++) grid.Add(Text(i <= 20 ? i.ToString() : "", "date-cell"));
+            for (int i = 2; i <= 20; i++) grid.Add(Text(i.ToString(), "date-cell"));
             left.Add(grid);
             left.Add(Text("체험판에서는 첫날만 플레이할 수 있어요.", "meta"));
             body.Add(left);
@@ -126,6 +139,13 @@ namespace Kaoline
             info.Add(Text(snapshot?.Upload == null ? "오늘의 주제" : "내 게시물", "meta"));
             info.Add(Text(snapshot?.Upload?.Body ?? stage.title, "day-title"));
             info.Add(art.Picture(snapshot?.Upload == null ? "Media/" + stage.avatar : "Media/" + snapshot.Upload.Media, "day-art"));
+            if (snapshot?.Upload != null)
+            {
+                var symbols = Box("symbol-row day-symbols");
+                foreach (var symbol in snapshot.Upload.Symbols)
+                    symbols.Add(art.Picture("Words/" + symbol.words, "mini-symbol"));
+                info.Add(symbols);
+            }
             foreach (var (icon, label, value) in new[] { ("heart", "팔로워", snapshot?.Followers ?? 0), ("eye", "의심도", snapshot?.Suspicion ?? 0) })
             {
                 var line = Box("day-stat");
@@ -136,37 +156,41 @@ namespace Kaoline
             body.Add(info);
             calendar.Add(body);
             var keys = Box("notice-keys");
-            keys.Add(Control("돌아가기", overlay.Close, "quiet", "back-calendar"));
-            var play = Control(inGame ? "계속하기" : "첫날 시작", () =>
+            var play = Control(inGame ? "다시 시작" : "첫날 시작", () =>
             {
-                overlay.Close();
-                if (!inGame) StartRun();
+                if (inGame) Notice("다시 시작", "첫날을 처음부터 다시 할까요?", "시작", StartRun, true);
+                else StartRun();
             }, "primary", "play-day");
             keys.Add(play);
             calendar.Add(keys);
-            overlay.Show(calendar, play);
+            root.Add(calendar);
+            play.Focus();
         }
 
         private void LoadGame()
         {
             if (!PuddingSave.TryLoad(PlayerPrefs.GetString(SaveKey), stage, out run, out nav, out anchor))
             {
-                Notice("불러오기", "저장한 데이터가 현재 버전과 맞지 않아요.", "닫기");
+                Notice("이어하기", "저장한 데이터가 현재 버전과 맞지 않아요.", "닫기");
                 return;
             }
             misses.Clear();
             record = new PlayRecord(BuildId, stage.id);
             record.Add("load", stage.rules);
+            attached = null;
+            if (run.CanOpenEvening) run.OpenEvening();
+            var page = nav.Page;
+            var post = nav.Post;
             BuildGame();
-            SwitchTimeline(!run.IsEvening);
-            if (run.HasDraft) Navigate(Page.Draft);
-            else if (run.CanOpenEvening) Navigate(Page.Published);
+            SwitchTimeline(page != Page.Letter);
+            if (page != Page.Feed && page != Page.Letter) Navigate(page, post);
+
             root.Q<Button>("start-menu").Focus();
         }
 
         private void Settings()
         {
-            var menu = Window("시작  /  설정", "settings");
+            var menu = Window("홈  /  설정", "settings");
             var graph = Control(showGraph ? "그래프 숨기기" : "그래프 보이기", () =>
             {
                 showGraph = !showGraph;
@@ -198,7 +222,7 @@ namespace Kaoline
         private void BuildDesktop()
         {
             root.Clear();
-            timeline = new TimelineView(art, run, true, true);
+            timeline = new TimelineView(art, run, true, true, desktop: true);
             reader = null;
             var frame = Resources.Load<VisualTreeAsset>(ResourceRoot + "Desktop").Instantiate().Q("desktop-frame");
             root.Add(frame);
@@ -207,7 +231,28 @@ namespace Kaoline
             frame.Q<Image>("character").image = art.Load("Media/hero");
             frame.Q<Label>("account").text = stage.account;
             frame.Q("app-bar").Insert(0, art.Picture("Desk/feed", "tiny-icon"));
+            var tools = frame.Q("window-tools");
+            void Tool(string name, string glyph, string label, Action action)
+            {
+                var button = Control(glyph, action, "window-tool", name);
+                button.tooltip = label;
+                tools.Add(button);
+            }
+            void Minimize()
+            {
+                frame.Q(className: "desktop-body").AddToClassList("minimized");
+                frame.Q("puzzle").style.display = DisplayStyle.None;
+                header.Q<Button>("sns").Focus();
+            }
+            Tool("minimize", "─", "최소화", Minimize);
+            Tool("maximize", "□", "확대 / 복원", () => frame.ToggleInClassList("maximized"));
+            Tool("close-window", "×", "창 닫기", () =>
+            {
+                if (nav.Page == Page.Feed) Minimize();
+                else BackToFeed();
+            });
             frame.Q(className: "graph-box").style.display = showGraph ? DisplayStyle.Flex : DisplayStyle.None;
+            frame.Q("history").generateVisualContent += DrawHistory;
             RefreshDesktop(default);
         }
 
@@ -224,24 +269,7 @@ namespace Kaoline
             }
             Stat("heart", "팔로워", run.Followers, "followers", change.Followers - change.OldFollowers, true);
             Stat("eye", "의심도", run.Suspicion, "suspicion", change.Suspicion - change.OldSuspicion, false);
-            var graph = root.Q("history");
-            graph.Clear();
-            int max = Math.Max(run.UploadChange.Followers, 1);
-            foreach (string id in run.ReplyOrder) max = Math.Max(max, run.ReplyChange(id).Followers);
-            for (int i = 0; i < stage.letters.Length + 2; i++)
-            {
-                int value = i == 0 ? 0 : i == 1 ? run.UploadChange.Followers :
-                    i - 2 < run.Answered ? run.ReplyChange(run.ReplyOrder[i - 2]).Followers : -1;
-                var slot = Box("sample");
-                if (value >= 0 && (i == 0 || run.Upload != null))
-                {
-                    var bar = Box("sample-bar");
-                    bar.style.height = 3 + 56f * value / max;
-                    slot.Add(Text(value.ToString(), "sample-label"));
-                    slot.Add(bar);
-                }
-                graph.Add(slot);
-            }
+            root.Q("history").MarkDirtyRepaint();
             header.Clear();
             void App(string name, string label, string icon, Action open)
             {
@@ -250,28 +278,66 @@ namespace Kaoline
                 key.Add(Text(label, "key-label"));
                 header.Add(key);
             }
-            App("start-menu", "시작", "start", Settings);
-            App("sns", "홈 피드", "feed", BackToFeed);
-            App("calendar", "달력", "cal", () => Calendar(true));
-            header.Add(Box("spacer"));
-            if (run.Complete)
-                header.Add(Control("다시 시작", () => Notice("다시 시작", "첫날을 처음부터 다시 할까요?", "시작", StartRun, true), "primary", "restart"));
-            else if (run.IsEvening)
-                header.Add(Control($"답장  {run.Answered} / {stage.letters.Length}", () => SwitchTimeline(false), "primary", "open-comments"));
-            else
+            App("start-menu", "홈 · 설정", "start", Settings);
+            App("sns", "SNS", "feed", () =>
             {
-                var evening = Control("저녁으로", EnterEvening, "primary", "open-evening");
-                evening.SetEnabled(run.CanOpenEvening);
-                header.Add(evening);
+                var body = root.Q(className: "desktop-body");
+                if (body.ClassListContains("minimized"))
+                {
+                    body.RemoveFromClassList("minimized");
+                    RefreshCaption();
+                    root.Q<Button>("minimize").Focus();
+                }
+                else SwitchTimeline(!run.IsEvening);
+            });
+            for (int i = 2; i <= 3; i++)
+            {
+                App("sns-" + i, $"SNS {i} · 준비 중", "feed", null);
+                header.ElementAt(i).SetEnabled(false);
             }
-            header.Add(Text("D-" + (20 - stage.day), "dday"));
+            header.Add(Box("spacer"));
+            header.Add(Text($"{stage.day}일 차   ·   D-{20 - stage.day}", "dday"));
             header.Add(art.Picture(run.IsEvening ? "Desk/moon" : "Desk/sun", "tiny-icon"));
             header.Add(Text(run.IsEvening ? "밤" : "낮", "time-label"));
             RefreshCaption();
         }
 
+        private void DrawHistory(MeshGenerationContext context)
+        {
+            var rect = context.visualElement.contentRect;
+            float peak = Mathf.Max(1, run.Followers, run.UploadChange.Followers);
+            foreach (var id in run.ReplyOrder) peak = Mathf.Max(peak, run.ReplyChange(id).Followers);
+            var pen = context.painter2D;
+            pen.lineWidth = 3;
+            pen.strokeColor = pen.fillColor = new Color32(108, 70, 168, 255);
+            Vector2 Point(int i)
+            {
+                int value = i == 0 ? 0 : i == 1 ? run.UploadChange.Followers :
+                    run.ReplyChange(run.ReplyOrder[i - 2]).Followers;
+                return new Vector2(rect.xMin + rect.width * i / (stage.letters.Length + 1),
+                    rect.yMax - rect.height * value / peak);
+            }
+            int last = run.Upload == null ? 0 : run.Answered + 1;
+            if (last > 0)
+            {
+                pen.BeginPath();
+                pen.MoveTo(Point(0));
+                for (int i = 1; i <= last; i++) pen.LineTo(Point(i));
+                pen.Stroke();
+            }
+            for (int i = 0; i <= last; i++)
+            {
+                pen.BeginPath();
+                pen.Arc(Point(i), 5, Angle.Degrees(0), Angle.Degrees(360));
+                pen.Fill();
+            }
+        }
+
         private void RefreshCaption()
         {
+            root.Q("puzzle").style.display = nav.Page == Page.Feed && run.CanConnect &&
+                !root.Q(className: "desktop-body").ClassListContains("minimized") ?
+                DisplayStyle.Flex : DisplayStyle.None;
             root.Q<Label>("app-title").text = nav.Page switch
             {
                 Page.Letter => "팬 댓글",
@@ -282,8 +348,7 @@ namespace Kaoline
             };
             root.Q<Label>("app-guide").text = run.Complete ? "오늘의 답장 완료!" :
                 run.IsEvening ? $"댓글을 골라 답장하세요    {run.Answered} / {stage.letters.Length}" :
-                run.Upload != null ? "게시 완료!   저녁으로 넘어가세요" :
-                run.HasDraft ? "트렌드 발견!   기호는 선택 사항이에요" :
+                    run.HasDraft ? "트렌드 발견!   기호는 선택 사항이에요" :
                 anchor == null ? "유행을 알려 주는 두 글을 찾으세요" : "첫 글과 이어지는 글을 고르세요";
         }
     }

@@ -8,7 +8,7 @@ namespace Kaoline
     [Serializable]
     internal sealed class PuddingSave
     {
-        public string stageId, version, first, second, selectedLetter;
+        public string stageId, version, first, second, selectedLetter, page, post;
         public bool published, evening;
         public string[] symbols, comments, replies;
 
@@ -25,6 +25,8 @@ namespace Kaoline
                 symbols = run.Upload?.Symbols.Select(s => s.id).ToArray() ?? nav.Draft.ToArray(),
                 comments = run.ReplyOrder.ToArray(),
                 replies = run.ReplyOrder.Select(id => run.Result(id).face.id).ToArray(),
+                page = nav.Page.ToString(),
+                post = nav.Post?.id,
                 selectedLetter = nav.Letter.id
             });
         }
@@ -68,6 +70,12 @@ namespace Kaoline
             {
                 if (restored.Reply(save.comments[i], save.replies[i]) == Judgment.None) return false;
             }
+            // Older saves only recorded the phase. Published daytime saves advance on load.
+            var page = restored.Upload != null ? Page.Letter : restored.HasDraft ? Page.Draft : Page.Feed;
+            if (save.page == nameof(Page.Feed) && !restored.CanOpenEvening) page = Page.Feed;
+            if (save.page == nameof(Page.Published) && restored.IsEvening) page = Page.Published;
+            if (save.page == nameof(Page.Post) && stage.FindPost(save.post) != null) page = Page.Post;
+            reader.Navigate(page, page == Page.Post ? stage.FindPost(save.post) : null);
             run = restored;
             nav = reader;
             anchor = restored.DraftFirst == null ? stage.FindPost(save.first) : null;

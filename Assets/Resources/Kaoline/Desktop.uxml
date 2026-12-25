@@ -19,9 +19,11 @@
                 <ui:VisualElement class="window-bar app-bar" name="app-bar">
                     <ui:Label class="bar-title" name="app-title"/>
                     <ui:Label class="app-guide" name="app-guide"/>
+                    <ui:VisualElement name="window-tools" class="window-tools" />
                 </ui:VisualElement>
                 <ui:VisualElement class="workspace" name="desk-workspace"/>
             </ui:VisualElement>
+            <ui:VisualElement class="pixel-window puzzle" name="puzzle"/>
         </ui:VisualElement>
         <ui:VisualElement name="taskbar" class="taskbar"/>
     </ui:VisualElement>

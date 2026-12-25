@@ -190,6 +190,7 @@ namespace Kaoline
             if (desktop)
             {
                 RefreshCaption();
+                RefreshPuzzle();
                 var status = timeline.Panel.Q<Label>("anchor-label");
                 if (anchor == null)
                 {
@@ -411,6 +412,7 @@ namespace Kaoline
 
         private void CancelConnection()
         {
+            attached = null;
             anchor = null;
             misses.Clear();
             bool fromHeader = root.panel.focusController.focusedElement == timeline.Panel.Q("cancel-connection");
@@ -452,6 +454,11 @@ namespace Kaoline
             record.Add("upload", $"{string.Join(",", nav.Draft)} {run.Followers}");
             nav.Draft.Clear();
             anchor = null;
+            if (desktop)
+            {
+                EnterEvening();
+                return;
+            }
             RefreshHeader(run.UploadChange);
             SwitchTimeline(true);
             Navigate(Page.Published);
@@ -462,7 +469,7 @@ namespace Kaoline
         {
             if (!run.OpenEvening()) return;
             record.Add("night", stage.id);
-            RefreshHeader();
+            RefreshHeader(desktop ? run.UploadChange : default);
             SwitchTimeline(false);
             if (desktop) reader.Q<Button>("letter-" + nav.Letter.id).Focus();
             else if (social) reader.Q<Button>("back-to-feed").Focus();
@@ -476,7 +483,7 @@ namespace Kaoline
             content.Add(art.Picture("Words/" + item.words, "words"));
             content.Add(Photo(item.media));
             AddQuote(content, item.link, item.reply ? "답장한 게시물" : "인용 게시물");
-            if (!run.CanConnect)
+            if (!run.CanConnect || (desktop && run.HasDraft))
                 return;
 
             if (anchor == null)

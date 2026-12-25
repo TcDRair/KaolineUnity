@@ -31,16 +31,18 @@ namespace Kaoline
             {
                 if (selected.Count == 0) return;
                 selected.RemoveAt(selected.Count - 1);
-                Refresh();
+                Refresh(selected.Count);
             }, "quiet", "undo-symbol");
             if (upload)
                 actions.Insert(1, undo);
 
-            void Refresh()
+            void Refresh(int firstChanged = 0)
             {
                 send.SetEnabled(upload || selected.Count > 0);
                 undo.SetEnabled(selected.Count > 0);
-                preview.Clear();
+                // Only the changed suffix needs new buttons and index-based removal callbacks.
+                while (preview.childCount > firstChanged)
+                    preview.RemoveAt(preview.childCount - 1);
                 if (!upload && editable)
                 {
                     if (selected.Count > 0)
@@ -50,7 +52,7 @@ namespace Kaoline
                 if (upload)
                 {
                     title.text = $"기호 조합   {selected.Count} / {StageDefinition.UploadLimit}";
-                    for (int i = 0; i < selected.Count; i++)
+                    for (int i = firstChanged; i < selected.Count; i++)
                     {
                         var face = stage.FindFace(selected[i]);
                         var image = art.Picture("Words/" + face.words, "symbol");
@@ -59,7 +61,7 @@ namespace Kaoline
                         var remove = Control("", () =>
                         {
                             selected.RemoveAt(index);
-                            Refresh();
+                            Refresh(index);
                             if (preview.childCount > 0) preview.ElementAt(Math.Min(index, preview.childCount - 1)).Focus();
                             else grid.ElementAt(0).Focus();
                         }, "remove-symbol", "remove-" + index);
@@ -86,9 +88,12 @@ namespace Kaoline
                 {
                     if (!upload) selected.Clear();
                     if (selected.Count >= StageDefinition.UploadLimit) return;
+                    // Reusing preview buttons must not leave a previous deletion target focused.
+                    if (upload && preview.panel?.focusController.focusedElement is VisualElement focused &&
+                        preview.Contains(focused)) focused.Blur();
                     selected.Add(face.id);
                     onPick(face.id);
-                    Refresh();
+                    Refresh(selected.Count - 1);
                 }, "face", "face-" + face.id);
                 button.userData = face.id;
                 button.tooltip = face.tone;

@@ -38,6 +38,29 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
+        public IEnumerator EditingSymbolsPreservesThePrefixAndReindexesTheSuffix()
+        {
+            Press("start-run");
+            Press("play-day");
+            Press("connect-PT104");
+            Press("connect-PT101");
+            Press("dialog-ok");
+            Press("face-LOVE");
+            var first = root.Q<Button>("remove-0");
+            Press("face-ANGRY");
+            Press("face-PUDDING");
+            var last = root.Q<Button>("remove-2").tooltip;
+            Press("remove-1");
+            Assert.That(root.Q<Button>("remove-0"), Is.SameAs(first));
+            Assert.That(root.Q<Button>("remove-1").tooltip, Is.EqualTo(last));
+            Press("undo-symbol");
+            Assert.That(root.Q("symbols").childCount, Is.EqualTo(1));
+            Press("remove-0");
+            Assert.That(root.Q("symbols").childCount, Is.Zero);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator DesktopWindowsMoveStackAndRespectTaskbar()
         {
             Press("start-run");

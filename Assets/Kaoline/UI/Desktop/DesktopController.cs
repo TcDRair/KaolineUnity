@@ -116,7 +116,12 @@ namespace Kaoline
             dialog.Add(Text(description, "notice-copy"));
             var keys = Box("notice-keys");
             if (cancel) keys.Add(Control("취소", overlay.Close, "quiet", "dialog-cancel"));
-            var ok = Control(action, () => { overlay.Close(); next?.Invoke(); }, "primary", "dialog-ok");
+            var ok = Control(action, () =>
+            {
+                // A navigation callback replaces the previous target before focus events are dispatched.
+                overlay.Close(restoreFocus: next == null);
+                next?.Invoke();
+            }, "primary", "dialog-ok");
             keys.Add(ok);
             dialog.Add(keys);
             overlay.Show(dialog, ok);

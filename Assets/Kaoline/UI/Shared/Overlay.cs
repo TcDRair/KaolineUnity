@@ -50,14 +50,16 @@ namespace Kaoline
             focus.Focus();
         }
 
-        public void Close()
+        public void Close() => Close(restoreFocus: true);
+
+        public void Close(bool restoreFocus)
         {
             if (overlay == null)
                 return;
             overlay.RemoveFromHierarchy();
             overlay = null;
             root.ElementAt(0).SetEnabled(true);
-            previousFocus?.Focus();
+            if (restoreFocus) previousFocus?.Focus();
             previousFocus = null;
         }
     }

@@ -101,7 +101,13 @@
 .desk .dense-row .avatar { width: 36px; height: 36px; margin-right: 9px; }
 .desk .workspace .dense-row .byline { height: 36px; }
 .desk .workspace .dense-row .symbol { width: 90px; height: 36px; }
-.desk .dense-row .byline .post-link { min-width: 84px; margin-left: 8px; }
+.desk .dense-row .byline .post-link {
+    min-width: 84px; margin-left: 8px; color: #543484;
+    background-color: #eee5ff; border-color: #cfbce9;
+}
+.desk .dense-row .byline .post-link:hover, .desk .dense-row .byline .post-link:focus {
+    background-color: #dfceff; border-color: #9872cf;
+}
 .desk .workspace .dense-row .symbol-row { align-self: stretch; justify-content: flex-start; height: auto; min-height: 44px; flex-wrap: wrap; }
 .desk .social-post .byline .post-link.selected { background-color: #5c3e83; }
 .desk .anchor-preview { width: 51px; }
@@ -183,9 +189,9 @@
 #heart-key { color: #6641ab; border-bottom-color: #6641ab; }
 #eye-key { color: #bc416e; border-bottom-color: #bc416e; }
 .desk .workspace .floating-actions { position: absolute; bottom: 10px; left: 39%; background-color: transparent; }
-.desk .workspace .feed-footer { justify-content: center; flex-shrink: 0; }
-.desk .workspace .feed-footer .control, .desk .workspace .floating-actions .control { background-color: #6444ae; color: white; margin-left: 6px; }
-.desk .workspace .feed-footer .control:hover, .desk .workspace .floating-actions .control:hover { background-color: #472e82; }
+.desk .workspace .floating-actions.after-upload { left: auto; right: 28px; }
+.desk .workspace .floating-actions .control { background-color: #6444ae; color: white; margin-left: 6px; }
+.desk .workspace .floating-actions .control:hover { background-color: #472e82; }
 .desk .byline .meta, .desk .byline .author { height: 25px; margin-top: 0; margin-bottom: 0; -unity-text-align: middle-left; }
 .reaction-icon { width: 22px; height: 22px; margin-right: 7px; }
 .reaction-count { font-size: 17px; color: #5c497c; margin-right: 26px; -unity-text-align: middle-left; }
@@ -211,6 +217,9 @@
 .desk .answer-tools .picker-heading { margin-bottom: 10px; }
 .desk .fan-response { margin: 6px 0 8px 48px; }
 .desk .social-post:hover { background-color: #f8f2ff; }
+.desk #published-post { background-color: #f3efff; }
+.desk #published-post:hover { background-color: #ebe4fc; }
+.desk .dense-row .read-body:hover { background-color: transparent; border-color: transparent; }
 .desk .social-post .post-link.selected:disabled { opacity: 1; color: white; background-color: #68459f; }
 .reply-line { flex-direction: row; align-items: center; }
 .desk .reply-line .words { width: 190px; height: 48px; }

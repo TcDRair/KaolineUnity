@@ -437,6 +437,8 @@ namespace Kaoline.Tests
                         Is.EqualTo(days.ElementAt(i).worldBound.center.x).Within(1f), $"weekday {i}");
                 Press("play-day");
                 yield return Frame("Day");
+                var feedHeight = root.Q<ScrollView>("timeline").contentViewport.worldBound.height;
+                Assert.That(root.Q("connect-PT104").resolvedStyle.backgroundColor.a, Is.GreaterThan(0));
                 Assert.That(root.Q("puzzle").worldBound.Overlaps(root.Q("app").worldBound), Is.False);
                 Assert.That(root.Q<ScrollView>("scrap-slots").verticalScroller.highValue, Is.LessThanOrEqualTo(0));
                 Press("connect-PT104");
@@ -451,12 +453,19 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("dialog-overlay"), Is.Null);
                 yield return Frame("FeedAfterUpload");
                 Assert.That(root.Q("published-post").ClassListContains("social-post"), Is.True);
-                var card = root.Q("published-post").worldBound;
+                var card = root.Q("published-post");
+                Assert.That(card.resolvedStyle.backgroundColor, Is.Not.EqualTo(root.Q("post-PT104").resolvedStyle.backgroundColor));
                 var top = root.Q("feed-tab");
                 Assert.That(top.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
-                Assert.That(card.Overlaps(top.worldBound), Is.False);
-                Assert.That(root.Q<ScrollView>("timeline").contentViewport.worldBound.Contains(card.center), Is.True);
+                Assert.That(card.Q(className: "photo").worldBound.Overlaps(top.worldBound), Is.False);
+                foreach (var icon in card.Query(className: "reaction-icon").ToList())
+                    Assert.That(icon.worldBound.Overlaps(top.worldBound), Is.False);
+                var viewport = root.Q<ScrollView>("timeline").contentViewport.worldBound;
+                Assert.That(viewport.height, Is.EqualTo(feedHeight).Within(1f));
+                Assert.That(viewport.Contains(card.worldBound.center), Is.True);
                 Press("open-evening");
+                yield return Frame("Evening");
+                Assert.That(root.Q("feed-tab").parent.resolvedStyle.position, Is.EqualTo(Position.Absolute));
                 Press("letter-F101");
                 Press("face-ANGRY");
                 Press("submit-face");

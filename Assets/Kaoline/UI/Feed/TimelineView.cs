@@ -61,7 +61,8 @@ namespace Kaoline
             Panel.Add(Scroll);
             if (desktop)
             {
-                tabs.AddToClassList(run.Upload == null ? "floating-actions" : "feed-footer");
+                tabs.AddToClassList("floating-actions");
+                if (run.Upload != null) tabs.AddToClassList("after-upload");
                 tabs.pickingMode = PickingMode.Ignore;
                 tabs.BringToFront();
                 feed.text = "↑";

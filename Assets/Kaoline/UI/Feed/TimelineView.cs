@@ -64,7 +64,8 @@ namespace Kaoline
                 tabs.AddToClassList(run.Upload == null ? "floating-actions" : "feed-footer");
                 tabs.pickingMode = PickingMode.Ignore;
                 tabs.BringToFront();
-                feed.text = "맨 위로";
+                feed.text = "↑";
+                feed.tooltip = "맨 위로";
                 feed.style.display = DisplayStyle.None;
                 Scroll.verticalScroller.valueChanged += offset =>
                     feed.style.display = offset > 1 ? DisplayStyle.Flex : DisplayStyle.None;
@@ -107,22 +108,26 @@ namespace Kaoline
                     var links = row.Q("links");
                     if (desktop) AddReactions(links, item.likes);
                     else links.Add(Text("좋아요 " + item.likes, "meta"));
-                    if (desktop)
-                    {
-                        row.RegisterCallback<ClickEvent>(evt =>
-                        {
-                            if (evt.button > 0) return;
-                            for (var element = evt.target as VisualElement; element != null && element != row; element = element.parent)
-                                if (element is Button) return;
-                            openPost(item);
-                        });
-                    }
+                    if (desktop) OpenOnRowClick(row, () => openPost(item));
                     else links.Add(Control("상세 보기", () => openPost(item), "post-link", "detail-" + item.id));
                     if (run.CanConnect)
-                        links.Add(Control("", () => connect(item), "post-link", "connect-" + item.id));
+                        (desktop ? row.Q("time").parent : links).Add(Control("", () => connect(item), "post-link", "connect-" + item.id));
                     Scroll.Add(row);
                 }
-                if (desktop && run.Upload != null) Scroll.Add(PublishedCard(openPublished));
+                if (desktop && run.Upload != null)
+                {
+                    var row = SocialRow(run.Stage.avatar, "내 게시물", run.Upload.Time, "published-post");
+                    row.AddToClassList("dense-row");
+                    var body = row.Q("body");
+                    var symbols = Control("", openPublished, "read-body symbol-row", "published-detail");
+                    foreach (var symbol in run.Upload.Symbols)
+                        symbols.Add(art.Picture("Words/" + symbol.words, "symbol"));
+                    body.Add(symbols);
+                    body.Add(photo(run.Upload.Media));
+                    OpenOnRowClick(row, openPublished);
+                    AddReactions(row.Q("links"), 24);
+                    Scroll.Add(row);
+                }
             }
             else
             {
@@ -176,6 +181,17 @@ namespace Kaoline
                     row.Add(Text((label == "재게시" ? Math.Max(1, likes / 4) : likes).ToString(), "reaction-count"));
             }
             row.Add(Box("spacer"));
+        }
+
+        private static void OpenOnRowClick(VisualElement row, Action open)
+        {
+            row.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (evt.button > 0) return;
+                for (var element = evt.target as VisualElement; element != null && element != row; element = element.parent)
+                    if (element is Button) return;
+                open();
+            });
         }
 
         public string FirstVisible()
@@ -276,18 +292,13 @@ namespace Kaoline
             card.Add(art.Picture("Media/" + post.Media, "thumbnail"));
             var copy = Box("card-copy");
             copy.Add(Text("내 게시물 · " + post.Time, "author"));
-            if (!desktop) copy.Add(Text(post.Body, "description"));
+            copy.Add(Text(post.Body, "description"));
             var symbols = Box("symbol-row");
             foreach (var symbol in post.Symbols.Take(3))
                 symbols.Add(art.Picture("Words/" + symbol.words, "mini-symbol"));
             if (post.Symbols.Count > 3) symbols.Add(Text("+" + (post.Symbols.Count - 3), "meta"));
             copy.Add(symbols);
             card.Add(copy);
-            if (desktop)
-            {
-                var change = run.UploadChange;
-                card.Add(Text($"팔로워 +{change.Followers - change.OldFollowers}", "upload-change", "upload-change"));
-            }
             return card;
         }
 

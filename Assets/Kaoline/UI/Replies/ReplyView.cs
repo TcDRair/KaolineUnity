@@ -95,7 +95,7 @@ namespace Kaoline
                 {
                     choices.SetEnabled(false);
                     var footer = Box("answer-footer");
-                    conversation.Add(footer);
+                    (run.Complete ? side : conversation).Add(footer);
                     if (run.Complete)
                     {
                         footer.Add(Text($"팔로워 {run.Followers}   ·   의심도 {run.Suspicion}", "day-title", "day-summary"));

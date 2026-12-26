@@ -278,9 +278,7 @@ namespace Kaoline
             AddTools("status", "show-status");
             AddTools("editor", "show-editor");
             puzzleHidden = false;
-            windows = new DesktopWindows(frame);
-            if (stage == catalog.Default && run.CanConnect && run.Scraps.State == ScrapState.Empty)
-                frame.AddToClassList("scrap-tutorial");
+            windows = new DesktopWindows(frame, run.Scraps.Required);
             ApplyGraphVisibility(frame);
 
             RefreshDesktop(default);
@@ -491,7 +489,6 @@ namespace Kaoline
         {
             var result = run.AddScrap(item.id);
             if (result == Connection.Invalid) return;
-            windows.DismissTutorial();
             record.Add("scrap", $"{item.id} {run.Scraps.Items.Count}/{run.Scraps.Required} {result}");
             if (result == Connection.Partial)
             {
@@ -510,18 +507,8 @@ namespace Kaoline
             SwitchTimeline(true);
             SavePhase();
             var frame = root.Q("desktop-frame");
-            var change = timeline.Panel.Q<Label>("upload-change");
-            var delta = run.UploadChange.Followers - run.UploadChange.OldFollowers;
-            int step = 0;
-            change.text = "팔로워 +0";
-            bool Inactive() => frame.panel == null || frame.parent != root || !run.CanOpenEvening;
-            frame.schedule.Execute(() =>
-            {
-                if (Inactive()) return;
-                step++;
-                change.text = $"팔로워 +{Mathf.RoundToInt(delta * step / 12f)}";
-                if (step == 12) ShowEveningButton(frame);
-            }).Every(60).Until(() => step == 12 || Inactive());
+            // Let the newly published post scroll into view before showing the result.
+            frame.schedule.Execute(() => ShowEveningButton(frame, true)).ExecuteLater(550);
         }
 
         private void SavePhase()
@@ -530,16 +517,40 @@ namespace Kaoline
                 Notice("저장 실패", "저장 공간을 확인해 주세요.", "확인");
         }
 
-        private void ShowEveningButton(VisualElement frame)
+        private void ShowEveningButton(VisualElement frame, bool showResult = false)
         {
             if (frame?.panel == null || frame.parent != root || !run.CanOpenEvening || frame.Q("open-evening") != null) return;
-            frame.Add(Control("밤으로", OpenEvening, "primary evening-action", "open-evening"));
+            if (!showResult || root.Q("dialog-overlay") != null)
+            {
+                frame.Add(Control("밤으로", OpenEvening, "primary evening-action", "open-evening"));
+                return;
+            }
+
+            var dialog = Window("게시 완료", "notice");
+            int delta = run.UploadChange.Followers - run.UploadChange.OldFollowers;
+            var change = Text("팔로워 +0", "notice-copy upload-change", "upload-change");
+            dialog.Add(change);
+            var start = Time.realtimeSinceStartup;
+            float progress = 0;
+            change.schedule.Execute(() =>
+            {
+                progress = Mathf.Clamp01((Time.realtimeSinceStartup - start) / .3f);
+                change.text = $"팔로워 +{Mathf.RoundToInt(delta * progress)}";
+            }).Every(30).Until(() => progress >= 1f);
+            var keys = Box("notice-keys");
+            keys.Add(Control("피드 보기", overlay.Close, "quiet", "view-feed"));
+            var next = Control("밤으로", OpenEvening, "primary", "open-evening");
+            keys.Add(next);
+            dialog.Add(keys);
+            dialog.RegisterCallback<DetachFromPanelEvent>(_ => ShowEveningButton(frame));
+            overlay.Show(dialog, next);
         }
 
         private void OpenEvening()
         {
             if (!run.OpenEvening()) return;
-            root.Q("open-evening").RemoveFromHierarchy();
+            overlay.Close(false);
+            root.Q("open-evening")?.RemoveFromHierarchy();
             record.Add("night", stage.id);
             RefreshDesktop(default);
             SwitchTimeline(false);

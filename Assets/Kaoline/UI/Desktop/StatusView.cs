@@ -50,10 +50,15 @@ namespace Kaoline
             {
                 var meter = Meter(title, value, name, delta, good);
                 meter.Insert(0, art.Picture("Desk/" + icon, "tiny-icon"));
-                int target = good ? followerGoal : 100;
-                if (target > 0)
+                if (name == "suspicion")
                 {
-                    int percent = Mathf.RoundToInt(100f * value / target);
+                    var amount = meter.Q<Label>(name);
+                    amount.name = name + "-ratio";
+                    amount.text = $"{value}%";
+                }
+                else if (followerGoal > 0)
+                {
+                    int percent = Mathf.RoundToInt(100f * value / followerGoal);
                     meter.Add(Text($"{percent}%", "ratio", name + "-ratio"));
                 }
                 stats.Add(meter);
@@ -78,7 +83,7 @@ namespace Kaoline
             foreach (var id in run.ReplyOrder) peak = Mathf.Max(peak, run.ReplyChange(id).Followers);
             AddSeries("heart", run.UploadChange.Followers, run.Followers, followerGoal > 0 ? followerGoal : peak);
             AddSeries("eye", run.UploadChange.Suspicion, run.Suspicion, 100);
-            chart.Add(tip);
+            plot.Add(tip);
 
             void AddSeries(string key, int day, int night, int max)
             {
@@ -105,15 +110,14 @@ namespace Kaoline
                     point.name = key + (evening ? "-night" : "-day");
                     point.style.left = Length.Percent(evening ? 100 : 0);
                     point.style.top = Length.Percent(100 * y);
-                    var dot = Box(key + "-dot");
-                    dot.pickingMode = PickingMode.Ignore;
-                    point.Add(dot);
                     plot.Add(point);
                     void Show()
                     {
                         tip.text = evening ? $"밤   팔로워 {run.Followers}   의심도 {run.Suspicion}" :
                             $"낮   팔로워 {run.UploadChange.Followers}   의심도 {run.UploadChange.Suspicion}";
-                        tip.style.top = y > .5f ? 8 : 72;
+                        tip.style.top = Length.Percent(100 * y);
+                        tip.style.left = evening ? StyleKeyword.Auto : new StyleLength(-16);
+                        tip.style.right = evening ? new StyleLength(-16) : StyleKeyword.Auto;
                         tip.style.display = DisplayStyle.Flex;
                     }
                     point.RegisterCallback<PointerEnterEvent>(_ => Show());

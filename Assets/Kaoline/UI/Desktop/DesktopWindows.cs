@@ -10,12 +10,14 @@ namespace Kaoline
         private readonly Rect[] positions = new Rect[3];
         private int mode;
         private bool expanded;
+        private readonly int slotCount;
         private readonly VisualElement editor;
         private bool Maximized => expanded;
 
-        public DesktopWindows(VisualElement frame)
+        public DesktopWindows(VisualElement frame, int slotCount)
         {
             this.frame = frame;
+            this.slotCount = slotCount;
             area = frame.Q(className: "desktop-body");
             app = frame.Q("app");
             editor = frame.Q("editor");
@@ -31,7 +33,11 @@ namespace Kaoline
             Place(area.Q("profile"), new Rect(18, 118, 274, 393));
             Place(area.Q("status"), new Rect(18, 524, 274, 365));
             foreach (var window in area.Children()) window.style.display = DisplayStyle.Flex;
-            Place(area.Q("puzzle"), new Rect(1010, 131, 292, 754));
+            // Match the title, guide and progress bar plus up to three 174px slots with 8px margins.
+            const int puzzleChrome = 178, slotHeight = 190;
+            // Fractional panel scales round both slot margins and the guide to device pixels.
+            const int roundingAllowance = 10;
+            Place(area.Q("puzzle"), new Rect(1130, 131, 292, puzzleChrome + roundingAllowance + slotHeight * Mathf.Min(slotCount, 3)));
             positions[0] = new Rect(308, 19, 806, 979);
             positions[1] = positions[2] = new Rect(308, 19, 1114, 979);
             Place(editor, positions[mode == 2 ? 2 : 1]);
@@ -57,11 +63,8 @@ namespace Kaoline
             window.BringToFront();
         }
 
-        public void DismissTutorial() => frame.RemoveFromClassList("scrap-tutorial");
-
         public void ToggleSize()
         {
-            DismissTutorial();
             expanded = !expanded;
             app.BringToFront();
             Apply();
@@ -129,7 +132,6 @@ namespace Kaoline
                     rect.x = Mathf.Clamp(rect.x + delta.x, 0, size.x - rect.width);
                     rect.y = Mathf.Clamp(rect.y + delta.y, 0, size.y - rect.height);
                 }
-                if (rect != original && (window == app || window.name == "puzzle")) DismissTutorial();
                 if (window == app) positions[0] = rect;
                 if (window == editor) positions[mode] = rect;
                 Place(window, rect);

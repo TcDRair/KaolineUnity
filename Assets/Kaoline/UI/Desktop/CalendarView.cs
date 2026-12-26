@@ -72,7 +72,8 @@ namespace Kaoline
                 {
                     var line = Box("day-stat");
                     line.Add(art.Picture("Desk/" + icon, "tiny-icon"));
-                    line.Add(Text($"{label}   {before} → {value} ({StatusView.Signed(value - before)})", "stat-copy"));
+                    var summary = review ? $"{before} → {value} ({StatusView.Signed(value - before)})" : value.ToString();
+                    line.Add(Text($"{label}   {summary}", "stat-copy"));
                     stats.Add(line);
                 }
                 info.Add(stats);

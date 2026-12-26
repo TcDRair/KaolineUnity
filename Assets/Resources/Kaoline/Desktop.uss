@@ -85,13 +85,13 @@
 .desk-side .meter .meta { color: #3b2d59; font-size: 16px; }
 .desk-side .meter-value { font-size: 20px; }
 .desk-side .meter-change { font-size: 14px; }
-.chart { height: 125px; padding: 12px; border-bottom-width: 1px; border-bottom-color: #dac8ec; }
+.chart { height: 143px; padding: 42px 12px 12px; border-bottom-width: 1px; border-bottom-color: #dac8ec; }
 .graph-note { font-size: 14px; -unity-text-align: middle-center; padding: 5px 0; }
 .app-bar { height: 43px; padding: 0 13px; }
 .app-bar .bar-title { font-size: 19px; }
 .app-guide { font-size: 16px; }
 .desk .evening-action { position: absolute; right: 24px; bottom: 82px; min-width: 172px; height: 52px; font-size: 22px; }
-.desk .upload-change { color: #684288; -unity-font-style: bold; font-size: 18px; margin-right: 16px; }
+.desk .upload-change { color: #684288; -unity-font-style: bold; font-size: 24px; }
 .desk .workspace .panel { border-width: 0; border-radius: 0; background-color: #fffafd; min-height: 0; }
 .desk .workspace .tabs, .desk .workspace .reader-heading { height: 52px; min-height: 52px; padding: 4px 12px; background-color: #f8e8f7; }
 .desk .workspace .tabs .control { min-height: 34px; padding: 4px 11px; }
@@ -99,21 +99,15 @@
 .desk .workspace .dense-row .photo { width: 370px; height: 212px; margin: 8px 0; align-self: flex-start; }
 .desk .workspace .dense-row .photo-image { height: 210px; }
 .desk .dense-row .avatar { width: 36px; height: 36px; margin-right: 9px; }
-.desk .dense-row .post-actions .post-link { min-width: 84px; }
-.desk .social-post .post-actions .post-link.selected { background-color: #5c3e83; }
+.desk .workspace .dense-row .byline { height: 36px; }
+.desk .workspace .dense-row .symbol { width: 90px; height: 36px; }
+.desk .dense-row .byline .post-link { min-width: 84px; margin-left: 8px; }
+.desk .workspace .dense-row .symbol-row { align-self: stretch; justify-content: flex-start; height: auto; min-height: 44px; flex-wrap: wrap; }
+.desk .social-post .byline .post-link.selected { background-color: #5c3e83; }
 .desk .anchor-preview { width: 51px; }
 .window-tools { margin-left: 20px; flex-direction: row; }
 .desk .window-tools .window-tool { width: 33px; height: 30px; min-height: 0; margin: 0 0 0 5px; padding: 0; background-color: #fff4ff; border-width: 2px; border-color: #57447d; color: #432453; }
 .desk .window-tools .window-tool:hover { background-color: #fff; border-color: #a33689; }
-.scrap-help { display: none; }
-.scrap-tutorial .scrap-help {
-    display: flex; font-size: 14px; -unity-text-align: middle-center; color: #702050;
-    margin: 3px 12px 6px; padding: 8px 0; background-color: #fff0f6;
-    border-width: 2px; border-color: #cb387c; border-radius: 6px;
-}
-.scrap-tutorial #resize { border-width: 2px; border-color: #bf256d; background-color: #ffd1e7; }
-.scrap-tutorial #resize > VisualElement { background-color: #9c195c; }
-.scrap-tutorial #puzzle .window-bar { border-bottom-color: #bf256d; background-color: #ff94c7; }
 .desk .task-key { min-width: 0; padding-left: 10px; padding-right: 10px; }
 .desk .desk-side .ratio { font-size: 14px; color: #594080; margin-left: 4px; }
 .desk .calendar .meta, .desk .day-title, .desk .tagline { font-size: 23px; }
@@ -184,7 +178,7 @@
 .day-stats { padding: 16px; background-color: #fffaff; }
 .day-stat .stat-copy { height: 34px; -unity-text-align: middle-left; margin-left: 10px; }
 .post-heading { margin-top: 28px; font-size: 20px; }
-.legend { flex-direction: row; justify-content: space-around; margin-top: 12px; }
+.legend { flex-direction: row; justify-content: space-around; margin-top: 2px; }
 .legend > Label { font-size: 17px; -unity-font-style: bold; border-bottom-width: 3px; }
 #heart-key { color: #6641ab; border-bottom-color: #6641ab; }
 #eye-key { color: #bc416e; border-bottom-color: #bc416e; }
@@ -210,6 +204,9 @@
 .desk .reply-input .primary { min-width: 94px; border-radius: 20px; }
 .answer-footer { justify-content: flex-end; }
 .desk .answer-footer .control { margin-left: 12px; }
+.desk .answer-tools .answer-footer { flex-direction: column; padding-top: 12px; border-top-width: 1px; border-top-color: #dac8ec; }
+.desk .answer-tools .answer-footer .control { margin: 12px 0 0; align-self: stretch; }
+.desk .answer-tools .day-title { font-size: 18px; }
 .desk .answer-tools .compose { margin: 0; }
 .desk .answer-tools .picker-heading { margin-bottom: 10px; }
 .desk .fan-response { margin: 6px 0 8px 48px; }
@@ -228,10 +225,7 @@
 
 .history-plot { flex-grow: 1; margin: 0 22px; }
 .history-node { position: absolute; width: 26px; height: 26px; margin-left: -13px; margin-top: -13px; justify-content: center; align-items: center; }
-.heart-dot { width: 16px; height: 16px; border-radius: 8px; background-color: #6641ab; }
-.eye-dot { width: 10px; height: 10px; border-radius: 5px; background-color: #bc416e; }
-.history-node:hover { background-color: rgba(127,86,165,0.17); border-radius: 13px; }
-.history-tip { position: absolute; left: 7px; right: 7px; height: 42px; background-color: #413157; color: white; font-size: 16px; -unity-text-align: middle-center; border-radius: 6px; }
+.history-tip { position: absolute; margin-top: -40px; height: 30px; padding: 0 8px; background-color: #413157; color: white; font-size: 16px; -unity-text-align: middle-center; border-radius: 6px; }
 .graph-phases { flex-direction: row; justify-content: space-between; padding: 4px 24px; }
 .graph-phases > Label { font-size: 16px; }
 

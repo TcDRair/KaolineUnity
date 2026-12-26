@@ -24,7 +24,7 @@ namespace Kaoline
             puzzle.Add(bar);
             puzzle.Add(Text($"단서 {scraps.Required}개를 스크랩하세요", "puzzle-guide"));
             if (scraps.State == ScrapState.Empty)
-                puzzle.Add(Text("가려진 글은 창 위쪽을 끌어 옮기거나\nSNS 오른쪽 아래를 끌어 넓혀 보세요.", "scrap-help", "scrap-help"));
+                puzzle.Add(Text("창을 옮겨 가려진 글을 찾아보세요.\nSNS 오른쪽 아래를 끌어도 돼요.", "scrap-help", "scrap-help"));
             var slots = new ScrollView(ScrollViewMode.Vertical) { name = "scrap-slots" };
             slots.AddToClassList("scrap-slots");
             puzzle.Add(slots);

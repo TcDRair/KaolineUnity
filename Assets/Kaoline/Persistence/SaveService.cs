@@ -7,7 +7,8 @@ namespace Kaoline
 {
     internal static class SaveService
     {
-        private const int FormatVersion = 3;
+        private const int BoundedSuspicionVersion = 4;
+        internal const int FormatVersion = BoundedSuspicionVersion;
 
         [Serializable]
         private sealed class PairSave
@@ -21,6 +22,8 @@ namespace Kaoline
         internal static string CompletedSlot(StageDefinition stage) => SlotFor(stage) + ".completed";
         public static bool HasSave(StageDefinition stage) =>
             PlayerPrefs.HasKey(SlotFor(stage)) || PlayerPrefs.HasKey(CompletedSlot(stage));
+
+        internal static bool HasProgress(StageCatalog catalog) => catalog.Stages.Any(HasSave);
 
         public static bool TryLoad(StageDefinition stage, out GameSession session) =>
             TryDecode(PlayerPrefs.GetString(SlotFor(stage)), stage, out session);
@@ -83,6 +86,14 @@ namespace Kaoline
                 var outcome = previous.ResolveNight(catalog);
                 if (outcome != NightOutcome.Standard && outcome != NightOutcome.Special) break;
             }
+            // A later save cannot be replayed without all preceding days. Never offer a
+            // blank or partial run that could eventually overwrite the stranded record.
+            int lastRead = current?.Run.Stage.day ?? previous?.Stage.day ?? 0;
+            if (catalog.Stages.Any(stage => (stage.day < catalog.Default.day || stage.day > lastRead) && HasSave(stage)))
+            {
+                current = null;
+                return false;
+            }
             return true;
         }
 
@@ -106,7 +117,7 @@ namespace Kaoline
             var nav = session.Reader;
             return JsonUtility.ToJson(new StageSaveData
             {
-                saveVersion = FormatVersion,
+                saveVersion = run.LegacyCompletedDay ? 3 : FormatVersion,
                 stageId = run.Stage.id,
                 version = run.Stage.version,
                 scraps = run.Scraps.Items.Select(post => post.id).ToArray(),
@@ -128,7 +139,7 @@ namespace Kaoline
             StageSaveData save;
             try { save = JsonUtility.FromJson<StageSaveData>(data); }
             catch (ArgumentException) { return false; }
-            if (save == null || (save.saveVersion != FormatVersion && save.saveVersion != 2) ||
+            if (save == null || save.saveVersion < 2 || save.saveVersion > FormatVersion ||
                 save.stageId != stage.id || save.version != stage.version ||
                 save.symbols == null || save.symbols.Length > StageDefinition.UploadLimit ||
                 save.symbols.Any(id => stage.FindFace(id) == null) ||
@@ -137,7 +148,8 @@ namespace Kaoline
 
             var letter = stage.FindLetter(save.selectedLetter);
             if (letter == null) return false;
-            var restored = new StageRun(stage, previous);
+            bool legacyCompletedDay = save.saveVersion < BoundedSuspicionVersion && save.evening && save.comments.Length == stage.letters.Length;
+            var restored = new StageRun(stage, previous, legacyCompletedDay);
             var reader = new ReaderNavigation(letter);
             if (save.saveVersion == 2)
             {

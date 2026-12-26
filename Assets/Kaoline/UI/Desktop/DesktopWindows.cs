@@ -57,8 +57,11 @@ namespace Kaoline
             window.BringToFront();
         }
 
+        public void DismissTutorial() => frame.RemoveFromClassList("scrap-tutorial");
+
         public void ToggleSize()
         {
+            DismissTutorial();
             expanded = !expanded;
             app.BringToFront();
             Apply();
@@ -126,6 +129,7 @@ namespace Kaoline
                     rect.x = Mathf.Clamp(rect.x + delta.x, 0, size.x - rect.width);
                     rect.y = Mathf.Clamp(rect.y + delta.y, 0, size.y - rect.height);
                 }
+                if (rect != original && (window == app || window.name == "puzzle")) DismissTutorial();
                 if (window == app) positions[0] = rect;
                 if (window == editor) positions[mode] = rect;
                 Place(window, rect);

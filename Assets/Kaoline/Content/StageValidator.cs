@@ -120,6 +120,7 @@ namespace Kaoline
             void ReactionFields(Reaction reaction, string path)
             {
                 Required(reaction?.text, path + ".text");
+                Required(reaction.desktopText, path + ".desktopText");
                 if (!string.IsNullOrEmpty(reaction.media))
                     Picture(reaction.media, path + ".media");
             }

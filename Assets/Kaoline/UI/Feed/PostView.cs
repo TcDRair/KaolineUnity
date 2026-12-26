@@ -86,8 +86,7 @@ namespace Kaoline
                 mine.Add(Text(Stamp(1), "meta"));
                 fan.Add(Text(Stamp(2), "meta"));
                 reply.Add(fan);
-                reply.Add(Text(grade == Judgment.Super ? "■■ ■■■■  (≧▽≦)" :
-                    grade == Judgment.Good ? "■■■  (^_^)" : "■■ ■■  (T_T)", "fan-response"));
+                reply.Add(Text(reaction.desktopText, "fan-response"));
                 if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
                 return reply;
             }

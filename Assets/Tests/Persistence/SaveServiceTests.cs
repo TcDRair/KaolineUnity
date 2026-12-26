@@ -90,11 +90,42 @@ namespace Kaoline.Tests
         public void PreviousManualEveningSaveKeepsItsPair()
         {
             var data = SaveService.Encode(new GameSession(stage));
-            data = data.Replace("\"saveVersion\":3", "\"saveVersion\":2")
+            data = data.Replace($"\"saveVersion\":{SaveService.FormatVersion}", "\"saveVersion\":2")
                 .Replace("\"scraps\":[]", "\"first\":\"PT104\",\"second\":\"PT101\"");
             Assert.That(SaveService.TryDecode(data, stage, out var copy), Is.True);
             Assert.That(copy.Run.HasDraft, Is.True);
             Assert.That(copy.Run.Scraps.Items[0].id, Is.EqualTo("PT104"));
+        }
+
+        [Test]
+        public void CompletedLegacyDayKeepsItsEndingButNewProgressClampsBeforeLastReply()
+        {
+            var catalog = StageCatalog.Load();
+            stage.rewards.upload.suspicion = 85;
+            var session = new GameSession(stage);
+            var run = session.Run;
+            foreach (var id in stage.trend.clueIds) run.AddScrap(id);
+            run.PublishSymbols(new string[0]);
+            run.OpenEvening();
+            foreach (var letter in stage.letters.Take(4))
+            {
+                var miss = stage.faces.First(f => !f.emoji && !letter.best.Contains(f.id) && !letter.good.Contains(f.id));
+                run.Reply(letter.id, miss.id);
+            }
+            Assert.That(run.Suspicion, Is.EqualTo(100));
+            var partial = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(session));
+            partial.saveVersion = 3;
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(partial), stage, out var resumed), Is.True);
+            var last = stage.letters.Last();
+            resumed.Run.Reply(last.id, last.best[0]);
+            Assert.That(resumed.Run.Suspicion, Is.EqualTo(95));
+            Assert.That(Restore(resumed).Run.ResolveNight(catalog), Is.EqualTo(NightOutcome.Special));
+
+            var complete = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(resumed));
+            complete.saveVersion = 3;
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(complete), stage, out var historical), Is.True);
+            Assert.That(historical.Run.Suspicion, Is.EqualTo(100));
+            Assert.That(Restore(historical).Run.ResolveNight(catalog), Is.EqualTo(NightOutcome.Bad));
         }
 
         [Test]

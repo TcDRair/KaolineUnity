@@ -58,7 +58,7 @@ namespace Kaoline
     [Serializable]
     public sealed class Reaction
     {
-        public string text, media;
+        public string text, desktopText, media;
     }
 
     [Serializable]

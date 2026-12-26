@@ -179,14 +179,17 @@
       "time": "19:10",
       "superReaction": {
         "text": "덕분에 조금 기운이 났어요.",
+        "desktopText": "■■ ■■■!  (^_^)/",
         "media": "F101_after"
       },
       "goodReaction": {
         "text": "제 마음을 알아주셨네요.",
+        "desktopText": "■■■…  (´▽`)",
         "media": ""
       },
       "wrongReaction": {
         "text": "아직은 웃기 힘들어요…",
+        "desktopText": "■■… ■■  (T_T)",
         "media": ""
       },
       "avatar": "avatar_1"
@@ -210,14 +213,17 @@
       "time": "19:17",
       "superReaction": {
         "text": "같이 꾸며 봐요!",
+        "desktopText": "■■■ ■■!  (≧▽≦)",
         "media": "F102_after"
       },
       "goodReaction": {
         "text": "응원 고마워요.",
+        "desktopText": "■■ ■  (^_^)",
         "media": ""
       },
       "wrongReaction": {
         "text": "같이 해 보고 싶었는데…",
+        "desktopText": "■ ■■■…  (·_·)",
         "media": ""
       },
       "avatar": "avatar_3"
@@ -240,14 +246,17 @@
       "time": "19:24",
       "superReaction": {
         "text": "이 가격이라니, 놀랍죠!",
+        "desktopText": "■?! ■■■!  (°▽°)",
         "media": "F103_after"
       },
       "goodReaction": {
         "text": "같이 기뻐해 줘서 고마워요.",
+        "desktopText": "■■ ■■!  (^o^)",
         "media": ""
       },
       "wrongReaction": {
         "text": "별로 재미없었나요?",
+        "desktopText": "■■…?  (._.)",
         "media": ""
       },
       "avatar": "avatar_2"
@@ -271,14 +280,17 @@
       "time": "19:31",
       "superReaction": {
         "text": "다음엔 같이 사러 가요!",
+        "desktopText": "■■ ■■■■!  (^▽^)/",
         "media": "F104_after"
       },
       "goodReaction": {
         "text": "덕분에 더 신나요.",
+        "desktopText": "■■■!  (^_~)",
         "media": ""
       },
       "wrongReaction": {
         "text": "저만 신났나 봐요.",
+        "desktopText": "■ ■■…  (-_-)",
         "media": ""
       },
       "avatar": "avatar_4"
@@ -301,14 +313,17 @@
       "time": "19:38",
       "superReaction": {
         "text": "마음이 전해졌네요!",
+        "desktopText": "■■■ ■!  (♡_♡)",
         "media": "F105_after"
       },
       "goodReaction": {
         "text": "웃어 줘서 기뻐요.",
+        "desktopText": "■ ■■■  (^.^)",
         "media": ""
       },
       "wrongReaction": {
         "text": "부담스러웠나요?",
+        "desktopText": "■■…  (>_<)",
         "media": ""
       },
       "avatar": "avatar_0"

@@ -12,17 +12,19 @@ namespace Kaoline
         private readonly VisualElement screen;
         private readonly StageCatalog catalog;
         private readonly PanelSettings panelSettings;
+        private readonly Action quit;
         protected override string BuildId => $"P3 · {stage.version}";
         private DesktopWindows windows;
         private bool showGraph = true;
         private bool puzzleHidden;
 
-        public DesktopController(VisualElement screen, PanelSettings panelSettings, StageCatalog catalog)
+        public DesktopController(VisualElement screen, PanelSettings panelSettings, StageCatalog catalog, Action quit = null)
             : base(Box("desk social dense"), catalog.Default)
         {
             this.screen = screen;
             this.catalog = catalog;
             this.panelSettings = panelSettings;
+            this.quit = quit ?? Quit;
         }
 
         public void Show()
@@ -70,11 +72,11 @@ namespace Kaoline
             var actions = Box("title-keys");
             var start = Control("처음부터", NewCalendar, "primary", "start-run");
             var load = Control("이어서", ContinueCalendar, "load", "load-game");
-            load.SetEnabled(SaveService.HasSave(catalog.Default));
+            load.SetEnabled(SaveService.HasProgress(catalog));
             actions.Add(start);
             actions.Add(load);
             actions.Add(Control("설정", () => Options(false), "quiet", "title-settings"));
-            actions.Add(Control("게임 종료", Quit, "exit", "quit-game"));
+            actions.Add(Control("게임 종료", quit, "exit", "quit-game"));
             title.Add(actions);
             root.Add(title);
 #if UNITY_EDITOR || DEBUG || UNITY_INCLUDE_TESTS
@@ -130,7 +132,7 @@ namespace Kaoline
             var fresh = new GameSession(catalog.Default);
             CalendarView.Show(root, art, catalog, Array.Empty<StageRun>(), fresh.Run, false, () =>
             {
-                if (catalog.Stages.Any(SaveService.HasSave))
+                if (SaveService.HasProgress(catalog))
                     Notice("처음부터", "진행 중인 게임과 날짜별 기록을 지우고 새로 시작할까요?", "새로 시작", () =>
                     {
                         SaveService.ResetProgress(catalog);
@@ -144,7 +146,7 @@ namespace Kaoline
         {
             if (!SaveService.TryReadCalendar(catalog, out var history, out var current))
             {
-                Notice("이어서", "저장한 데이터가 현재 버전과 맞지 않아요.", "닫기");
+                Notice("이어서", "이전 날짜의 기록이 없거나 저장 정보가 맞지 않아 이어갈 수 없어요. 기존 기록은 보존됩니다.", "닫기");
                 return;
             }
             void ShowCalendar()
@@ -178,7 +180,7 @@ namespace Kaoline
             BuildDesktop();
             SwitchTimeline(page != Page.Letter);
             if (page != Page.Feed && page != Page.Letter) Navigate(page, post);
-            if (run.CanOpenEvening) ShowEveningButton();
+            if (run.CanOpenEvening) ShowEveningButton(root.Q("desktop-frame"));
 
             root.Q<Button>("start-menu").Focus();
         }
@@ -202,7 +204,7 @@ namespace Kaoline
             SettingsView.Home(Window("시작 메뉴", "settings"), overlay,
                 () => Leave(NewCalendar), () => Leave(ContinueCalendar), () => Options(true),
                 () => Notice("타이틀로", "저장하지 않은 진행은 사라져요.", "돌아가기", DesktopTitle, true),
-                () => Notice("게임 종료", "저장하지 않은 진행은 사라져요.", "종료", Quit, true));
+                () => Notice("게임 종료", "저장하지 않은 진행은 사라져요.", "종료", quit, true));
         }
 
         private void Options(bool playing)
@@ -277,6 +279,8 @@ namespace Kaoline
             AddTools("editor", "show-editor");
             puzzleHidden = false;
             windows = new DesktopWindows(frame);
+            if (stage == catalog.Default && run.CanConnect && run.Scraps.State == ScrapState.Empty)
+                frame.AddToClassList("scrap-tutorial");
             ApplyGraphVisibility(frame);
 
             RefreshDesktop(default);
@@ -487,6 +491,7 @@ namespace Kaoline
         {
             var result = run.AddScrap(item.id);
             if (result == Connection.Invalid) return;
+            windows.DismissTutorial();
             record.Add("scrap", $"{item.id} {run.Scraps.Items.Count}/{run.Scraps.Required} {result}");
             if (result == Connection.Partial)
             {
@@ -509,12 +514,14 @@ namespace Kaoline
             var delta = run.UploadChange.Followers - run.UploadChange.OldFollowers;
             int step = 0;
             change.text = "팔로워 +0";
+            bool Inactive() => frame.panel == null || frame.parent != root || !run.CanOpenEvening;
             frame.schedule.Execute(() =>
             {
+                if (Inactive()) return;
                 step++;
                 change.text = $"팔로워 +{Mathf.RoundToInt(delta * step / 12f)}";
-                if (step == 12) ShowEveningButton();
-            }).Every(60).Until(() => step == 12);
+                if (step == 12) ShowEveningButton(frame);
+            }).Every(60).Until(() => step == 12 || Inactive());
         }
 
         private void SavePhase()
@@ -523,10 +530,10 @@ namespace Kaoline
                 Notice("저장 실패", "저장 공간을 확인해 주세요.", "확인");
         }
 
-        private void ShowEveningButton()
+        private void ShowEveningButton(VisualElement frame)
         {
-            if (!run.CanOpenEvening || root.Q("open-evening") != null) return;
-            root.Q("desktop-frame").Add(Control("밤으로", OpenEvening, "primary evening-action", "open-evening"));
+            if (frame?.panel == null || frame.parent != root || !run.CanOpenEvening || frame.Q("open-evening") != null) return;
+            frame.Add(Control("밤으로", OpenEvening, "primary evening-action", "open-evening"));
         }
 
         private void OpenEvening()

@@ -100,6 +100,7 @@ namespace Kaoline.Tests
             Reject(s => s.trend.clueIds[0] = "missing", "trend.clueIds[0]");
             Reject(s => s.letters[0].good = s.letters[0].best, "letters[0].good");
             Reject(s => s.letters[1].best[0] = "PUDDING", "letters[1].best");
+            Reject(s => s.letters[2].superReaction.desktopText = " ", "letters[2].superReaction.desktopText");
             Reject(s => s.letters[2].superReaction.media = "missing", "letters[2].superReaction.media");
             Reject(s => s.letters = s.letters.Take(4).ToArray(), "letters");
         }

@@ -61,7 +61,7 @@ namespace Kaoline
             Panel.Add(Scroll);
             if (desktop)
             {
-                tabs.AddToClassList("floating-actions");
+                tabs.AddToClassList(run.Upload == null ? "floating-actions" : "feed-footer");
                 tabs.pickingMode = PickingMode.Ignore;
                 tabs.BringToFront();
                 feed.text = "맨 위로";

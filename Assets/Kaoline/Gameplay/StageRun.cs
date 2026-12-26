@@ -55,7 +55,9 @@ namespace Kaoline
         public bool HasDraft => CanConnect && Scraps.State == ScrapState.Matched;
         public Publication Upload { get; private set; }
         public int Followers { get; private set; }
-        public int Suspicion { get; private set; }
+        private long suspicion;
+        public int Suspicion => (int)Math.Min(100, suspicion);
+        internal bool LegacyCompletedDay { get; }
         public int Answered => replies.Count;
         public bool Complete => IsEvening && Answered == Upload.Comments.Count;
         public bool CanConnect => !IsEvening && Upload == null;
@@ -82,10 +84,15 @@ namespace Kaoline
         public int InitialSuspicion { get; }
 
         public StageRun(StageDefinition stage, StageRun previous = null)
+            : this(stage, previous, false) { }
+
+        internal StageRun(StageDefinition stage, StageRun previous, bool legacyCompletedDay)
         {
+            LegacyCompletedDay = legacyCompletedDay;
             PreviouslySpecial = previous != null && (SpecialRouteFor(previous.Suspicion) || previous.PreviouslySpecial);
             InitialFollowers = Followers = previous?.Followers ?? 0;
-            InitialSuspicion = Suspicion = previous?.Suspicion ?? 0;
+            InitialSuspicion = previous?.Suspicion ?? 0;
+            suspicion = InitialSuspicion;
             UploadChange = new ScoreChange(Followers, Followers, Suspicion, Suspicion, 0);
             Stage = stage;
             Scraps = new ScrapSelection(stage.trend);
@@ -152,7 +159,8 @@ namespace Kaoline
         {
             int oldFollowers = Followers, oldSuspicion = Suspicion;
             Followers = Math.Max(0, Followers + delta.followers + bonus);
-            Suspicion = Math.Max(0, Suspicion + delta.suspicion);
+            // Only previously completed v2/v3 records need the historical overflow for replay.
+            suspicion = Math.Clamp(suspicion + delta.suspicion, 0L, LegacyCompletedDay ? long.MaxValue : 100L);
             return new ScoreChange(oldFollowers, Followers, oldSuspicion, Suspicion, bonus);
         }
     }

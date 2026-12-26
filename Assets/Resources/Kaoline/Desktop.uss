@@ -105,7 +105,15 @@
 .window-tools { margin-left: 20px; flex-direction: row; }
 .desk .window-tools .window-tool { width: 33px; height: 30px; min-height: 0; margin: 0 0 0 5px; padding: 0; background-color: #fff4ff; border-width: 2px; border-color: #57447d; color: #432453; }
 .desk .window-tools .window-tool:hover { background-color: #fff; border-color: #a33689; }
-.scrap-help { font-size: 14px; -unity-text-align: middle-center; color: #58437e; margin-bottom: 6px; }
+.scrap-help { display: none; }
+.scrap-tutorial .scrap-help {
+    display: flex; font-size: 14px; -unity-text-align: middle-center; color: #702050;
+    margin: 3px 12px 6px; padding: 8px 0; background-color: #fff0f6;
+    border-width: 2px; border-color: #cb387c; border-radius: 6px;
+}
+.scrap-tutorial #resize { border-width: 2px; border-color: #bf256d; background-color: #ffd1e7; }
+.scrap-tutorial #resize > VisualElement { background-color: #9c195c; }
+.scrap-tutorial #puzzle .window-bar { border-bottom-color: #bf256d; background-color: #ff94c7; }
 .desk .task-key { min-width: 0; padding-left: 10px; padding-right: 10px; }
 .desk .desk-side .ratio { font-size: 14px; color: #594080; margin-left: 4px; }
 .desk .calendar .meta, .desk .day-title, .desk .tagline { font-size: 23px; }
@@ -171,7 +179,7 @@
 .comment-item .reply-result .photo-image { height: 130px; }
 
 .weekdays { flex-direction: row; margin-top: 34px; }
-.weekday { width: 128px; font-size: 24px; -unity-text-align: middle-center; color: #60437f; }
+.weekday { margin: 0 4px; padding: 0; width: 120px; flex-shrink: 0; font-size: 24px; -unity-text-align: middle-center; color: #60437f; }
 .desk .days .selected-date { border-color: #a664b2; border-width: 4px; }
 .day-stats { padding: 16px; background-color: #fffaff; }
 .day-stat .stat-copy { height: 34px; -unity-text-align: middle-left; margin-left: 10px; }
@@ -181,8 +189,9 @@
 #heart-key { color: #6641ab; border-bottom-color: #6641ab; }
 #eye-key { color: #bc416e; border-bottom-color: #bc416e; }
 .desk .workspace .floating-actions { position: absolute; bottom: 10px; left: 39%; background-color: transparent; }
-.desk .workspace .floating-actions .control { background-color: #6444ae; color: white; margin-left: 6px; }
-.desk .workspace .floating-actions .control:hover { background-color: #472e82; }
+.desk .workspace .feed-footer { justify-content: center; flex-shrink: 0; }
+.desk .workspace .feed-footer .control, .desk .workspace .floating-actions .control { background-color: #6444ae; color: white; margin-left: 6px; }
+.desk .workspace .feed-footer .control:hover, .desk .workspace .floating-actions .control:hover { background-color: #472e82; }
 .desk .byline .meta, .desk .byline .author { height: 25px; margin-top: 0; margin-bottom: 0; -unity-text-align: middle-left; }
 .reaction-icon { width: 22px; height: 22px; margin-right: 7px; }
 .reaction-count { font-size: 17px; color: #5c497c; margin-right: 26px; -unity-text-align: middle-left; }

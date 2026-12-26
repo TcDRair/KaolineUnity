@@ -303,6 +303,177 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
+        public IEnumerator MissingEarlierDayDoesNotOfferABlankRun()
+        {
+            var catalog = RouteCatalog(0, 0);
+            try
+            {
+                var later = new GameSession(catalog.OnDay(2));
+                later.Run.AddScrap("PT104");
+                Assert.That(SaveService.TrySave(later), Is.True);
+                var key = SaveService.SlotFor(later.Run.Stage);
+                var original = PlayerPrefs.GetString(key);
+                OpenSavedCalendar(catalog);
+                Assert.That(root.Q("stage-screen"), Is.Null);
+                Assert.That(root.Q<Label>(className: "notice-copy").text, Does.Contain("기록"));
+                Press("dialog-ok");
+                Press("start-run");
+                Press("play-day");
+                Press("dialog-cancel");
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo(original));
+                Assert.That(SaveService.HasSave(catalog.Default), Is.False);
+                yield return null;
+            }
+            finally { SaveService.ResetProgress(catalog); }
+        }
+
+        private static readonly string[] CountUpExits = { "to-title", "continue-game", "new-game" };
+
+        [UnityTest]
+        public IEnumerator LeavingDuringCountUpRestoresPublishedDay([ValueSource(nameof(CountUpExits))] string exit)
+        {
+            Press("start-run");
+            Press("play-day");
+            Press("connect-PT104");
+            Press("connect-PT101");
+            Press("dialog-ok");
+            Press("submit-face");
+            Assert.That(root.Q("open-evening"), Is.Null);
+            var oldFrame = root.Q("desktop-frame");
+            Press("start-menu");
+            Press(exit);
+            if (exit == "to-title") Press("dialog-ok");
+            Assert.That(oldFrame.panel, Is.Null);
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.That(root.Q("open-evening"), Is.Null);
+            if (exit == "new-game") Press("back-calendar");
+            if (exit != "continue-game") Press("load-game");
+            Press("play-day");
+            Assert.That(root.Q("open-evening"), Is.Not.Null);
+            Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
+            Assert.That(root.Q("letter-F101"), Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator CancellingExitPreservesUnsavedScraps()
+        {
+            int quitRequests = 0;
+            root.Clear();
+            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            new DesktopController(root, panel, StageCatalog.Load(), () => quitRequests++).Show();
+            Press("start-run");
+            Press("play-day");
+            Press("connect-PT104");
+            foreach (var action in new[] { "to-title", "quit-game" })
+            {
+                Press("start-menu");
+                Press(action);
+                Assert.That(root.Q<Label>(className: "notice-copy").text, Does.Contain("저장하지 않은 진행"));
+                Press("dialog-cancel");
+                Assert.That(root.Q("remove-scrap-1").enabledInHierarchy, Is.True);
+                Assert.That(quitRequests, Is.Zero);
+            }
+            Press("start-menu");
+            Press("quit-game");
+            Assert.That(quitRequests, Is.Zero);
+            Press("dialog-ok");
+            Assert.That(quitRequests, Is.EqualTo(1));
+            Press("start-menu");
+            Press("to-title");
+            Press("dialog-ok");
+            Assert.That(root.Q("title-screen"), Is.Not.Null);
+            yield return null;
+        }
+
+        [Test]
+        public void FanResponsesFollowStageDataInBothLayouts()
+        {
+            var stage = StageDefinition.Load();
+            var art = new StageArt();
+            foreach (var letter in stage.letters)
+            {
+                var miss = stage.faces.First(f => !f.emoji && !letter.best.Contains(f.id) && !letter.good.Contains(f.id));
+                foreach (var (face, reaction) in new[] { (letter.best[0], letter.superReaction),
+                    (letter.good[0], letter.goodReaction), (miss.id, letter.wrongReaction) })
+                {
+                    var run = new StageRun(stage);
+                    foreach (var id in stage.trend.clueIds) run.AddScrap(id);
+                    run.PublishSymbols(new string[0]);
+                    run.OpenEvening();
+                    run.Reply(letter.id, face);
+                    foreach (bool desktop in new[] { true, false })
+                    {
+                        var view = new PostView(run, art, desktop, null).ReactionView(letter);
+                        Assert.That(view.Q<Label>(className: "fan-response").text,
+                            Is.EqualTo(desktop ? reaction.desktopText : reaction.text), letter.id);
+                    }
+                }
+            }
+        }
+
+#if UNITY_EDITOR
+        private static readonly int[] WireflowWidths = { 960, 1440 };
+
+        [UnityTest]
+        public IEnumerator CalendarAndFeedGeometry([ValueSource(nameof(WireflowWidths))] int width)
+        {
+            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var original = panel.targetTexture;
+            var target = new RenderTexture(width, width * 3 / 4, 24);
+            IEnumerator Frame(string name)
+            {
+                for (int i = 0; i < 6; i++) yield return null;
+                Capture(target, $"Wireflow-{width}-{name}");
+            }
+            try
+            {
+                panel.targetTexture = target;
+                Press("start-run");
+                yield return Frame("Calendar");
+                var week = root.Q(className: "weekdays");
+                var days = root.Q(className: "days");
+                for (int i = 0; i < 7; i++)
+                    Assert.That(week.ElementAt(i).worldBound.center.x,
+                        Is.EqualTo(days.ElementAt(i).worldBound.center.x).Within(1f), $"weekday {i}");
+                Press("play-day");
+                yield return Frame("Day");
+                Assert.That(root.Q("scrap-help").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                Assert.That(root.Q("resize").resolvedStyle.borderLeftWidth, Is.GreaterThan(0));
+                if (width == 960)
+                {
+                    yield return DragWindow(root.Q("puzzle").Q(className: "window-bar"), new Vector2(100, 0));
+                    Assert.That(root.Q("scrap-help").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                }
+                Press("connect-PT104");
+                Assert.That(root.Q("desktop-frame").ClassListContains("scrap-tutorial"), Is.False);
+                Press("connect-PT101");
+                Press("dialog-ok");
+                for (int i = 0; i < 4; i++) Press("face-LOVE");
+                Press("submit-face");
+                yield return new WaitForSecondsRealtime(1.1f);
+                yield return Frame("Published");
+                var card = root.Q("published-post").worldBound;
+                var top = root.Q("feed-tab");
+                Assert.That(top.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                Assert.That(card.Overlaps(top.worldBound), Is.False);
+                Assert.That(root.Q<ScrollView>("timeline").contentViewport.worldBound.Contains(card.center), Is.True);
+                Press("open-evening");
+                Press("letter-F101");
+                Press("face-ANGRY");
+                Press("submit-face");
+                yield return Frame("Reaction");
+                Assert.That(root.Q<Label>(className: "fan-response").text,
+                    Is.EqualTo(StageDefinition.Load().FindLetter("F101").wrongReaction.desktopText));
+            }
+            finally
+            {
+                panel.targetTexture = original;
+                Object.Destroy(target);
+            }
+        }
+#endif
+
+        [UnityTest]
         public IEnumerator DesktopWindowsMoveStackAndRespectTaskbar()
         {
             Press("start-run");
@@ -391,6 +562,7 @@ namespace Kaoline.Tests
             var app = root.Q("app");
             var grip = root.Q("resize");
             yield return DragWindow(grip, new Vector2(100, -200));
+            Assert.That(root.Q("scrap-help").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
             Assert.That(app.style.width.value.value, Is.EqualTo(906).Within(0.1));
             Assert.That(app.style.height.value.value, Is.EqualTo(779).Within(0.1));
             var resized = app.layout;

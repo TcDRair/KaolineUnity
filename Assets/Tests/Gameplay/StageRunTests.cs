@@ -9,7 +9,6 @@ namespace Kaoline.Tests
         [TestCase(1, 50, 115, "Special")]
         [TestCase(1, 99, 115, "Special")]
         [TestCase(1, 100, 115, "Bad")]
-        [TestCase(20, 101, 115, "Bad")]
         [TestCase(20, 100, 115, "Bad")]
         [TestCase(20, 99, 115, "Good")]
         [TestCase(20, 50, 116, "Normal")]
@@ -20,8 +19,8 @@ namespace Kaoline.Tests
             catalog.followerGoal = goal;
             var stage = catalog.Default;
             stage.day = day;
-            // Super replies lower suspicion by five each, including the final reply.
-            stage.rewards.upload.suspicion = suspicion + stage.letters.Length * 5;
+            stage.rewards.upload.suspicion = suspicion;
+            stage.rewards.superReply.suspicion = 0;
             var run = new StageRun(stage);
             foreach (var id in stage.trend.clueIds) run.AddScrap(id);
             run.PublishSymbols(new string[0]);
@@ -34,6 +33,25 @@ namespace Kaoline.Tests
             Assert.That(run.Suspicion, Is.EqualTo(suspicion));
             Assert.That(run.Followers, Is.EqualTo(115));
             Assert.That(run.ResolveNight(catalog).ToString(), Is.EqualTo(expected));
+        }
+
+        [TestCase(105, 100, 95)]
+        [TestCase(2, 2, 0)]
+        [TestCase(-5, 0, 0)]
+        public void SuspicionIsBoundedAfterEveryDecision(int initial, int published, int afterReply)
+        {
+            var stage = StageDefinition.Load();
+            stage.rewards.upload.suspicion = initial;
+            var run = new StageRun(stage);
+            foreach (var clue in stage.trend.clueIds) run.AddScrap(clue);
+            run.PublishSymbols(new string[0]);
+            Assert.That(run.Suspicion, Is.EqualTo(published));
+            run.OpenEvening();
+            var letter = stage.letters[0];
+            run.Reply(letter.id, letter.best[0]);
+            Assert.That(run.Suspicion, Is.EqualTo(afterReply));
+            Assert.That(run.ReplyChange(letter.id).OldSuspicion, Is.EqualTo(published));
+            Assert.That(run.ReplyChange(letter.id).Suspicion, Is.EqualTo(afterReply));
         }
 
         [TestCase("PT101", 1, "PT101", ScrapState.Matched)]

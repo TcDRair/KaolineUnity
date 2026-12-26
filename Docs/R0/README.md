@@ -1,5 +1,7 @@
 # P3 공유 빌드 기준점
 
+[문서 목록](../README.md)
+
 [리팩터링 완료본과 검증 결과](../R9/README.md)에서 최신 패키지와 성능 측정 기록을 확인할 수 있다.
 
 2026년 12월 25일 17시 59분에 생성한 로컬 Windows 플레이어를 기준으로 삼는다. Git 태그 `p3-r0-baseline`은 이때의 게임 소스와 기존 테스트 25건을 담은 커밋 `c88d1cda50bbf56218e4983d7a8d2b5221eb384f`를 가리킨다. 기준점 이후 추가한 검증 도구는 현재 브랜치에서 실행한다.
@@ -12,7 +14,7 @@
 | PlayMode | 통과 25, 실패 0, 건너뜀 0 |
 | 스테이지 | `pudding-pilot` · `2026.12.24-2` |
 
-[원본 실행 파일](../../Builds/P3/20261225-085856-StandaloneWindows64/Desktop/Kaoline.exe), [테스트 결과](../../Builds/P3/R0-c88d1cd/OriginalResults.xml), [검수 이미지 30장](../../Builds/P3/R0-c88d1cd/OriginalScreens)은 해당 PC의 로컬 보관본이다. [주요 화면 14장](Screens)과 [저장 샘플 5개](Saves)는 Git에도 보관한다.
+원본 실행 파일, 테스트 결과, 검수 이미지 30장은 해당 PC의 로컬 보관본이다. [주요 화면 14장](Screens)과 [저장 샘플 5개](Saves)는 Git에도 보관한다.
 
 ## 변경 전후 비교
 

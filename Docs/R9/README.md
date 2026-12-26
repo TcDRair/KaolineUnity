@@ -1,16 +1,18 @@
 # P3 리팩터링 검증 기록
 
-2026년 12월 25일 · Unity 6000.7.1f1 · 로컬 공유본 기준
+[문서 목록](../README.md)
+
+2026년 12월 25일 · Unity 6000.7.1f1 · [P3 R9 릴리스](https://github.com/TcDRair/KaolineUnity/releases/tag/p3-r9)
 
 게임 소스의 기준은 [R0](../R0/README.md)의 `p3-r0-baseline` 태그다. 이전 공개본과 구분한다. 최종 게임 코드는 `fd6b65b`에서 검증했다. 현재 플레이 가능한 콘텐츠는 푸딩 첫날 한 편이다.
 
 ## 최종 공유 패키지
 
-[공유본 생성 절차](../R0/README.md)로 게임 커밋 `fd6b65bf6348fa08e5e362cc613b27f3fb2978ef`에서 두 플랫폼을 함께 제작했다. 아래 경로는 빌드한 PC의 로컬 파일이다. ZIP과 로그는 Git에 포함하지 않는다.
+[공유본 생성 절차](../R0/README.md)로 게임 커밋 `fd6b65bf6348fa08e5e362cc613b27f3fb2978ef`에서 두 플랫폼을 함께 제작했다. ZIP과 검증 파일은 릴리스에 첨부했다. 테스트 로그와 비교용 캡처는 빌드 PC에 보관한다.
 
-- [Windows ZIP](../../Builds/P3/Share-20261225-102609Z-fd6b65bf63/Release/Kaoline-P3-Windows.zip) · 빌드 오류 0, 경고 0. 압축 해제한 실행본을 배치 모드로 기동하고 초기 로드 후 프로세스를 종료했다. 실행 로그에서 기존과 동일한 D3D12 정보 큐 조회 실패 메시지 `0x80004002`가 한 번 발생했다. 실행 중 예외나 스크립트 누락은 없었다.
-- [WebGL ZIP](../../Builds/P3/Share-20261225-102609Z-fd6b65bf63/Release/Kaoline-P3-WebGL.zip) · 빌드 오류 0, 경고 0. 압축을 푼 JS 두 파일의 구문과 WebAssembly 모듈 컴파일을 확인했다. 브라우저에서의 조작 검증은 별도로 수행하지 않았다.
-- [검증 목록](../../Builds/P3/Share-20261225-102609Z-fd6b65bf63/Release/manifest.json) · [SHA-256](../../Builds/P3/Share-20261225-102609Z-fd6b65bf63/Release/SHA256SUMS.txt) · [최종 PlayMode 결과](../../Builds/P3/Share-20261225-102609Z-fd6b65bf63/PlayMode/results.xml)
+- [Windows ZIP](https://github.com/TcDRair/KaolineUnity/releases/download/p3-r9/Kaoline-P3-Windows.zip) · 빌드 오류 0, 경고 0. 압축 해제한 실행본을 배치 모드로 기동하고 초기 로드 후 프로세스를 종료했다. 실행 로그에서 기존과 동일한 D3D12 정보 큐 조회 실패 메시지 `0x80004002`가 한 번 발생했다. 실행 중 예외나 스크립트 누락은 없었다.
+- [WebGL ZIP](https://github.com/TcDRair/KaolineUnity/releases/download/p3-r9/Kaoline-P3-WebGL.zip) · 빌드 오류 0, 경고 0. 압축을 푼 JS 두 파일의 구문과 WebAssembly 모듈 컴파일을 확인했다. 브라우저에서의 조작 검증은 별도로 수행하지 않았다.
+- [검증 목록](https://github.com/TcDRair/KaolineUnity/releases/download/p3-r9/manifest.json) · [SHA-256](https://github.com/TcDRair/KaolineUnity/releases/download/p3-r9/SHA256SUMS.txt) · 로컬 테스트 결과 `Builds/P3/Share-20261225-102609Z-fd6b65bf63/PlayMode/results.xml`
 
 ## 단계별 확인
 
@@ -28,7 +30,7 @@
 | R8 | `3d79120` | 테스트용 2일 차의 독립 진행, 3개 댓글과 날짜·키 검증 | 51 |
 | R9 | `fd6b65b` | 기호 입력 중 버튼 재사용, 삭제 후 인덱스 및 포커스 | 52 |
 
-단계별 최종 실행에서 실패와 건너뜀은 각각 0건이다. 최종 화면은 [R9 캡처](../../Logs/Refactor-R9c/Screens) 30장과 [R0 원본](../../Builds/P3/R0-c88d1cd/OriginalScreens) 30장의 SHA-256이 모두 같았다. 답장 목록 재사용 실험은 스크롤과 버튼 색을 바꿔 제외했다. 다시 시작할 때 교체되는 화면에 포커스를 돌려주지 않도록 수정해 기존 포커스 경고가 사라졌다.
+단계별 최종 실행에서 실패와 건너뜀은 각각 0건이다. 최종 화면은 R9 캡처 30장과 R0 원본 30장의 SHA-256이 모두 같았다. 답장 목록 재사용 실험은 스크롤과 버튼 색을 바꿔 제외했다. 다시 시작할 때 교체되는 화면에 포커스를 돌려주지 않도록 수정해 기존 포커스 경고가 사라졌다.
 
 ## 성능 측정
 

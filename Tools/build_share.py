@@ -1,5 +1,6 @@
 """Build and verify one local Windows + WebGL pair. Does not publish anything."""
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -49,10 +50,22 @@ def test(editor, job):
     report = folder / "results.xml"
     root = ET.parse(report).getroot()
     cases = root.findall(".//test-case")
-    if (root.get("result") != "Passed" or len(cases) < 30
-            or any(case.get("result") != "Passed" for case in cases)
-            or sum(c.get("methodname") == "DesktopLoadsR0Save" for c in cases) != 5):
-        raise RuntimeError(f"Incomplete PlayMode or R0 compatibility checks. See {report}")
+    required = Counter({
+        "RejectsR0Save": 5,
+        "PreviousManualEveningSaveKeepsItsPair": 1,
+        "DesktopResumesDetailAndWaitsForManualEvening": 1,
+        "DesktopUsesStageClues": 3,
+        "VariableScrapsSurviveEveryPhase": 3,
+        "MenuResumesThroughCalendarAndResetCanBeCancelled": 1,
+        "SpecialRouteStartsNextDayAndOnlyIntroducesItselfOnce": 1,
+        "BadEndingStopsTheCalendarAndKeepsTheLastRecord": 1,
+        "TwentyDaysReplayToFinalRecord": 2,
+        "WindowsPointerAndKeyboardCompleteAllLayouts": 1,
+    })
+    missing = required - Counter(case.get("methodname") for case in cases)
+    if (root.get("result") != "Passed" or len(cases) < 77 or missing
+            or any(case.get("result") != "Passed" for case in cases)):
+        raise RuntimeError(f"Incomplete PlayMode checks. Missing: {dict(missing)}. See {report}")
     return {"passed": len(cases), "failed": 0, "skipped": 0, "report_sha256": digest(report)}
 
 

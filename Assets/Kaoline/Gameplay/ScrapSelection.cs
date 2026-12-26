@@ -1,35 +1,46 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace Kaoline
 {
     public enum ScrapState { Empty, Partial, Miss, Matched }
 
-    // The two visible slots belong to a run. Only StageRun may change them.
     public sealed class ScrapSelection
     {
-        public Post First { get; private set; }
-        public Post Second { get; private set; }
+        private readonly List<Post> selected = new();
+        private readonly HashSet<string> clues;
+        public IReadOnlyList<Post> Items { get; }
+        public int Required => clues.Count;
+        public int MatchCount => selected.Count(post => clues.Contains(post.id));
         public ScrapState State { get; private set; }
-        public bool Contains(Post post) => post != null && (First == post || Second == post);
-        public bool CanAdd(Post post) => post != null && Second == null && !Contains(post);
 
-        internal void SetFirst(Post post)
+        internal ScrapSelection(Trend trend)
         {
-            First = post;
-            Second = null;
-            State = post == null ? ScrapState.Empty : ScrapState.Partial;
+            clues = new HashSet<string>(trend.clueIds);
+            Items = selected.AsReadOnly();
         }
 
-        internal void SetPair(Post first, Post second, bool matched)
+        public bool Contains(Post post) => selected.Contains(post);
+        public bool CanAdd(Post post) => post != null && selected.Count < Required && !Contains(post);
+
+        internal Connection Add(Post post)
         {
-            First = first;
-            Second = second;
-            State = matched ? ScrapState.Matched : ScrapState.Miss;
+            if (!CanAdd(post)) return Connection.Invalid;
+            selected.Add(post);
+            if (selected.Count < Required)
+            {
+                State = ScrapState.Partial;
+                return Connection.Partial;
+            }
+            State = MatchCount == Required ? ScrapState.Matched : ScrapState.Miss;
+            return State == ScrapState.Matched ? Connection.Found : Connection.Miss;
         }
 
         internal bool Remove(int slot)
         {
-            if (slot == 1 && First != null) SetFirst(Second);
-            else if (slot == 2 && Second != null) SetFirst(First);
-            else return false;
+            if (slot < 1 || slot > selected.Count) return false;
+            selected.RemoveAt(slot - 1);
+            State = selected.Count == 0 ? ScrapState.Empty : ScrapState.Partial;
             return true;
         }
     }

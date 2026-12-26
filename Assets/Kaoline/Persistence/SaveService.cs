@@ -1,26 +1,89 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Kaoline
 {
     internal static class SaveService
     {
-        private const int FormatVersion = 1;
-        // Keep both original P3 keys readable. New stages have independent continue slots.
-        private const string LegacySlot = "Kaoline.P3.pudding";
-        internal static string SlotFor(StageDefinition stage) =>
-            stage.id == "pudding-pilot" ? LegacySlot : "Kaoline.stage." + stage.id;
-        private static string CompletedSlot(StageDefinition stage) => LegacySlot + "." + stage.id;
-        public static bool HasSave(StageDefinition stage) => PlayerPrefs.HasKey(SlotFor(stage));
+        private const int FormatVersion = 3;
+
+        [Serializable]
+        private sealed class PairSave
+        {
+            public string first = "", second = "", missed = "";
+        }
+
+        // v2 introduced separate stage keys. Keep using them across compatible schema changes.
+        internal static string SlotPrefix { get; set; } = "Kaoline.v2.stage.";
+        internal static string SlotFor(StageDefinition stage) => SlotPrefix + stage.id;
+        internal static string CompletedSlot(StageDefinition stage) => SlotFor(stage) + ".completed";
+        public static bool HasSave(StageDefinition stage) =>
+            PlayerPrefs.HasKey(SlotFor(stage)) || PlayerPrefs.HasKey(CompletedSlot(stage));
 
         public static bool TryLoad(StageDefinition stage, out GameSession session) =>
             TryDecode(PlayerPrefs.GetString(SlotFor(stage)), stage, out session);
 
-        public static StageRun Preview(StageDefinition stage, bool completed = false)
+        private static string SceneKey(StageDefinition stage, NightOutcome outcome) =>
+            $"{SlotFor(stage)}.scene.{outcome}";
+
+        internal static bool SceneSeen(StageDefinition stage, NightOutcome outcome) =>
+            PlayerPrefs.GetString(SceneKey(stage, outcome)) == stage.version;
+
+        internal static bool MarkSceneSeen(StageDefinition stage, NightOutcome outcome)
         {
-            var key = completed ? CompletedSlot(stage) : SlotFor(stage);
-            return TryDecode(PlayerPrefs.GetString(key), stage, out var session) ? session.Run : null;
+            try
+            {
+                PlayerPrefs.SetString(SceneKey(stage, outcome), stage.version);
+                PlayerPrefs.Save();
+                return true;
+            }
+            catch (PlayerPrefsException) { return false; }
+        }
+
+        public static void ResetProgress(StageCatalog catalog)
+        {
+            foreach (var stage in catalog.Stages)
+            {
+                PlayerPrefs.DeleteKey(SlotFor(stage));
+                PlayerPrefs.DeleteKey(CompletedSlot(stage));
+                foreach (NightOutcome outcome in Enum.GetValues(typeof(NightOutcome)))
+                    PlayerPrefs.DeleteKey(SceneKey(stage, outcome));
+            }
+            PlayerPrefs.Save();
+        }
+
+        // Replay dates in order so neither day totals nor unlocks come from user-editable counters.
+        internal static bool TryReadCalendar(StageCatalog catalog, out List<StageRun> history,
+            out GameSession current)
+        {
+            history = new();
+            current = null;
+            StageRun previous = null;
+            for (var day = catalog.Default; day != null; day = catalog.OnDay(day.day + 1))
+            {
+                string completed = CompletedSlot(day);
+                bool done = PlayerPrefs.HasKey(completed);
+                if (!done && !HasSave(day))
+                {
+                    current = new GameSession(day, previous);
+                    break;
+                }
+                if (!TryDecode(PlayerPrefs.GetString(done ? completed : SlotFor(day)), day, out var saved, previous))
+                    return false;
+                if (!saved.Run.Complete)
+                {
+                    if (done) return false;
+                    current = saved;
+                    break;
+                }
+                previous = saved.Run;
+                history.Add(previous);
+                var outcome = previous.ResolveNight(catalog);
+                if (outcome != NightOutcome.Standard && outcome != NightOutcome.Special) break;
+            }
+            return true;
         }
 
         public static bool TrySave(GameSession session)
@@ -46,9 +109,7 @@ namespace Kaoline
                 saveVersion = FormatVersion,
                 stageId = run.Stage.id,
                 version = run.Stage.version,
-                first = run.Scraps.First?.id,
-                second = run.Scraps.State == ScrapState.Matched ? run.Scraps.Second.id : null,
-                missed = run.Scraps.State == ScrapState.Miss ? run.Scraps.Second.id : null,
+                scraps = run.Scraps.Items.Select(post => post.id).ToArray(),
                 published = run.Upload != null,
                 evening = run.IsEvening,
                 symbols = run.Upload?.Symbols.Select(s => s.id).ToArray() ?? nav.Draft.ToArray(),
@@ -60,14 +121,14 @@ namespace Kaoline
             });
         }
 
-        internal static bool TryDecode(string data, StageDefinition stage, out GameSession session)
+        internal static bool TryDecode(string data, StageDefinition stage, out GameSession session, StageRun previous = null)
         {
             session = null;
             if (string.IsNullOrEmpty(data)) return false;
             StageSaveData save;
             try { save = JsonUtility.FromJson<StageSaveData>(data); }
             catch (ArgumentException) { return false; }
-            if (save == null || save.saveVersion < 0 || save.saveVersion > FormatVersion ||
+            if (save == null || (save.saveVersion != FormatVersion && save.saveVersion != 2) ||
                 save.stageId != stage.id || save.version != stage.version ||
                 save.symbols == null || save.symbols.Length > StageDefinition.UploadLimit ||
                 save.symbols.Any(id => stage.FindFace(id) == null) ||
@@ -76,13 +137,22 @@ namespace Kaoline
 
             var letter = stage.FindLetter(save.selectedLetter);
             if (letter == null) return false;
-            var restored = new StageRun(stage);
+            var restored = new StageRun(stage, previous);
             var reader = new ReaderNavigation(letter);
-            if (!string.IsNullOrEmpty(save.first) && !restored.SelectFirst(save.first)) return false;
-            if (!string.IsNullOrEmpty(save.second) && restored.AttachScrap(save.second) != Connection.Found)
-                return false;
-            if (!string.IsNullOrEmpty(save.missed) && restored.AttachScrap(save.missed) != Connection.Miss)
-                return false;
+            if (save.saveVersion == 2)
+            {
+                var pair = JsonUtility.FromJson<PairSave>(data);
+                if (restored.Scraps.Required != 2) return false;
+                if (!string.IsNullOrEmpty(pair.first) && restored.AddScrap(pair.first) != Connection.Partial) return false;
+                if (!string.IsNullOrEmpty(pair.second) && restored.AddScrap(pair.second) != Connection.Found) return false;
+                if (!string.IsNullOrEmpty(pair.missed) && restored.AddScrap(pair.missed) != Connection.Miss) return false;
+            }
+            else
+            {
+                if (save.scraps == null || save.scraps.Length > restored.Scraps.Required) return false;
+                foreach (var id in save.scraps)
+                    if (restored.AddScrap(id) == Connection.Invalid) return false;
+            }
             if (save.published)
             {
                 if (!restored.PublishSymbols(save.symbols)) return false;
@@ -97,13 +167,11 @@ namespace Kaoline
             {
                 if (restored.Reply(save.comments[i], save.replies[i]) == Judgment.None) return false;
             }
-            // Older saves only recorded the phase. Published daytime saves advance on load.
-            var page = restored.Upload != null ? Page.Letter : restored.HasDraft ? Page.Draft : Page.Feed;
-            if (save.page == nameof(Page.Feed) && !restored.CanOpenEvening) page = Page.Feed;
-            if (save.page == nameof(Page.Published) && restored.IsEvening) page = Page.Published;
+            var page = restored.IsEvening ? Page.Letter : restored.HasDraft ? Page.Draft : Page.Feed;
+            if (save.page == nameof(Page.Feed)) page = Page.Feed;
+            if (save.page == nameof(Page.Published) && restored.Upload != null) page = Page.Published;
             if (save.page == nameof(Page.Post) && stage.FindPost(save.post) != null) page = Page.Post;
             reader.Navigate(page, page == Page.Post ? stage.FindPost(save.post) : null);
-            if (restored.CanOpenEvening) restored.OpenEvening();
             session = new GameSession(restored, reader);
             return true;
         }

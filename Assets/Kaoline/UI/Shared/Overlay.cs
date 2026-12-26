@@ -36,6 +36,7 @@ namespace Kaoline
             });
             overlay.RegisterCallback<NavigationMoveEvent>(evt =>
             {
+                if (evt.target is SliderInt) return;
                 var buttons = dialog.Query<Button>().ToList();
                 if (buttons.Count < 2)
                     return;

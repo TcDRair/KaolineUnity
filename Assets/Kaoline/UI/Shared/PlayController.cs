@@ -5,7 +5,7 @@ namespace Kaoline
 {
     internal abstract class PlayController
     {
-        protected readonly StageDefinition stage;
+        protected StageDefinition stage { get; private set; }
         protected readonly StageArt art = new();
         protected readonly FacePicker picker;
         protected readonly Overlay overlay;
@@ -31,6 +31,7 @@ namespace Kaoline
         protected void Begin(GameSession restored = null)
         {
             session = restored ?? new GameSession(stage);
+            stage = session.Run.Stage;
             record = new PlayRecord(BuildId, stage.id);
             record.Add(restored == null ? "start" : "load", stage.rules);
         }

@@ -64,7 +64,9 @@ namespace Kaoline
     [Serializable]
     public sealed class Trend
     {
-        public string title, basePost, attachedPost, response, responseWords;
+        public string title, response, responseWords;
+        // The first clue supplies the image, independent of the player's selection order.
+        public string[] clueIds;
         public string[] accepted;
     }
 

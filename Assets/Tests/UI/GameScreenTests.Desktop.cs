@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -8,6 +9,18 @@ namespace Kaoline.Tests
 {
     public sealed partial class GameScreenTests
     {
+        private IEnumerator EnterEvening()
+        {
+            Assert.That(root.Q("letter-F101"), Is.Null);
+            Assert.That(root.Q("open-evening"), Is.Null);
+            var feed = root.Q<ScrollView>("timeline");
+            Assert.That(feed.ElementAt(feed.childCount - 1).name, Is.EqualTo("published-post"));
+            yield return new WaitForSecondsRealtime(1.1f);
+            Assert.That(root.Q<Label>("upload-change").text, Is.EqualTo("팔로워 +" + root.Q<Label>("followers").text));
+            Assert.That(feed.contentViewport.worldBound.Overlaps(root.Q("published-post").worldBound), Is.True);
+            Press("open-evening");
+        }
+
         private static IEnumerator DragWindow(VisualElement handle, Vector2 delta)
         {
             var start = handle.worldBound.center;
@@ -61,6 +74,235 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
+        public IEnumerator TitleOptionsApplyAndReopen()
+        {
+            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var original = panel.referenceResolution;
+            var volume = PlayerPrefs.GetFloat(SettingsView.VolumeKey, -1f);
+            var wide = PlayerPrefs.GetInt(SettingsView.WideKey, -1);
+            try
+            {
+                Press("title-settings");
+                root.Q<SliderInt>("volume").value = 37;
+                Press("aspect");
+                Press("menu-close");
+                yield return null;
+                Assert.That(AudioListener.volume, Is.EqualTo(.37f).Within(.001f));
+                Assert.That(panel.referenceResolution.x, Is.EqualTo(original.x == 1440 ? 1920 : 1440));
+                Assert.That(PlayerPrefs.GetFloat(SettingsView.VolumeKey), Is.EqualTo(.37f).Within(.001f));
+                Assert.That(PlayerPrefs.GetInt(SettingsView.WideKey), Is.EqualTo(original.x == 1440 ? 1 : 0));
+                Press("title-settings");
+                Assert.That(root.Q<SliderInt>("volume").value, Is.EqualTo(37));
+                Press("menu-close");
+            }
+            finally
+            {
+                if (volume < 0) PlayerPrefs.DeleteKey(SettingsView.VolumeKey);
+                else PlayerPrefs.SetFloat(SettingsView.VolumeKey, volume);
+                if (wide < 0) PlayerPrefs.DeleteKey(SettingsView.WideKey);
+                else PlayerPrefs.SetInt(SettingsView.WideKey, wide);
+                SettingsView.Apply(panel);
+                PlayerPrefs.Save();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MenuResumesThroughCalendarAndResetCanBeCancelled()
+        {
+            Assert.That(root.Q<Button>("load-game").enabledSelf, Is.False);
+            Press("title-settings");
+            Assert.That(root.Q("volume"), Is.Not.Null);
+            Assert.That(root.Q("aspect"), Is.Not.Null);
+            Assert.That(root.Q("save-game"), Is.Null);
+            Press("menu-close");
+            Press("start-run");
+            Press("play-day");
+            Press("connect-PT104");
+            Press("start-menu");
+            Press("continue-game");
+            Assert.That(root.Q("stage-screen"), Is.Not.Null);
+            Press("play-day");
+            Assert.That(root.Q("remove-scrap-1"), Is.Not.Null);
+            Press("start-menu");
+            Press("new-game");
+            var before = PlayerPrefs.GetString(slot);
+            Press("play-day");
+            Press("dialog-cancel");
+            Press("back-calendar");
+            Assert.That(PlayerPrefs.GetString(slot), Is.EqualTo(before));
+            Press("load-game");
+            Assert.That(root.Q("stage-screen"), Is.Not.Null);
+            Press("play-day");
+            Assert.That(root.Q("remove-scrap-1"), Is.Not.Null);
+            yield return null;
+        }
+
+        private static StageCatalog RouteCatalog(params int[] changes)
+        {
+            var catalog = StageCatalog.Load();
+            var stages = changes.Select((delta, index) =>
+            {
+                var stage = StageDefinition.Load();
+                if (index > 0) stage.id = "route-day-" + (index + 1);
+                stage.day = stage.order = index + 1;
+                stage.rewards.upload.suspicion = delta;
+                stage.rewards.superReply.suspicion = 0;
+                return stage;
+            }).ToArray();
+            catalog.Initialize(stages);
+            return catalog;
+        }
+
+        private static void SaveNight(StageCatalog catalog, bool leaveLast = false)
+        {
+            Assert.That(SaveService.TryReadCalendar(catalog, out _, out var session), Is.True);
+            var day = session.Run;
+            foreach (var id in day.Stage.trend.clueIds) day.AddScrap(id);
+            day.PublishSymbols(new string[0]);
+            day.OpenEvening();
+            session.Reader.Navigate(Page.Letter);
+            foreach (var letter in day.Stage.letters.Take(day.Stage.letters.Length - (leaveLast ? 1 : 0)))
+                day.Reply(letter.id, letter.best[0]);
+            Assert.That(SaveService.TrySave(session), Is.True);
+        }
+
+        private void OpenSavedCalendar(StageCatalog catalog)
+        {
+            root.Clear();
+            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show();
+            Press("load-game");
+        }
+
+        [UnityTest]
+        public IEnumerator SpecialRouteStartsNextDayAndOnlyIntroducesItselfOnce()
+        {
+            var catalog = RouteCatalog(49, 1, -1, 1, 0);
+            try
+            {
+                foreach (int day in new[] { 1, 2, 3, 4 })
+                {
+                    SaveNight(catalog);
+                    OpenSavedCalendar(catalog);
+                    if (day == 2)
+                    {
+                        Assert.That(root.Q("route-intro"), Is.Not.Null);
+                        Press("scene-next");
+                        Press("scene-next");
+                        Press("back-calendar");
+                        Press("load-game");
+                    }
+                    Assert.That(root.Q("route-intro"), Is.Null);
+                    Press("play-day");
+                    Assert.That(root.Q("desktop").ClassListContains("special-route"), Is.EqualTo(day % 2 == 0));
+                    yield return null;
+                }
+                SaveService.ResetProgress(catalog);
+                Assert.That(SaveService.SceneSeen(catalog.OnDay(2), NightOutcome.Special), Is.False);
+            }
+            finally { SaveService.ResetProgress(catalog); }
+        }
+
+        private static readonly int[] FinalGoals = { 2300, 2301 };
+
+        [UnityTest]
+        public IEnumerator TwentyDaysReplayToFinalRecord([ValueSource(nameof(FinalGoals))] int goal)
+        {
+            var catalog = RouteCatalog(new int[20]);
+            catalog.followerGoal = goal;
+            try
+            {
+                for (int i = 0; i < 20; i++) SaveNight(catalog);
+                OpenSavedCalendar(catalog);
+                yield return null;
+                yield return null;
+                string title = goal == 2300 ? "굿 엔딩" : "노멀 엔딩";
+                Assert.That(root.Q<Label>("night-title").text, Is.EqualTo(title));
+                Assert.That(root.Q("reply-verdict"), Is.Not.Null);
+                Assert.That(root.Q("desktop").worldBound.Contains(root.Q("scene-next").worldBound.center), Is.True);
+                Press("scene-next");
+                Assert.That(root.Q<Label>("ending-record").text, Is.EqualTo(title));
+                Assert.That(root.Query(className: "day-thumb").ToList().Count, Is.EqualTo(20));
+                Assert.That(root.Q("play-day").enabledSelf, Is.False);
+                Press("day-1");
+                Assert.That(root.Q("ending-record"), Is.Null);
+                Press("day-20");
+                Assert.That(root.Q<Label>(className: "stat-copy").text, Does.Contain("2185 → 2300"));
+            }
+            finally { SaveService.ResetProgress(catalog); }
+        }
+
+        [UnityTest]
+        public IEnumerator BadEndingStopsTheCalendarAndKeepsTheLastRecord()
+        {
+            var catalog = RouteCatalog(100, 0);
+            try
+            {
+                SaveNight(catalog, true);
+                OpenSavedCalendar(catalog);
+                Press("play-day");
+                var last = catalog.Default.letters.Last();
+                Press("letter-" + last.id);
+                Press("face-" + last.best[0]);
+                Press("submit-face");
+                yield return null;
+                Assert.That(root.Q<Label>("night-title").text, Is.EqualTo("배드 엔딩"));
+                Press("scene-next");
+                Assert.That(root.Q("day-2"), Is.Null);
+                Assert.That(root.Q("play-day").enabledSelf, Is.False);
+                Press("back-calendar");
+                Press("load-game");
+                Assert.That(root.Q("ending-screen"), Is.Null);
+                Assert.That(root.Q<Label>("ending-record").text, Is.EqualTo("배드 엔딩"));
+            }
+            finally { SaveService.ResetProgress(catalog); }
+        }
+
+        [UnityTest]
+        public IEnumerator ReviewingYesterdayKeepsTodaysProgress()
+        {
+            var catalog = StageCatalog.Load();
+            var first = catalog.Default;
+            var second = StageDefinition.Load();
+            second.id = "calendar-day-two";
+            second.day = 2;
+            second.order++;
+            catalog.Initialize(new[] { first, second });
+            try
+            {
+                var yesterday = new GameSession(first);
+                foreach (var id in first.trend.clueIds) yesterday.Run.AddScrap(id);
+                yesterday.Run.PublishSymbols(new[] { "LOVE" });
+                yesterday.Run.OpenEvening();
+                foreach (var letter in first.letters) yesterday.Run.Reply(letter.id, letter.best[0]);
+                Assert.That(SaveService.TrySave(yesterday), Is.True);
+                Assert.That(SaveService.TryReadCalendar(catalog, out var history, out var today), Is.True);
+                Assert.That(history.Count, Is.EqualTo(1));
+                Assert.That(today.Run.Stage, Is.SameAs(second));
+                today.Run.AddScrap("PT104");
+                Assert.That(SaveService.TrySave(today), Is.True);
+                var key = SaveService.SlotFor(second);
+                var before = PlayerPrefs.GetString(key);
+                root.Clear();
+                new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show();
+                Press("load-game");
+                Press("day-1");
+                Assert.That(root.Q("play-day").enabledSelf, Is.False);
+                Assert.That(root.Q(className: "day-art"), Is.Not.Null);
+                Assert.That(root.Q<Label>(className: "stat-copy").text, Does.Contain($"0 → {yesterday.Run.Followers}"));
+                Press("day-2");
+                Assert.That(root.Q("play-day").enabledSelf, Is.True);
+                Assert.That(root.Q<Label>(className: "stat-copy").text,
+                    Does.Contain($"{yesterday.Run.Followers} → {yesterday.Run.Followers}"));
+                Press("play-day");
+                Assert.That(root.Q("remove-scrap-1"), Is.Not.Null);
+                Assert.That(root.Q<Label>("followers").text, Is.EqualTo(yesterday.Run.Followers.ToString()));
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo(before));
+                yield return null;
+            }
+            finally { SaveService.ResetProgress(catalog); }
+        }
+
+        [UnityTest]
         public IEnumerator DesktopWindowsMoveStackAndRespectTaskbar()
         {
             Press("start-run");
@@ -80,10 +322,63 @@ namespace Kaoline.Tests
             Press("start-menu");
             yield return null;
             Assert.That(app.enabledInHierarchy, Is.False);
+            Press("game-settings");
             Press("reset-windows");
             yield return null;
             Assert.That(profile.layout, Is.EqualTo(original));
             Assert.That(app.enabledInHierarchy, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator DesktopRestoresWindowsAndPreservesDraft()
+        {
+            Press("start-run");
+            Press("play-day");
+            yield return null;
+            yield return null;
+            Assert.That(root.Q("puzzle").worldBound.Overlaps(root.Q("app").worldBound), Is.True);
+            Assert.That(root.Q("scrap-help"), Is.Not.Null);
+            Assert.That(root.Q("followers-ratio"), Is.Null);
+            Assert.That(root.Q<Label>("suspicion-ratio").text, Is.EqualTo("0%"));
+            foreach (var id in new[] { "profile", "status" })
+            {
+                Press(id + "-close-window");
+                Assert.That(root.Q(id).style.display.value, Is.EqualTo(DisplayStyle.None));
+                Press("show-" + id);
+                Assert.That(root.Q(id).style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            }
+            Press("connect-PT104");
+            Press("connect-PT101");
+            Press("dialog-ok");
+            Press("face-LOVE");
+            Press("editor-minimize");
+            Press("sns");
+            Press("show-editor");
+            Assert.That(root.Q("symbols").childCount, Is.EqualTo(1));
+            Assert.That(root.Q("editor").style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(root.Q("app").style.display.value, Is.EqualTo(DisplayStyle.Flex));
+        }
+
+        [UnityTest]
+        public IEnumerator DesktopUsesConfiguredGoalWithoutShowingThresholds()
+        {
+            var catalog = StageCatalog.Load();
+            catalog.followerGoal = 200;
+            root.Clear();
+            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show();
+            Press("start-run");
+            Press("play-day");
+            Press("connect-PT104");
+            Press("connect-PT101");
+            Press("dialog-ok");
+            Press("submit-face");
+            yield return null;
+            yield return null;
+            var ratio = root.Q<Label>("followers-ratio");
+            Assert.That(ratio.text, Is.EqualTo("20%"));
+            Assert.That(root.Q("status").worldBound.Contains(ratio.worldBound.center), Is.True);
+            Assert.That(root.Q("heart-day").style.top.value.value, Is.EqualTo(80).Within(.01));
+            Assert.That(root.Q("taskbar").worldBound.Contains(root.Q("sns").worldBound.center), Is.True);
         }
 
         [UnityTest]
@@ -107,7 +402,7 @@ namespace Kaoline.Tests
             var puzzle = root.Q("puzzle");
             yield return DragWindow(puzzle.Q(className: "window-bar"), new Vector2(-50, 10));
             Assert.That(puzzle.style.width.value.value, Is.EqualTo(292));
-            Assert.That(puzzle.layout.x, Is.EqualTo(1080).Within(1));
+            Assert.That(puzzle.layout.x, Is.EqualTo(960).Within(1));
             Press("maximize");
             Press("minimize");
             Press("sns");
@@ -117,141 +412,168 @@ namespace Kaoline.Tests
             Press("connect-PT101");
             Press("dialog-ok");
             yield return null;
-            Assert.That(grip.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-            yield return DragWindow(root.Q("app-bar"), new Vector2(-100, 0));
-            var draft = app.layout;
+            var editor = root.Q("editor");
+            Assert.That(editor.Q("resize"), Is.Null);
+            Assert.That(app.layout, Is.EqualTo(resized));
+            yield return DragWindow(root.Q("editor-bar"), new Vector2(-100, 0));
+            var draft = editor.layout;
             Assert.That(draft.x, Is.EqualTo(208).Within(1));
             Press("back-to-feed");
             yield return null;
             Assert.That(app.layout, Is.EqualTo(resized));
             Press("open-draft");
             yield return null;
-            Assert.That(app.layout, Is.EqualTo(draft));
+            Assert.That(editor.layout, Is.EqualTo(draft));
             Press("submit-face");
+            yield return EnterEvening();
             yield return null;
-            Assert.That(grip.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-            Assert.That(app.layout.x, Is.EqualTo(308).Within(1));
+            Assert.That(editor.layout.x, Is.EqualTo(308).Within(1));
+            Assert.That(app.layout, Is.EqualTo(resized));
         }
 
         [UnityTest]
         public IEnumerator DesktopRestoresDraftAndRejectsBadSave()
         {
-            const string slot = "Kaoline.P3.pudding";
-            bool hadSave = PlayerPrefs.HasKey(slot);
-            string prior = PlayerPrefs.GetString(slot);
-            try
-            {
-                Press("start-run");
-                Press("play-day");
-                Press("connect-PT101");
-                Press("connect-PT104");
-                Press("dialog-ok");
-                Press("face-LOVE");
-                Press("face-PUDDING");
-                Press("start-menu");
-                Press("save-game");
-                Press("dialog-ok");
-                Press("start-menu");
-                Press("to-title");
-                Press("dialog-ok");
-                string save = PlayerPrefs.GetString(slot);
-                PlayerPrefs.SetString(slot, save.Replace("PUDDING", "INVALID"));
-                Press("load-game");
-                Assert.That(root.Q("dialog-overlay"), Is.Not.Null);
-                Press("dialog-ok");
-                PlayerPrefs.SetString(slot, save);
-                Press("load-game");
-                yield return null;
-                Assert.That(root.Q("symbols").childCount, Is.EqualTo(2));
-                Press("remove-1");
-                Press("remove-0");
-                Press("submit-face");
-                Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
-                Press("letter-F101");
-                Press("face-ANGRY");
-                Press("submit-face");
-                yield return null;
-                Assert.That(root.Q<Label>("eye-key").text, Is.EqualTo("의심도 5"));
-                Assert.That(root.Q("eye-night").style.top.value.value, Is.EqualTo(95).Within(.01));
-                Assert.That(root.Q("heart-night").style.top.value.value, Is.EqualTo(20).Within(.01));
-                Assert.That(root.Q("heart-day").style.top.value.value, Is.EqualTo(0).Within(.01));
-                Assert.That(root.Q(className: "fan-response").parent.ClassListContains("byline"), Is.False);
-            }
-            finally
-            {
-                if (hadSave) PlayerPrefs.SetString(slot, prior);
-                else PlayerPrefs.DeleteKey(slot);
-                PlayerPrefs.Save();
-            }
+            Press("start-run");
+            Press("play-day");
+            Press("connect-PT101");
+            Press("connect-PT104");
+            Press("dialog-ok");
+            Press("face-LOVE");
+            Press("face-PUDDING");
+            Press("start-menu");
+            Press("game-settings");
+            Press("save-game");
+            Press("dialog-ok");
+            Press("start-menu");
+            Press("to-title");
+            Press("dialog-ok");
+            string save = PlayerPrefs.GetString(slot);
+            PlayerPrefs.SetString(slot, save.Replace("PUDDING", "INVALID"));
+            Press("load-game");
+            Assert.That(root.Q("dialog-overlay"), Is.Not.Null);
+            Press("dialog-ok");
+            PlayerPrefs.SetString(slot, save);
+            Press("load-game");
+            Press("play-day");
+            yield return null;
+            Assert.That(root.Q("symbols").childCount, Is.EqualTo(2));
+            Press("remove-1");
+            Press("remove-0");
+            Press("submit-face");
+            Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
+            yield return EnterEvening();
+            Press("letter-F101");
+            Press("face-ANGRY");
+            Press("submit-face");
+            yield return null;
+            Assert.That(root.Q<Label>("eye-key").text, Is.EqualTo("의심도 5"));
+            Assert.That(root.Q<Label>("suspicion-ratio").text, Is.EqualTo("5%"));
+            Assert.That(root.Q("eye-night").style.top.value.value, Is.EqualTo(95).Within(.01));
+            Assert.That(root.Q("heart-night").style.top.value.value, Is.EqualTo(20).Within(.01));
+            Assert.That(root.Q("heart-day").style.top.value.value, Is.EqualTo(0).Within(.01));
+            Assert.That(root.Q(className: "fan-response").parent.ClassListContains("byline"), Is.False);
         }
 
         [UnityTest]
-        public IEnumerator DesktopResumesDetailAndMigratesPublishedDay()
+        public IEnumerator DesktopResumesDetailAndWaitsForManualEvening()
         {
-            const string slot = "Kaoline.P3.pudding";
-            bool hadSave = PlayerPrefs.HasKey(slot);
-            string prior = PlayerPrefs.GetString(slot);
-            try
+            Press("start-run");
+            Press("play-day");
+            Assert.That(root.Q("detail-PT101"), Is.Null);
+            yield return null;
+            var author = root.Q("post-PT101").Q("author");
+            root.Q<ScrollView>("timeline").ScrollTo(author);
+            yield return null;
+            var center = author.worldBound.center;
+            var target = root.panel.Pick(center);
+            Assert.That(root.Q("post-PT101").Contains(target), Is.True);
+            var mouse = new Event { type = EventType.MouseDown, button = 0, mousePosition = center };
+            using (var down = PointerDownEvent.GetPooled(mouse))
             {
-                Press("start-run");
-                Press("play-day");
-                Assert.That(root.Q("detail-PT101"), Is.Null);
-                yield return null;
-                var author = root.Q("post-PT101").Q("author");
-                root.Q<ScrollView>("timeline").ScrollTo(author);
-                yield return null;
-                var center = author.worldBound.center;
-                var target = root.panel.Pick(center);
-                Assert.That(root.Q("post-PT101").Contains(target), Is.True);
-                var mouse = new Event { type = EventType.MouseDown, button = 0, mousePosition = center };
-                using (var down = PointerDownEvent.GetPooled(mouse))
-                {
-                    down.target = target;
-                    target.SendEvent(down);
-                }
-                yield return null;
-                mouse.type = EventType.MouseUp;
-                using (var up = PointerUpEvent.GetPooled(mouse))
-                {
-                    up.target = target;
-                    target.SendEvent(up);
-                }
-                yield return null;
-                Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
-                SaveAndExit();
-                Press("load-game");
-                Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
-                Press("start-connection");
-                Press("connect-PT104");
-                Press("dialog-ok");
-                Press("submit-face");
-                SaveAndExit();
-                string saved = PlayerPrefs.GetString(slot);
-                string legacy = saved.Replace("\"evening\":true", "\"evening\":false")
-                    .Replace("\"page\":\"Letter\"", "\"page\":\"\"");
-                Assert.That(legacy, Is.Not.EqualTo(saved));
-                PlayerPrefs.SetString(slot, legacy);
-                Press("load-game");
-                yield return null;
-                Assert.That(root.Q("letter-F101"), Is.Not.Null);
-                Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
+                down.target = target;
+                target.SendEvent(down);
             }
-            finally
+            yield return null;
+            mouse.type = EventType.MouseUp;
+            using (var up = PointerUpEvent.GetPooled(mouse))
             {
-                if (hadSave) PlayerPrefs.SetString(slot, prior);
-                else PlayerPrefs.DeleteKey(slot);
-                PlayerPrefs.Save();
+                up.target = target;
+                target.SendEvent(up);
             }
+            yield return null;
+            Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
+            SaveAndExit();
+            Press("load-game");
+            Press("play-day");
+            Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
+            Press("start-connection");
+            Press("connect-PT104");
+            Press("dialog-ok");
+            Press("submit-face");
+            Press("start-menu");
+            Press("to-title");
+            Press("dialog-ok");
+            Press("load-game");
+            Press("play-day");
+            yield return null;
+            Assert.That(root.Q("letter-F101"), Is.Null);
+            Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
+            Press("published-post");
+            Assert.That(root.Q("view-thread"), Is.Null);
+            Press("back-to-feed");
+            Press("open-evening");
+            Assert.That(SaveService.TryLoad(StageDefinition.Load(), out var loaded), Is.True);
+            Assert.That(loaded.Run.IsEvening, Is.True);
+            Assert.That(root.Q("letter-F101"), Is.Not.Null);
+            Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
 
             void SaveAndExit()
             {
                 Press("start-menu");
+                Press("game-settings");
                 Press("save-game");
                 Press("dialog-ok");
                 Press("start-menu");
                 Press("to-title");
                 Press("dialog-ok");
             }
+        }
+
+        private static readonly int[] ClueCounts = { 1, 3, 6 };
+
+        [UnityTest]
+        public IEnumerator DesktopUsesStageClues([ValueSource(nameof(ClueCounts))] int count)
+        {
+            var catalog = StageCatalog.Load();
+            var stage = catalog.Default;
+            stage.trend.clueIds = stage.posts.Take(count).Select(p => p.id).ToArray();
+            catalog.Initialize(catalog.Stages);
+            root.Clear();
+            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show();
+            Assert.That(root.Q("comparison-mode"), Is.Null);
+            Press("start-run");
+            Press("play-day");
+            yield return null;
+            Assert.That(root.Query(className: "scrap-slot").ToList().Count, Is.EqualTo(count));
+            Assert.That(root.Q<Label>("puzzle-result").text, Is.EqualTo($"0 / {count}"));
+            foreach (var id in stage.trend.clueIds.Reverse()) Press("connect-" + id);
+            Assert.That(root.Q("dialog-ok"), Is.Not.Null);
+            Press("dialog-ok");
+            Assert.That(root.Q("submit-face"), Is.Not.Null);
+            Press("back-to-feed");
+            for (int i = 0; i < 4; i++) yield return null;
+            var slots = root.Q<ScrollView>("scrap-slots");
+            Assert.That(slots.contentViewport.worldBound.Overlaps(root.Q("scrap-" + count).worldBound), Is.True);
+            int remove = count == 1 ? 1 : 2;
+            Press("remove-scrap-" + remove);
+            Assert.That(root.Q<Label>("puzzle-result").text, Is.EqualTo($"{count - 1} / {count}"));
+            Assert.That(root.Q("remove-scrap-" + count), Is.Null);
+            var removed = stage.trend.clueIds[count - remove];
+            Assert.That(root.Q("connect-" + removed).enabledSelf, Is.True);
+            Press("connect-" + removed);
+            Press("dialog-ok");
+            Assert.That(root.Q("submit-face"), Is.Not.Null);
         }
 
         [UnityTest]
@@ -261,7 +583,7 @@ namespace Kaoline.Tests
             Press("play-day");
             Press("connect-PT102");
             Press("connect-PT103");
-            Assert.That(root.Q<Label>(className: "notice-copy").text, Does.Contain("두 글 모두"));
+            Assert.That(root.Q<Label>(className: "notice-copy").text, Does.Contain("관련된 글이 없어요"));
             Press("dialog-ok");
             Press("body-PT101");
             Assert.That(root.Q("attach-post").enabledSelf, Is.False);
@@ -275,9 +597,6 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator DesktopDayAndNight()
         {
-            const string slot = "Kaoline.P3.pudding";
-            bool hadSave = PlayerPrefs.HasKey(slot);
-            string old = PlayerPrefs.GetString(slot);
 #if UNITY_EDITOR
             var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
             var original = panel.targetTexture;
@@ -307,15 +626,13 @@ namespace Kaoline.Tests
                 Press("puzzle-minimize");
                 Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.None));
                 Press("show-puzzle");
-                Press("puzzle-maximize");
-                Assert.That(root.Q("puzzle").style.width.value.value, Is.EqualTo(1440));
-                Press("puzzle-maximize");
+                Assert.That(root.Q("puzzle-maximize"), Is.Null);
                 Press("puzzle-close");
                 Press("show-puzzle");
                 Assert.That(root.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.Flex));
-                Assert.That(root.Q("scrap-3").enabledSelf, Is.False);
-                Assert.That(root.Q("sns-2").enabledSelf, Is.False);
-                Assert.That(root.Q("sns-3").enabledSelf, Is.False);
+                Assert.That(root.Q("scrap-3"), Is.Null);
+                Assert.That(root.Q("sns-2"), Is.Null);
+                Assert.That(root.Q("sns-3"), Is.Null);
                 Assert.That(root.Q("calendar"), Is.Null);
                 Press("maximize");
                 Assert.That(root.Q("desktop-frame").ClassListContains("maximized"), Is.True);
@@ -339,12 +656,14 @@ namespace Kaoline.Tests
                 Assert.That(root.Q<Button>("connect-PT104").text, Is.EqualTo("선택됨"));
                 Assert.That(root.Q("connect-PT101").enabledSelf, Is.False);
                 Press("start-menu");
+                Press("game-settings");
                 Press("save-game");
                 Press("dialog-ok");
                 Press("start-menu");
                 Press("to-title");
                 Press("dialog-ok");
                 Press("load-game");
+                Press("play-day");
                 Assert.That(root.Q("connect-PT101").enabledSelf, Is.False);
                 Press("remove-scrap-2");
                 Assert.That(root.Q("connect-PT101").enabledSelf, Is.True);
@@ -364,10 +683,11 @@ namespace Kaoline.Tests
                 Assert.That(root.Q<Button>("face-LOVE").enabledSelf, Is.False);
                 yield return Frame("Full");
                 Press("submit-face");
+                yield return EnterEvening();
                 yield return Frame("NightStart");
                 Assert.That(root.Q("published-symbols").childCount, Is.EqualTo(30));
                 Assert.That(root.Q("published-body"), Is.Null);
-                Assert.That(root.Q("account").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                Assert.That(root.Q("account").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("60"));
                 Assert.That(root.Q("open-evening"), Is.Null);
                 Press("letter-F105");
@@ -399,12 +719,14 @@ namespace Kaoline.Tests
                 yield return Frame("Graph");
                 CheckResultInView();
                 Press("start-menu");
+                Press("game-settings");
                 Press("save-game");
                 Press("dialog-ok");
                 Press("start-menu");
                 Press("to-title");
                 Press("dialog-ok");
                 Press("load-game");
+                Press("play-day");
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("75"));
                 Assert.That(root.Q("face-LOVE").enabledInHierarchy, Is.False);
                 foreach (var (id, face) in new[] { ("F103", "LAUGH"), ("F104", "CHEER"), ("F102", "JOIN"), ("F101", "COMFORT") })
@@ -423,17 +745,19 @@ namespace Kaoline.Tests
                 Press("today");
                 yield return Frame("Review");
                 Assert.That(root.Q(className: "day-art"), Is.Not.Null);
+                Assert.That(root.Q("play-day").enabledSelf, Is.False);
+                Assert.That(root.Q(className: "day-thumb"), Is.Not.Null);
                 Press("back-calendar");
-                Press("today");
+                Press("load-game");
+                Assert.That(root.Q(className: "day-art"), Is.Not.Null);
+                Press("back-calendar");
+                Press("start-run");
                 Press("play-day");
                 Press("dialog-ok");
                 Assert.That(root.Q<Label>("followers").text, Is.EqualTo("0"));
             }
             finally
             {
-                if (hadSave) PlayerPrefs.SetString(slot, old);
-                else PlayerPrefs.DeleteKey(slot);
-                PlayerPrefs.Save();
 #if UNITY_EDITOR
                 panel.targetTexture = original;
                 Object.Destroy(target);
@@ -459,60 +783,11 @@ namespace Kaoline.Tests
         // Captured via the P3 sharing build's save menu. Never regenerate these from the reader under test.
         private static readonly string[] R0Saves = { "detail", "miss", "draft", "night", "reply" };
 
-        [UnityTest]
-        public IEnumerator DesktopLoadsR0Save([ValueSource(nameof(R0Saves))] string sample)
+        [Test]
+        public void RejectsR0Save([ValueSource(nameof(R0Saves))] string sample)
         {
-            const string slot = "Kaoline.P3.pudding";
             var path = System.IO.Path.Combine(Application.dataPath, "..", "Docs", "R0", "Saves", sample + ".json");
-            var data = System.IO.File.ReadAllText(path);
-            bool hadSave = PlayerPrefs.HasKey(slot);
-            string prior = PlayerPrefs.GetString(slot);
-            try
-            {
-                // Reopen the title so its Continue button sees the sample even on a clean machine.
-                Press("start-run");
-                Press("play-day");
-                PlayerPrefs.SetString(slot, data);
-                Press("start-menu");
-                Press("to-title");
-                Press("dialog-ok");
-                Press("load-game");
-                yield return null;
-                Assert.That(root.Q("dialog-overlay"), Is.Null, sample);
-                switch (sample)
-                {
-                    case "detail":
-                        Assert.That(root.Q<Label>("app-title").text, Is.EqualTo("게시물 상세"));
-                        Assert.That(root.Q("start-connection"), Is.Not.Null);
-                        break;
-                    case "miss":
-                        Assert.That(root.Q<Button>("connect-PT103").text, Is.EqualTo("선택됨"));
-                        Assert.That(root.Q("connect-PT101").enabledSelf, Is.False);
-                        Press("remove-scrap-2");
-                        Assert.That(root.Q("connect-PT101").enabledSelf, Is.True);
-                        break;
-                    case "draft":
-                        Assert.That(root.Q("symbols").childCount, Is.EqualTo(2));
-                        Press("submit-face");
-                        Assert.That(root.Q<Label>("followers").text, Is.EqualTo("60"));
-                        break;
-                    case "night":
-                        Assert.That(root.Q("letter-F101"), Is.Not.Null);
-                        Assert.That(root.Q<Label>("followers").text, Is.EqualTo("40"));
-                        break;
-                    case "reply":
-                        Assert.That(root.Q("published-symbols").childCount, Is.EqualTo(30));
-                        Assert.That(root.Q<Label>("followers").text, Is.EqualTo("75"));
-                        Assert.That(root.Q("face-LOVE").enabledInHierarchy, Is.False);
-                        break;
-                }
-            }
-            finally
-            {
-                if (hadSave) PlayerPrefs.SetString(slot, prior);
-                else PlayerPrefs.DeleteKey(slot);
-                PlayerPrefs.Save();
-            }
+            Assert.That(SaveService.TryDecode(System.IO.File.ReadAllText(path), StageDefinition.Load(), out _), Is.False);
         }
 
         [UnityTest]
@@ -532,7 +807,7 @@ namespace Kaoline.Tests
                     Capture(target, $"Desktop-{width}x{height}");
                     var rect = root.Q("desktop").worldBound;
                     Assert.That(rect.width / rect.height, Is.EqualTo(4f / 3).Within(0.005));
-                    foreach (var name in new[] { "character", "desk-stats", "history", "sns", "scrap-3", "connect-PT104" })
+                    foreach (var name in new[] { "character", "desk-stats", "history", "sns", "scrap-2", "connect-PT104" })
                     {
                         var item = root.Q(name).worldBound;
                         Assert.That(item.width, Is.GreaterThan(0), name);

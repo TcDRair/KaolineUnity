@@ -3,7 +3,7 @@
     <ui:VisualElement class="desktop-frame" name="desktop-frame">
         <ui:VisualElement class="desktop-body">
             <ui:VisualElement class="pixel-window desk-side" name="profile">
-                <ui:VisualElement class="window-bar"><ui:Label text="내 프로필" class="bar-title"/><ui:Label text="*"/></ui:VisualElement>
+                <ui:VisualElement class="window-bar"><ui:Label text="내 프로필" class="bar-title"/></ui:VisualElement>
                 <ui:Image name="character" class="desk-hero" picking-mode="Ignore" />
                 <ui:Label name="account" class="account" />
             </ui:VisualElement>
@@ -30,6 +30,12 @@
                     <ui:VisualElement picking-mode="Ignore" style="height: 12px;" />
                     <ui:VisualElement picking-mode="Ignore" style="height: 18px;" />
                 </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="pixel-window desk-app" name="editor">
+                <ui:VisualElement class="window-bar app-bar" name="editor-bar">
+                    <ui:Label class="bar-title" name="editor-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="workspace" name="editor-workspace"/>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window puzzle" name="puzzle"/>
         </ui:VisualElement>

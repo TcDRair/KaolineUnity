@@ -152,8 +152,7 @@
   ],
   "trend": {
     "title": "편의점 푸딩을 집에서 예쁘게 플레이팅",
-    "basePost": "PT101",
-    "attachedPost": "PT104",
+    "clueIds": ["PT101", "PT104"],
     "accepted": [
       "LOVE",
       "PUDDING"

@@ -70,7 +70,7 @@ namespace Kaoline
                     feed.style.display = offset > 1 ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
-            if (run.Upload != null)
+            if (!desktop && run.Upload != null)
                 Scroll.Add(PublishedCard(openPublished));
             if (showFeed)
             {
@@ -122,6 +122,7 @@ namespace Kaoline
                         links.Add(Control("", () => connect(item), "post-link", "connect-" + item.id));
                     Scroll.Add(row);
                 }
+                if (desktop && run.Upload != null) Scroll.Add(PublishedCard(openPublished));
             }
             else
             {
@@ -282,6 +283,11 @@ namespace Kaoline
             if (post.Symbols.Count > 3) symbols.Add(Text("+" + (post.Symbols.Count - 3), "meta"));
             copy.Add(symbols);
             card.Add(copy);
+            if (desktop)
+            {
+                var change = run.UploadChange;
+                card.Add(Text($"팔로워 +{change.Followers - change.OldFollowers}", "upload-change", "upload-change"));
+            }
             return card;
         }
 

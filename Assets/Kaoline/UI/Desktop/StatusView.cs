@@ -42,7 +42,7 @@ namespace Kaoline
             return line;
         }
 
-        internal static void Refresh(VisualElement root, StageArt art, StageRun run, ScoreChange change)
+        internal static void Refresh(VisualElement root, StageArt art, StageRun run, ScoreChange change, int followerGoal)
         {
             var stats = root.Q("desk-stats");
             stats.Clear();
@@ -50,16 +50,22 @@ namespace Kaoline
             {
                 var meter = Meter(title, value, name, delta, good);
                 meter.Insert(0, art.Picture("Desk/" + icon, "tiny-icon"));
+                int target = good ? followerGoal : 100;
+                if (target > 0)
+                {
+                    int percent = Mathf.RoundToInt(100f * value / target);
+                    meter.Add(Text($"{percent}%", "ratio", name + "-ratio"));
+                }
                 stats.Add(meter);
             }
             Stat("heart", "팔로워", run.Followers, "followers", change.Followers - change.OldFollowers, true);
             Stat("eye", "의심도", run.Suspicion, "suspicion", change.Suspicion - change.OldSuspicion, false);
             root.Q<Label>("heart-key").text = $"팔로워 {run.Followers}";
             root.Q<Label>("eye-key").text = $"의심도 {run.Suspicion}";
-            RefreshHistory(root, run);
+            RefreshHistory(root, run, followerGoal);
         }
 
-        private static void RefreshHistory(VisualElement root, StageRun run)
+        private static void RefreshHistory(VisualElement root, StageRun run, int followerGoal)
         {
             var chart = root.Q("history");
             chart.Clear();
@@ -70,7 +76,7 @@ namespace Kaoline
             tip.style.display = DisplayStyle.None;
             var peak = Mathf.Max(1, run.UploadChange.Followers, run.Followers);
             foreach (var id in run.ReplyOrder) peak = Mathf.Max(peak, run.ReplyChange(id).Followers);
-            AddSeries("heart", run.UploadChange.Followers, run.Followers, peak);
+            AddSeries("heart", run.UploadChange.Followers, run.Followers, followerGoal > 0 ? followerGoal : peak);
             AddSeries("eye", run.UploadChange.Suspicion, run.Suspicion, 100);
             chart.Add(tip);
 

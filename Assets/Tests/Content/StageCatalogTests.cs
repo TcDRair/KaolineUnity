@@ -30,11 +30,11 @@ namespace Kaoline.Tests
             Assert.That(catalog.Default, Is.SameAs(second));
             Assert.That(catalog.Stages[0], Is.SameAs(first));
             Assert.That(catalog.OnDay(2), Is.SameAs(second));
-            Assert.That(SaveService.SlotFor(first), Is.EqualTo("Kaoline.P3.pudding"));
+            Assert.That(SaveService.SlotFor(first), Is.Not.EqualTo("Kaoline.P3.pudding"));
             Assert.That(SaveService.SlotFor(second), Is.Not.EqualTo(SaveService.SlotFor(first)));
             var session = new GameSession(second);
             var run = session.Run;
-            run.Connect(second.trend.basePost, second.trend.attachedPost);
+            foreach (var clue in second.trend.clueIds) run.AddScrap(clue);
             run.PublishSymbols(Array.Empty<string>());
             run.OpenEvening();
             foreach (var letter in second.letters) run.Reply(letter.id, letter.best[0]);

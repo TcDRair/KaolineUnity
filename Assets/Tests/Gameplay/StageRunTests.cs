@@ -5,6 +5,37 @@ namespace Kaoline.Tests
 {
     public sealed class StageRunTests
     {
+        [TestCase(1, 49, 115, "Standard")]
+        [TestCase(1, 50, 115, "Special")]
+        [TestCase(1, 99, 115, "Special")]
+        [TestCase(1, 100, 115, "Bad")]
+        [TestCase(20, 101, 115, "Bad")]
+        [TestCase(20, 100, 115, "Bad")]
+        [TestCase(20, 99, 115, "Good")]
+        [TestCase(20, 50, 116, "Normal")]
+        [TestCase(20, 0, 0, "Unrated")]
+        public void NightResolvesOnlyAfterTheLastReply(int day, int suspicion, int goal, string expected)
+        {
+            var catalog = StageCatalog.Load();
+            catalog.followerGoal = goal;
+            var stage = catalog.Default;
+            stage.day = day;
+            // Super replies lower suspicion by five each, including the final reply.
+            stage.rewards.upload.suspicion = suspicion + stage.letters.Length * 5;
+            var run = new StageRun(stage);
+            foreach (var id in stage.trend.clueIds) run.AddScrap(id);
+            run.PublishSymbols(new string[0]);
+            run.OpenEvening();
+            foreach (var letter in stage.letters)
+            {
+                Assert.That(run.ResolveNight(catalog), Is.EqualTo(NightOutcome.InProgress));
+                run.Reply(letter.id, letter.best[0]);
+            }
+            Assert.That(run.Suspicion, Is.EqualTo(suspicion));
+            Assert.That(run.Followers, Is.EqualTo(115));
+            Assert.That(run.ResolveNight(catalog).ToString(), Is.EqualTo(expected));
+        }
+
         [TestCase("PT101", 1, "PT101", ScrapState.Matched)]
         [TestCase("PT101", 2, "PT104", ScrapState.Matched)]
         [TestCase("PT103", 1, "PT103", ScrapState.Miss)]
@@ -13,14 +44,13 @@ namespace Kaoline.Tests
         {
             var run = new StageRun(StageDefinition.Load());
             Assert.That(run.Scraps.State, Is.EqualTo(ScrapState.Empty));
-            Assert.That(run.SelectFirst("PT104"), Is.True);
-            Assert.That(run.AttachScrap("PT104"), Is.EqualTo(Connection.Invalid));
-            Assert.That(run.SelectFirst(second), Is.False);
-            run.AttachScrap(second);
+            Assert.That(run.AddScrap("PT104"), Is.EqualTo(Connection.Partial));
+            Assert.That(run.AddScrap("PT104"), Is.EqualTo(Connection.Invalid));
+            run.AddScrap(second);
             Assert.That(run.Scraps.State, Is.EqualTo(state));
-            Assert.That(run.AttachScrap("PT106"), Is.EqualTo(Connection.Invalid));
+            Assert.That(run.AddScrap("PT106"), Is.EqualTo(Connection.Invalid));
             Assert.That(run.RemoveScrap(slot), Is.True);
-            Assert.That(run.Scraps.First.id, Is.EqualTo(kept));
+            Assert.That(run.Scraps.Items[0].id, Is.EqualTo(kept));
             Assert.That(run.Scraps.State, Is.EqualTo(ScrapState.Partial));
             Assert.That(run.HasDraft, Is.False);
             Assert.That(run.RemoveScrap(2), Is.False);
@@ -32,12 +62,11 @@ namespace Kaoline.Tests
         public void PublishedScrapsCannotChange()
         {
             var run = new StageRun(StageDefinition.Load());
-            run.SelectFirst("PT101");
-            Assert.That(run.AttachScrap("PT104"), Is.EqualTo(Connection.Found));
+            run.AddScrap("PT101");
+            Assert.That(run.AddScrap("PT104"), Is.EqualTo(Connection.Found));
             Assert.That(run.PublishSymbols(new string[0]), Is.True);
             Assert.That(run.RemoveScrap(1), Is.False);
-            Assert.That(run.AttachScrap("PT103"), Is.EqualTo(Connection.Invalid));
-            Assert.That(run.SelectFirst("PT103"), Is.False);
+            Assert.That(run.AddScrap("PT103"), Is.EqualTo(Connection.Invalid));
         }
 
         [Test]

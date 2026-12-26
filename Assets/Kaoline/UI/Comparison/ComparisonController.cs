@@ -405,7 +405,7 @@ namespace Kaoline
         {
             var trend = stage.trend;
             content.AddToClassList("draft");
-            var sources = Pair(run.Scraps.First, run.Scraps.Second);
+            var sources = Pair(run.Scraps.Items[0], run.Scraps.Items[1]);
             var toggle = Control("근거 두 글 접기", null, "source-toggle", "toggle-sources");
             toggle.clicked += () =>
             {

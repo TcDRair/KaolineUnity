@@ -7,19 +7,18 @@ namespace Kaoline
     internal sealed class DesktopWindows
     {
         private readonly VisualElement frame, area, app, grip;
-        private readonly Button maximize;
         private readonly Rect[] positions = new Rect[3];
         private int mode;
-        private bool expanded, puzzleExpanded;
-        private Rect puzzleBounds;
-        private bool Maximized => mode == 0 && expanded;
+        private bool expanded;
+        private readonly VisualElement editor;
+        private bool Maximized => expanded;
 
         public DesktopWindows(VisualElement frame)
         {
             this.frame = frame;
             area = frame.Q(className: "desktop-body");
             app = frame.Q("app");
-            maximize = app.Q<Button>("maximize");
+            editor = frame.Q("editor");
             grip = app.Q("resize");
             grip.tooltip = "드래그하여 창 크기 조절";
             foreach (var window in area.Children()) Register(window);
@@ -31,33 +30,35 @@ namespace Kaoline
             expanded = false;
             Place(area.Q("profile"), new Rect(18, 118, 274, 393));
             Place(area.Q("status"), new Rect(18, 524, 274, 365));
-            puzzleExpanded = false;
-            Place(area.Q("puzzle"), new Rect(1130, 131, 292, 754));
+            foreach (var window in area.Children()) window.style.display = DisplayStyle.Flex;
+            Place(area.Q("puzzle"), new Rect(1010, 131, 292, 754));
             positions[0] = new Rect(308, 19, 806, 979);
             positions[1] = positions[2] = new Rect(308, 19, 1114, 979);
+            Place(editor, positions[mode == 2 ? 2 : 1]);
+            area.Q("puzzle").BringToFront();
             Apply();
         }
 
         public void Show(bool draft, bool replies)
         {
             int next = draft ? 1 : replies ? 2 : 0;
-            if (next == mode) return;
+            if (next != mode && next != 0)
+            {
+                Place(editor, positions[next]);
+                Restore(editor);
+            }
+            if (next == 0) editor.style.display = DisplayStyle.None;
             mode = next;
-            app.BringToFront();
-            Apply();
         }
 
-        public void TogglePuzzle()
+        public static void Restore(VisualElement window)
         {
-            var puzzle = area.Q("puzzle");
-            if (!puzzleExpanded) puzzleBounds = puzzle.layout;
-            puzzleExpanded = !puzzleExpanded;
-            Place(puzzle, puzzleExpanded ? new Rect(0, 0, 1440, 1016) : puzzleBounds);
+            window.style.display = DisplayStyle.Flex;
+            window.BringToFront();
         }
 
         public void ToggleSize()
         {
-            if (mode != 0) return;
             expanded = !expanded;
             app.BringToFront();
             Apply();
@@ -66,9 +67,8 @@ namespace Kaoline
         private void Apply()
         {
             frame.EnableInClassList("maximized", Maximized);
-            maximize.style.display = mode == 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            grip.style.display = mode == 0 && !expanded ? DisplayStyle.Flex : DisplayStyle.None;
-            Place(app, Maximized ? new Rect(0, 0, 1440, 1016) : positions[mode]);
+            grip.style.display = !expanded ? DisplayStyle.Flex : DisplayStyle.None;
+            Place(app, Maximized ? new Rect(0, 0, 1440, 1016) : positions[0]);
         }
 
         private static void Place(VisualElement window, Rect rect)
@@ -89,7 +89,7 @@ namespace Kaoline
             {
                 if (evt.button != 0 || pointer >= 0 || !window.enabledInHierarchy) return;
                 window.BringToFront();
-                if ((window == app && Maximized) || (window.name == "puzzle" && puzzleExpanded)) return;
+                if (window == app && Maximized) return;
                 var target = evt.target as VisualElement;
                 resize = target == grip;
                 if (!resize)
@@ -126,7 +126,8 @@ namespace Kaoline
                     rect.x = Mathf.Clamp(rect.x + delta.x, 0, size.x - rect.width);
                     rect.y = Mathf.Clamp(rect.y + delta.y, 0, size.y - rect.height);
                 }
-                if (window == app) positions[mode] = rect;
+                if (window == app) positions[0] = rect;
+                if (window == editor) positions[mode] = rect;
                 Place(window, rect);
                 evt.StopPropagation();
             });

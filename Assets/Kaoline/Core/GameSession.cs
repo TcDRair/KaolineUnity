@@ -6,8 +6,8 @@ namespace Kaoline
         public StageRun Run { get; }
         public ReaderNavigation Reader { get; }
 
-        public GameSession(StageDefinition stage)
-            : this(new StageRun(stage), new ReaderNavigation(stage.letters[0])) { }
+        public GameSession(StageDefinition stage, StageRun previous = null)
+            : this(new StageRun(stage, previous), new ReaderNavigation(stage.letters[0])) { }
 
         internal GameSession(StageRun run, ReaderNavigation reader)
         {

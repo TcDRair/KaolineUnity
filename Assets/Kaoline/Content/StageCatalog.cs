@@ -9,6 +9,7 @@ namespace Kaoline
     public sealed class StageCatalog
     {
         public int calendarDays;
+        public int followerGoal; // Zero means the campaign target is still unset.
         public string primary;
         public string[] resources;
         public StageDefinition[] Stages { get; private set; }
@@ -43,6 +44,7 @@ namespace Kaoline
 
         internal void Initialize(IEnumerable<StageDefinition> definitions)
         {
+            if (followerGoal < 0) throw new FormatException("StageList.followerGoal은 음수일 수 없습니다.");
             if (calendarDays <= 0)
                 throw new FormatException("StageList.calendarDays에 진행 일수를 지정하세요.");
             var words = Read<WordIndex>("WordIndex");

@@ -4,7 +4,8 @@ using System.Linq;
 
 namespace Kaoline
 {
-    public enum Connection { Invalid, Found, Miss }
+    public enum Connection { Invalid, Partial, Found, Miss }
+    internal enum NightOutcome { InProgress, Standard, Special, Bad, Good, Normal, Unrated }
     public enum Judgment { None, Super, Good, Wrong }
 
     // The conversation belongs to this upload. Letter.link still refers to the fan's related post.
@@ -15,14 +16,14 @@ namespace Kaoline
         public readonly IReadOnlyList<Post> Sources;
         public readonly IReadOnlyList<Letter> Comments;
 
-        internal Publication(StageDefinition stage, Post first, Post second, Face[] symbols)
+        internal Publication(StageDefinition stage, IReadOnlyList<Post> sources, Face[] symbols)
         {
             Author = stage.account;
             Time = stage.uploadTime;
             Body = stage.trend.title;
-            Media = stage.FindPost(stage.trend.basePost).media;
+            Media = stage.FindPost(stage.trend.clueIds[0]).media;
             Symbols = Array.AsReadOnly(symbols);
-            Sources = Array.AsReadOnly(new[] { first, second });
+            Sources = Array.AsReadOnly(sources.ToArray());
             Comments = Array.AsReadOnly(stage.letters);
         }
     }
@@ -50,7 +51,7 @@ namespace Kaoline
         internal ScoreChange ReplyChange(string id) => replies[id].change;
         public StageDefinition Stage { get; }
         public bool IsEvening { get; private set; }
-        public ScrapSelection Scraps { get; } = new();
+        public ScrapSelection Scraps { get; private set; }
         public bool HasDraft => CanConnect && Scraps.State == ScrapState.Matched;
         public Publication Upload { get; private set; }
         public int Followers { get; private set; }
@@ -60,48 +61,52 @@ namespace Kaoline
         public bool CanConnect => !IsEvening && Upload == null;
         public bool CanOpenEvening => !IsEvening && Upload != null;
 
-        public StageRun(StageDefinition stage) => Stage = stage;
+        // The route is fixed for the whole day, even if an answer crosses a boundary.
+        internal bool PreviouslySpecial { get; }
+        internal bool SpecialRoute => SpecialRouteFor(InitialSuspicion);
+        private static bool SpecialRouteFor(int suspicion) => suspicion >= 50 && suspicion < 100;
 
-        public bool SelectFirst(string id)
+        internal NightOutcome ResolveNight(StageCatalog catalog)
         {
-            var post = Stage.FindPost(id);
-            if (!CanConnect || Scraps.State != ScrapState.Empty || post == null) return false;
-            Scraps.SetFirst(post);
-            return true;
+            if (!Complete) return NightOutcome.InProgress;
+            if (Suspicion >= 100) return NightOutcome.Bad;
+            if (Stage.day == catalog.calendarDays)
+            {
+                if (catalog.followerGoal == 0) return NightOutcome.Unrated;
+                return Followers >= catalog.followerGoal ? NightOutcome.Good : NightOutcome.Normal;
+            }
+            return SpecialRouteFor(Suspicion) ? NightOutcome.Special : NightOutcome.Standard;
         }
+
+        public int InitialFollowers { get; }
+        public int InitialSuspicion { get; }
+
+        public StageRun(StageDefinition stage, StageRun previous = null)
+        {
+            PreviouslySpecial = previous != null && (SpecialRouteFor(previous.Suspicion) || previous.PreviouslySpecial);
+            InitialFollowers = Followers = previous?.Followers ?? 0;
+            InitialSuspicion = Suspicion = previous?.Suspicion ?? 0;
+            UploadChange = new ScoreChange(Followers, Followers, Suspicion, Suspicion, 0);
+            Stage = stage;
+            Scraps = new ScrapSelection(stage.trend);
+        }
+
+        public Connection AddScrap(string id) =>
+            CanConnect ? Scraps.Add(Stage.FindPost(id)) : Connection.Invalid;
 
         public bool RemoveScrap(int slot) => CanConnect && Scraps.Remove(slot);
 
-        public Connection AttachScrap(string id)
+        // The legacy comparison layouts retry a pair without committing a miss.
+        internal Connection Connect(string baseId, string attachedId)
         {
-            var second = Stage.FindPost(id);
-            if (!CanConnect || Scraps.State != ScrapState.Partial || !Scraps.CanAdd(second))
-                return Connection.Invalid;
-            var first = Scraps.First;
-            var result = Judge(first, second);
-            Scraps.SetPair(first, second, result == Connection.Found);
-            return result;
-        }
-
-        // Comparison layouts can retry a miss immediately without filling the second slot.
-        public Connection Connect(string baseId, string attachedId)
-        {
-            var first = Stage.FindPost(baseId);
-            var second = Stage.FindPost(attachedId);
-            if (!CanConnect || first == second || first == null || second == null ||
+            if (!CanConnect || Scraps.Required != 2 ||
                 Scraps.State == ScrapState.Miss || Scraps.State == ScrapState.Partial)
                 return Connection.Invalid;
-            var result = Judge(first, second);
-            if (result == Connection.Found) Scraps.SetPair(first, second, true);
+            var pair = new ScrapSelection(Stage.trend);
+            if (pair.Add(Stage.FindPost(baseId)) != Connection.Partial) return Connection.Invalid;
+            var result = pair.Add(Stage.FindPost(attachedId));
+            if (result == Connection.Found) Scraps = pair;
             return result;
-        }
-
-        private Connection Judge(Post first, Post second)
-        {
-            var trend = Stage.trend;
-            bool hit = (first.id == trend.basePost && second.id == trend.attachedPost) ||
-                       (first.id == trend.attachedPost && second.id == trend.basePost);
-            return hit ? Connection.Found : Connection.Miss;
         }
 
         public bool PublishSymbols(IReadOnlyList<string> ids)
@@ -110,7 +115,7 @@ namespace Kaoline
             var symbols = ids.Select(Stage.FindFace).ToArray();
             if (symbols.Any(face => face == null)) return false;
 
-            Upload = new Publication(Stage, Scraps.First, Scraps.Second, symbols);
+            Upload = new Publication(Stage, Scraps.Items, symbols);
             var matches = ids.Any(id => Stage.trend.accepted.Contains(id));
             UploadChange = Apply(Stage.rewards.upload, matches ? Stage.rewards.bonus : 0);
             return true;

@@ -42,7 +42,7 @@
 .logo { font-size: 98px; -unity-font-style: bold; color: #4d3379; }
 .tagline { font-size: 21px; -unity-text-align: middle-center; margin-top: 10px; white-space: normal; }
 .title-keys { flex-direction: row; justify-content: space-between; padding: 20px 25px; background-color: #f9ddf2; }
-.title-keys .control { width: 31%; height: 76px; font-size: 28px; }
+.title-keys .control { width: 23%; height: 76px; font-size: 28px; }
 .desk .load { background-color: #b1eee9; }
 .desk .compare-mode { align-self: center; min-height: 24px; font-size: 14px; padding: 2px 8px; margin: 4px; }
 .desk .overlay { background-color: rgba(30,20,69,0.52); }
@@ -50,7 +50,9 @@
 .notice-copy { font-size: 20px; padding: 22px; white-space: normal; -unity-text-align: middle-center; }
 .notice-keys { flex-direction: row; justify-content: flex-end; padding: 14px; background-color: #f9e9f8; }
 .notice-keys .control { margin-left: 10px; min-width: 115px; }
-.settings { width: 280px; padding-bottom: 16px; }
+.settings #volume { margin: 18px 20px 4px; }
+.settings #volume Label { min-width: 50px; width: 50px; }
+.settings { width: 380px; padding-bottom: 16px; }
 .settings .control { margin: 14px 18px 0; }
 .calendar { width: 100%; height: 100%; padding: 60px; background-color: #fff7ff; }
 .calendar-heading { height: 100px; justify-content: center; align-items: center; }
@@ -70,6 +72,8 @@
 .desk .days .primary { background-color: #6444ae; color: white; }
 .day-info { width: 392px; padding: 24px; background-color: #f9e7f3; }
 .day-title { font-size: 19px; -unity-font-style: bold; white-space: normal; }
+.desk .days .completed-date { flex-direction: column; align-items: center; justify-content: center; background-color: #f9ddf2; color: #433161; }
+.day-thumb { width: 86px; height: 78px; margin-top: 5px; }
 .day-art { height: 250px; margin: 9px; }
 .day-stat { flex-direction: row; align-items: center; height: 34px; }
 .stat-copy { font-size: 16px; }
@@ -77,7 +81,7 @@
 .desk-hero { width: 266px; height: 312px; }
 .account { height: 36px; -unity-text-align: middle-center; -unity-font-style: bold; }
 .stats-box { padding: 6px; }
-.desk .desk-side .meter { width: auto; height: 38px; padding: 0 3px; }
+.desk .desk-side .meter { flex-direction: row; width: auto; height: 38px; padding: 0 3px; }
 .desk-side .meter .meta { color: #3b2d59; font-size: 16px; }
 .desk-side .meter-value { font-size: 20px; }
 .desk-side .meter-change { font-size: 14px; }
@@ -86,7 +90,8 @@
 .app-bar { height: 43px; padding: 0 13px; }
 .app-bar .bar-title { font-size: 19px; }
 .app-guide { font-size: 16px; }
-.night .app-bar { background-color: #bcb5ff; }
+.desk .evening-action { position: absolute; right: 24px; bottom: 82px; min-width: 172px; height: 52px; font-size: 22px; }
+.desk .upload-change { color: #684288; -unity-font-style: bold; font-size: 18px; margin-right: 16px; }
 .desk .workspace .panel { border-width: 0; border-radius: 0; background-color: #fffafd; min-height: 0; }
 .desk .workspace .tabs, .desk .workspace .reader-heading { height: 52px; min-height: 52px; padding: 4px 12px; background-color: #f8e8f7; }
 .desk .workspace .tabs .control { min-height: 34px; padding: 4px 11px; }
@@ -100,7 +105,9 @@
 .window-tools { margin-left: 20px; flex-direction: row; }
 .desk .window-tools .window-tool { width: 33px; height: 30px; min-height: 0; margin: 0 0 0 5px; padding: 0; background-color: #fff4ff; border-width: 2px; border-color: #57447d; color: #432453; }
 .desk .window-tools .window-tool:hover { background-color: #fff; border-color: #a33689; }
-.minimized .desk-app { display: none; }
+.scrap-help { font-size: 14px; -unity-text-align: middle-center; color: #58437e; margin-bottom: 6px; }
+.desk .task-key { min-width: 0; padding-left: 10px; padding-right: 10px; }
+.desk .desk-side .ratio { font-size: 14px; color: #594080; margin-left: 4px; }
 .desk .calendar .meta, .desk .day-title, .desk .tagline { font-size: 23px; }
 .desk .desk-app .meta, .desk .desk-app .description, .desk .app-guide, .desk .graph-note { font-size: 18px; }
 .desk .desk-app .social-post .quote { font-size: 17px; }
@@ -109,7 +116,8 @@
 .desk .desk-app .read-body { height: 44px; }
 .desk .desk-app .answer-tools .description { white-space: normal; }
 .puzzle-guide { font-size: 18px; -unity-text-align: middle-center; margin: 18px 0 8px; }
-.scrap-slot { margin: 8px 15px; padding: 12px; height: 174px; background-color: #f5efff; border-width: 2px; border-color: #c1acde; justify-content: space-between; }
+.scrap-slots { flex-grow: 1; min-height: 0; }
+.scrap-slot { flex-shrink: 0; margin: 8px 15px; padding: 12px; height: 174px; background-color: #f5efff; border-width: 2px; border-color: #c1acde; justify-content: space-between; }
 .slot-empty { font-size: 26px; flex-grow: 1; -unity-text-align: middle-center; color: #7855a3; }
 .slot-words { height: 33px; }
 .puzzle-result { background-color: #c9f3eb; font-size: 18px; -unity-text-align: middle-center; height: 60px; margin-top: 12px; }
@@ -217,3 +225,15 @@
 .history-tip { position: absolute; left: 7px; right: 7px; height: 42px; background-color: #413157; color: white; font-size: 16px; -unity-text-align: middle-center; border-radius: 6px; }
 .graph-phases { flex-direction: row; justify-content: space-between; padding: 4px 24px; }
 .graph-phases > Label { font-size: 16px; }
+
+.night-scene { width: 100%; height: 100%; align-items: center; justify-content: center; background-color: rgba(32, 20, 64, 0.58); }
+.night-card { width: 760px; padding: 48px; align-items: center; background-color: #fff7ff; border-width: 5px; border-color: #433161; }
+.night-icon { width: 96px; height: 96px; margin: 32px 0 18px; }
+.night-date { font-size: 21px; color: #70518f; }
+.night-title { font-size: 54px; -unity-font-style: bold; color: #4d3379; }
+.night-message { font-size: 25px; margin: 24px 0; }
+.night-card.opened { background-color: #e7ddff; }
+.night-card .primary { margin-top: 36px; width: 242px; height: 64px; font-size: 22px; }
+.ending-stamp { color: #6444ae; font-size: 23px; -unity-font-style: bold; margin: 10px 0; }
+.night-card .reply-result { align-self: stretch; flex-shrink: 0; margin-top: 24px; }
+.night-card .reply-result .photo-image { height: 128px; }

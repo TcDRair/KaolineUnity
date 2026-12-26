@@ -15,10 +15,22 @@ namespace Kaoline.Tests
     public sealed partial class GameScreenTests
     {
         private VisualElement root;
+        private string slot, previousPrefix;
+
+        [UnityTearDown]
+        public IEnumerator RestoreProgress()
+        {
+            SaveService.ResetProgress(StageCatalog.Load());
+            SaveService.SlotPrefix = previousPrefix;
+            yield return null;
+        }
 
         [UnitySetUp]
         public IEnumerator Load()
         {
+            previousPrefix = SaveService.SlotPrefix;
+            SaveService.SlotPrefix = "Kaoline.Tests." + System.Guid.NewGuid() + ".";
+            slot = SaveService.SlotFor(StageDefinition.Load());
             // The standalone test runner inserts its own scene at index zero.
             yield return SceneManager.LoadSceneAsync("SampleScene");
             yield return null;
@@ -52,12 +64,17 @@ namespace Kaoline.Tests
             {
                 yield return Click("start-run");
                 yield return Click("play-day");
+                yield return null;
+                yield return null;
+                yield return DragWindow(root.Q("puzzle").Q(className: "window-bar"), new Vector2(120, 0));
                 yield return Click("connect-PT104");
                 yield return Click("connect-PT101");
                 yield return Click("dialog-ok");
                 yield return Click("face-LOVE");
                 yield return Click("remove-0");
                 yield return Click("submit-face");
+                yield return new WaitForSecondsRealtime(1.1f);
+                yield return Click("open-evening");
                 Assert.That(root.Q("open-evening"), Is.Null);
                 Assert.That(root.Q("letter-F101"), Is.Not.Null);
                 foreach (var letter in new[] { "F102", "F105", "F104", "F103", "F101" })

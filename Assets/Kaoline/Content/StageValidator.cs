@@ -49,7 +49,7 @@ namespace Kaoline
             var scores = stage.rewards;
             Require(scores?.upload != null && scores.superReply != null &&
                 scores.goodReply != null && scores.wrongReply != null, "rewards", "업로드와 답장 등급별 보상을 입력하세요.");
-            Require(stage.posts?.Length >= 2, "posts", "서로 다른 게시물 2개 이상이 필요합니다.");
+            Require(stage.posts?.Length > 0, "posts", "게시물을 하나 이상 지정하세요.");
             Require(stage.faces?.Length > 0, "faces", "SMILE 같은 기호를 등록하세요.");
             int count = stage.commentCount;
             Require(count > 0, "commentCount", "1 이상의 댓글 수를 설정하세요.");
@@ -106,8 +106,14 @@ namespace Kaoline
             var trend = stage.trend;
             Require(trend != null, "trend", "정답 조합을 하나 지정하세요.");
             Required(trend.title, "trend.title");
-            Require(postIds.Contains(trend.basePost) && postIds.Contains(trend.attachedPost) &&
-                trend.basePost != trend.attachedPost, "trend.basePost/attachedPost", "서로 다른 게시물 ID 두 개를 지정하세요.");
+            Require(trend.clueIds?.Length > 0, "trend.clueIds", "단서 게시물 ID를 하나 이상 지정하세요.");
+            var clues = new HashSet<string>();
+            for (int i = 0; i < trend.clueIds.Length; i++)
+            {
+                var id = trend.clueIds[i];
+                Require(postIds.Contains(id) && clues.Add(id), $"trend.clueIds[{i}]",
+                    $"등록된 게시물 ID를 중복 없이 지정하세요. 입력값 {id}");
+            }
             Words(trend.responseWords, trend.response, "trend.responseWords");
             Candidates(trend.accepted, "trend.accepted", true, new HashSet<string>());
 

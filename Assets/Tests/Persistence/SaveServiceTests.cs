@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -20,8 +21,8 @@ namespace Kaoline.Tests
         {
             var session = new GameSession(stage);
             var run = session.Run;
-            run.SelectFirst("PT104");
-            run.AttachScrap("PT101");
+            run.AddScrap("PT104");
+            run.AddScrap("PT101");
             run.PublishSymbols(new[] { "LOVE" });
             run.OpenEvening();
             session.Reader.Navigate(Page.Letter);
@@ -43,10 +44,57 @@ namespace Kaoline.Tests
         public void PartialSelectionSurvivesLoad()
         {
             var session = new GameSession(stage);
-            session.Run.SelectFirst("PT104");
+            session.Run.AddScrap("PT104");
             var copy = Restore(session);
             Assert.That(copy.Run.Scraps.State, Is.EqualTo(ScrapState.Partial));
-            Assert.That(copy.Run.AttachScrap("PT101"), Is.EqualTo(Connection.Found));
+            Assert.That(copy.Run.AddScrap("PT101"), Is.EqualTo(Connection.Found));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void VariableScrapsSurviveEveryPhase(int count)
+        {
+            var clues = new[] { "PT101", "PT104", "PT103" }.Take(count).ToArray();
+            stage.trend.clueIds = clues;
+            var session = new GameSession(stage);
+            var order = clues.Reverse().ToArray();
+            for (int i = 0; i < count - 1; i++)
+            {
+                Assert.That(session.Run.AddScrap(order[i]), Is.EqualTo(Connection.Partial));
+                session = Restore(session);
+                Assert.That(session.Run.Scraps.Items.Select(p => p.id), Is.EqualTo(order.Take(i + 1)));
+                Assert.That(session.Run.HasDraft, Is.False);
+            }
+            Assert.That(session.Run.AddScrap("PT102"), Is.EqualTo(Connection.Miss));
+            session = Restore(session);
+            Assert.That(session.Run.Scraps.State, Is.EqualTo(ScrapState.Miss));
+            Assert.That(session.Run.RemoveScrap(count), Is.True);
+            Assert.That(session.Run.AddScrap(order[count - 1]), Is.EqualTo(Connection.Found));
+            Assert.That(session.Run.Followers, Is.Zero);
+            Assert.That(session.Run.Suspicion, Is.Zero);
+            session.Reader.Draft.Add("LOVE");
+            session.Reader.Navigate(Page.Draft);
+            session = Restore(session);
+            Assert.That(session.Reader.Draft, Is.EqualTo(new[] { "LOVE" }));
+            Assert.That(session.Run.PublishSymbols(session.Reader.Draft), Is.True);
+            var copy = Restore(session).Run;
+            Assert.That(copy.Upload.Sources.Select(p => p.id), Is.EqualTo(order));
+            Assert.That(copy.Upload.Media, Is.EqualTo(stage.FindPost("PT101").media));
+            Assert.That(copy.CanOpenEvening, Is.True);
+            Assert.That(copy.PublishSymbols(new string[0]), Is.False);
+            Assert.That(copy.Followers, Is.EqualTo(session.Run.Followers));
+        }
+
+        [Test]
+        public void PreviousManualEveningSaveKeepsItsPair()
+        {
+            var data = SaveService.Encode(new GameSession(stage));
+            data = data.Replace("\"saveVersion\":3", "\"saveVersion\":2")
+                .Replace("\"scraps\":[]", "\"first\":\"PT104\",\"second\":\"PT101\"");
+            Assert.That(SaveService.TryDecode(data, stage, out var copy), Is.True);
+            Assert.That(copy.Run.HasDraft, Is.True);
+            Assert.That(copy.Run.Scraps.Items[0].id, Is.EqualTo("PT104"));
         }
 
         [Test]
@@ -59,14 +107,21 @@ namespace Kaoline.Tests
                 Assert.That(SaveService.TryDecode(JsonUtility.ToJson(data), stage, out var copy), Is.False);
                 Assert.That(copy, Is.Null);
             }
+            int current = data.saveVersion;
             data.saveVersion = int.MaxValue;
             Reject();
             data.saveVersion = 0;
-            data.first = "PT104";
-            data.second = "PT101";
-            data.missed = "PT103";
             Reject();
-            data.missed = "";
+            data.saveVersion = 1;
+            Reject();
+            data.saveVersion = current;
+            data.scraps = new[] { "PT104", "PT101", "PT103" };
+            Reject();
+            data.scraps = new[] { "PT104", "PT104" };
+            Reject();
+            data.scraps = new[] { "missing" };
+            Reject();
+            data.scraps = new[] { "PT104", "PT101" };
             data.published = data.evening = true;
             data.comments = new[] { "F101", "F101" };
             data.replies = new[] { "LOVE", "LOVE" };

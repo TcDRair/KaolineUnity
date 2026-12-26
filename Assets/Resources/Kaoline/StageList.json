@@ -1,5 +1,6 @@
 {
   "calendarDays": 20,
+  "followerGoal": 0,
   "primary": "pudding-pilot",
   "resources": [
     "PuddingPilot"

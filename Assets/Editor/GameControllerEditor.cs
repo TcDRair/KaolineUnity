@@ -13,6 +13,15 @@ public sealed class GameControllerEditor : Editor
 
     private void OnEnable()
     {
+        EditorApplication.projectChanged += ReloadStages;
+        ReloadStages();
+    }
+
+    private void OnDisable() => EditorApplication.projectChanged -= ReloadStages;
+
+    private void ReloadStages()
+    {
+        stages = null;
         try
         {
             stages = StageCatalog.Load().Stages.OrderBy(stage => stage.day).ToArray();

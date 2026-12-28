@@ -587,13 +587,16 @@ namespace Kaoline
             }
             PageSheet("art-TearBack", nextDay);
             var front = PageSheet("art-TearFront", day.Stage.day);
+            var motion = MotionProfile.Load(StudioMotion.Tear);
             var start = Time.realtimeSinceStartup;
             front.schedule.Execute(() =>
             {
-                float t = Mathf.Clamp01((Time.realtimeSinceStartup - start) / 2f);
-                front.style.rotate = new Rotate(Angle.Degrees(-12 + 64 * t));
-                front.style.translate = new Translate(-48 * t, 238 * t * t);
-                if (t >= 1) front.RemoveFromHierarchy();
+                float elapsed = Time.realtimeSinceStartup - start;
+                float t = motion.Sample(elapsed);
+                var position = motion.Position(StudioMotion.Tear, t);
+                front.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Tear, t)));
+                front.style.translate = new Translate(position.x, position.y);
+                if (elapsed >= motion.Total) front.RemoveFromHierarchy();
             }).Every(16);
             var stats = summary.Q(className: "summary-stats");
             stats.Add(CalendarView.Stat("art-People", day.InitialFollowers, day.Followers, 46));
@@ -658,6 +661,24 @@ namespace Kaoline
             else timeline.Scroll.Focus();
         }
 
+        private static void AnimateDrop(VisualElement slot)
+        {
+            var motion = MotionProfile.Load(StudioMotion.Drop);
+            var image = slot.Q(className: "paper-image");
+            var tape = slot.Q(className: "paper-tape");
+            var start = Time.realtimeSinceStartup;
+            IVisualElementScheduledItem timer = null;
+            timer = slot.schedule.Execute(() =>
+            {
+                var elapsed = Time.realtimeSinceStartup - start;
+                var t = motion.Sample(elapsed);
+                var p = motion.Position(StudioMotion.Drop, t);
+                image.style.translate = tape.style.translate = new Translate(p.x, p.y);
+                image.style.rotate = tape.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Drop, t)));
+                if (elapsed >= motion.Total) timer.Pause();
+            }).Every(16);
+        }
+
         private void ShowJudgment(bool matched)
         {
             var panel = art.Panels.Content("ResultScreen");
@@ -673,6 +694,7 @@ namespace Kaoline
                 }
                 PuzzleView.AddPiece(slot, art, piece);
                 board.Add(slot);
+                if (slot.ClassListContains("falling")) AnimateDrop(slot);
             }
             panel.Add(board);
             panel.Add(Box(matched ? "art-JudgeHeart" : "art-JudgeBroken"));

@@ -9,8 +9,34 @@ using UnityEngine.UIElements;
 [InitializeOnLoad]
 internal static class StudioPreview
 {
-    internal static readonly string[] Keys = { "Title","Calendar","Guide","Day","Filled","Alert","Match","Miss","Draft","Upload","Night","Replies","Summary","Photo","Settings","Special","Ending" };
-    internal static readonly string[] Labels = { "타이틀","달력","안내","낮 피드","스크랩 완료","고의심도","정답","오답","글쓰기","게시 결과","밤 답장","답장 완료","하루 정산","사진 확대","설정","특수 진입","엔딩" };
+    static readonly (string key, string label)[] Views =
+    {
+        ("Title", "타이틀"),
+        ("Calendar", "달력"),
+        ("Guide", "안내"),
+        ("Day", "낮 피드"),
+        ("Filled", "스크랩 완료"),
+        ("Alert", "고의심도"),
+        ("Match", "정답"),
+        ("Miss", "오답"),
+        ("Draft", "글쓰기"),
+        ("Upload", "게시 결과"),
+        ("Night", "밤 답장"),
+        ("Replies", "답장 완료"),
+        ("Summary", "하루 정산"),
+        ("Photo", "사진 확대"),
+        ("Settings", "설정"),
+        ("Special", "특수 진입"),
+        ("Ending", "엔딩"),
+    };
+    internal static readonly string[] Keys = Views.Select(v => v.key).ToArray();
+    internal static readonly string[] Labels = Views.Select(v => v.label).ToArray();
+    internal static string ViewPicker(string view)
+    {
+        int index = EditorGUILayout.Popup("시점", Array.IndexOf(Keys, view), Labels);
+        return index < 0 ? "Day" : Keys[index];
+    }
+
     static StudioManager owner;
     internal static int Suspicion { get => SessionState.GetInt("Kaoline.Suspicion",0); set => SessionState.SetInt("Kaoline.Suspicion",value); }
     internal static int Followers { get => SessionState.GetInt("Kaoline.Followers",0); set => SessionState.SetInt("Kaoline.Followers",value); }
@@ -20,6 +46,12 @@ internal static class StudioPreview
         set => SessionState.SetString("Kaoline.Draft",value ? AssetDatabase.GetAssetPath(value) : "");
     }
     internal static string Solo;
+    internal static void ShowMessage()
+    {
+        if (error != null) EditorGUILayout.HelpBox(error, MessageType.Error);
+        else if (notice != null) EditorGUILayout.HelpBox(notice, MessageType.Info);
+    }
+
     internal static void Select(string view)
     {
         Solo = null;
@@ -28,14 +60,14 @@ internal static class StudioPreview
     }
     static DesktopController desktop;
     static StageCatalog catalog;
-    internal static string error;
+    internal static string error, notice;
     internal static int Day { get => SessionState.GetInt("Kaoline.Day",1); set => SessionState.SetInt("Kaoline.Day",value); }
     internal static string View { get => SessionState.GetString("Kaoline.View","Day"); set => SessionState.SetString("Kaoline.View",value); }
 
     static StudioPreview()
     {
         if (Application.isBatchMode) return;
-        EditorApplication.delayCall += Refresh;
+        Queue();
         EditorApplication.projectChanged += Queue;
         EditorSceneManager.sceneOpened += (_,_) => Queue();
         EditorApplication.playModeStateChanged += state =>
@@ -58,8 +90,49 @@ internal static class StudioPreview
 
     internal static void Queue()
     {
-        EditorApplication.delayCall -= Refresh;
-        EditorApplication.delayCall += Refresh;
+        if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode) return;
+        EditorApplication.update -= RefreshOnce;
+        EditorApplication.update += RefreshOnce;
+        EditorApplication.QueuePlayerLoopUpdate();
+    }
+
+    static void RefreshOnce()
+    {
+        EditorApplication.update -= RefreshOnce;
+        Refresh();
+    }
+
+    // A queued player loop can stay idle in an unfocused editor. Allow layout, the
+    // scheduled guide follow-up and the resulting paint to run on separate ticks.
+    static readonly Action UpdateIfIdle = typeof(EditorApplication)
+        .GetMethod("UpdateSceneIfNeeded", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic,
+            null, Type.EmptyTypes, null)?.CreateDelegate(typeof(Action)) as Action;
+    static int remaining, requestedFrame;
+    static double nextTick;
+
+    static void RequestPaint()
+    {
+        requestedFrame = Time.frameCount;
+        nextTick = EditorApplication.timeSinceStartup + .035;
+        EditorApplication.QueuePlayerLoopUpdate();
+    }
+
+    static void Paint()
+    {
+        if (!owner || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+        {
+            EditorApplication.update -= Paint;
+            return;
+        }
+        if (EditorApplication.timeSinceStartup < nextTick) return;
+        EditorApplication.update -= Paint;
+        if (Time.frameCount == requestedFrame) UpdateIfIdle?.Invoke();
+        UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+        if (--remaining > 0)
+        {
+            RequestPaint();
+            EditorApplication.update += Paint;
+        }
     }
 
     internal static void Refresh()
@@ -82,7 +155,15 @@ internal static class StudioPreview
                 screen.RegisterCallback<NavigationSubmitEvent>(Block, TrickleDown.TrickleDown);
             }
             catalog = StageCatalog.Load();
-            desktop.Preview(Config().Start(catalog), View);
+            notice = null;
+            var config = Config();
+            var sample = config.Start(catalog);
+            try { desktop.Preview(sample, View); }
+            catch (FormatException e) when (View == "Miss")
+            {
+                desktop.Preview(config.Start(catalog), "Day");
+                notice = e.Message + " 낮 피드를 표시합니다.";
+            }
             if (Solo != null && screen.Q(Solo) is VisualElement selected)
             {
                 foreach (var sibling in selected.parent.Children())
@@ -90,15 +171,20 @@ internal static class StudioPreview
                 selected.style.display = DisplayStyle.Flex;
             }
             error = null;
-            EditorApplication.QueuePlayerLoopUpdate();
-            SceneView.RepaintAll();
+            if (!Application.isBatchMode)
+            {
+                EditorApplication.update -= Paint;
+                remaining = 3;
+                RequestPaint();
+                EditorApplication.update += Paint;
+            }
         }
         catch (Exception e) { error = e.Message; Debug.LogException(e,studio); }
     }
 
     internal static ScenePreviewConfig Config() => new()
     {
-        day = View == "Miss" && !Draft ? 1 : Day, draft = Draft,
+        day = Day, draft = Draft,
         suspicion = View == "Alert" ? 92 : Suspicion, followers = Followers,
         showGuide = View == "Guide", special = View == "Special",
         screen = View == "Title" ? ScenePreviewConfig.StartScreen.Title :
@@ -108,6 +194,7 @@ internal static class StudioPreview
     public static void Verify()
     {
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+        StageBuildCheck.ValidateStudio(scene);
         var prior = Day;
         var priorView = View;
         try
@@ -129,6 +216,11 @@ internal static class StudioPreview
                 Refresh();
                 if (error != null) throw new Exception(key + " " + error);
             }
+            Day = 2;
+            View = "Miss";
+            Refresh();
+            if (error != null || notice == null || desktop.Host.Query(className:"paper-slot").ToList().Count != 1)
+                throw new Exception("2일차 오답 미리보기 대체 화면 오류");
             if (scene.isDirty) throw new Exception("미리보기 중 씬이 변경됐습니다.");
             Debug.Log("Studio preview PASS");
         }
@@ -145,13 +237,11 @@ public class StudioInspector : Editor
         using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
         {
             EditorGUI.BeginChangeCheck();
-            var stages = StageCatalog.Read<StageCatalog>("StageList");
-            StudioPreview.Day = EditorGUILayout.IntSlider("스테이지", StudioPreview.Day, 1, stages.resources.Length);
-            StudioPreview.Draft = (StageAsset)EditorGUILayout.ObjectField("작업 중인 스테이지",StudioPreview.Draft,typeof(StageAsset),false);
+            var selectedStage = StageLibrary.Picker();
+            var view = StudioPreview.ViewPicker(StudioPreview.View);
             StudioPreview.Followers = Mathf.Max(0,EditorGUILayout.IntField("팔로워",StudioPreview.Followers));
             StudioPreview.Suspicion = EditorGUILayout.IntSlider("의심도",StudioPreview.Suspicion,0,100);
-            int selected = GUILayout.SelectionGrid(Array.IndexOf(StudioPreview.Keys,StudioPreview.View),StudioPreview.Labels,3);
-            if (EditorGUI.EndChangeCheck()) StudioPreview.Select(StudioPreview.Keys[Mathf.Max(0,selected)]);
+            if (EditorGUI.EndChangeCheck()) StudioPreview.Select(view);
             if (GUILayout.Button("전체 구성으로 새로고침")) StudioPreview.Select(StudioPreview.View);
             if (GUILayout.Button("선택한 스테이지에서 Play · 낮 / 밤"))
             {
@@ -161,9 +251,9 @@ public class StudioInspector : Editor
             foreach (var tool in ((StudioManager)target).GetComponentsInChildren<StudioTools>())
                 if (GUILayout.Button(tool.name)) Selection.activeGameObject = tool.gameObject;
             if (GUILayout.Button("UI 부품과 배치")) InterfaceArtWindow.Open();
-            StageLibrary.Draw();
-            if (StudioPreview.error != null) EditorGUILayout.HelpBox(StudioPreview.error,MessageType.Error);
+            StageLibrary.Draw(selectedStage);
         }
+        StudioPreview.ShowMessage();
         DrawDefaultInspector();
     }
 }
@@ -190,19 +280,32 @@ public class StudioPanelInspector : Editor
 [CustomEditor(typeof(StudioTools))]
 public class StudioToolsInspector : Editor
 {
+    readonly MotionInspector motion = new();
+    void OnDisable() => motion.Close();
+    public override bool RequiresConstantRepaint() => motion.Playing;
     public override void OnInspectorGUI()
     {
         var tool = (StudioTools)target;
         if (GUILayout.Button("작업실로")) Selection.activeGameObject = tool.studio.gameObject;
+        if (tool.section == StudioTools.Section.Motion) motion.Draw();
         if (tool.section == StudioTools.Section.Interface)
         {
             if (GUILayout.Button("공통 그림 교체")) InterfaceArtWindow.Open();
-            foreach (var part in tool.studio.document.GetComponentsInChildren<StudioPanel>())
-                if (GUILayout.Button(part.name)) Selection.activeGameObject = part.gameObject;
+            var panels = tool.studio.document.GetComponentsInChildren<StudioPanel>();
+            var choice = EditorGUILayout.Popup("패널 열기", 0, new[] { "패널 선택…" }
+                .Concat(panels.Select(p => p.name)).ToArray());
+            if (choice > 0) Selection.activeGameObject = panels[choice - 1].gameObject;
         }
         if (tool.section == StudioTools.Section.Stages)
         {
-            StageLibrary.Draw();
+            using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+            {
+                EditorGUI.BeginChangeCheck();
+                var stage = StageLibrary.Picker();
+                if (EditorGUI.EndChangeCheck()) StudioPreview.Select(StudioPreview.View);
+                StageLibrary.Draw(stage);
+                StudioPreview.ShowMessage();
+            }
         }
     }
 }

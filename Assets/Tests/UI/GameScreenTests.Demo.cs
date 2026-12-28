@@ -330,6 +330,16 @@ namespace Kaoline.Tests
                 var judged = root.Q(className: "judgment-board");
                 Assert.That(judged.ElementAt(1).ClassListContains("falling"), Is.True);
                 Assert.That(judged.ElementAt(0).ClassListContains("falling"), Is.False);
+                var drop = MotionProfile.Load(StudioMotion.Drop);
+                yield return new WaitForSecondsRealtime(drop.Total + .12f);
+                var falling = judged.ElementAt(1);
+                foreach (var part in new[] { "paper-image", "paper-tape" })
+                {
+                    var style = falling.Q(className: part).style;
+                    Assert.That(style.translate.value.x.value, Is.EqualTo(drop.offset.x));
+                    Assert.That(style.translate.value.y.value, Is.EqualTo(drop.offset.y));
+                    Assert.That(style.rotate.value.angle.value, Is.EqualTo(drop.degrees));
+                }
                 Press("retry-now");
                 Assert.That(root.Q("remove-scrap-2"), Is.Not.Null);
                 Assert.That(root.Q("remove-scrap-1"), Is.Not.Null);

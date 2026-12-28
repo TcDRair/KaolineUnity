@@ -8,6 +8,7 @@ using UnityEngine;
 public sealed class StageAssetEditor : Editor
 {
     int tab;
+    string previewView = "Day";
 
     string error;
     readonly string[] tabs = { "기본", "피드", "정답", "밤 답장", "기호", "그림" };
@@ -43,7 +44,7 @@ public sealed class StageAssetEditor : Editor
         var stage = serializedObject.FindProperty("stage");
         bool registered = StageLibrary.List.resources.Contains(StageLibrary.Key(Asset));
         EditorGUILayout.LabelField(registered ? "캠페인에 등록됨" : "초안 · 빌드 제외", EditorStyles.boldLabel);
-        tab = GUILayout.SelectionGrid(tab,tabs,3);
+        tab = EditorGUILayout.Popup("편집 항목", tab, tabs);
         switch (tab)
         {
             case 0:
@@ -67,7 +68,9 @@ public sealed class StageAssetEditor : Editor
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("cuts"),true);
                 break;
         }
-        if (serializedObject.ApplyModifiedProperties() && StudioPreview.Draft == Asset) StudioPreview.Queue();
+        if (serializedObject.ApplyModifiedProperties() &&
+            (StudioPreview.Draft == Asset || (!StudioPreview.Draft && registered && StudioPreview.Day == Asset.stage.day)))
+            StudioPreview.Queue();
         EditorGUILayout.Space();
         using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
         try
@@ -79,17 +82,17 @@ public sealed class StageAssetEditor : Editor
                 error = null;
                 Debug.Log($"[{Asset.stage.id}] 검증 통과",Asset);
             }
-            using (new EditorGUILayout.HorizontalScope())
+            previewView = StudioPreview.ViewPicker(previewView);
+            if (GUILayout.Button("선택한 시점 미리보기"))
             {
-                foreach (string view in new[] { "Day","Night" })
-                    if (GUILayout.Button(view == "Day" ? "낮 미리보기" : "밤 미리보기"))
-                    {
-                        StageLibrary.Validate(Asset);
-                        StudioPreview.Draft = Asset;
-                        StudioPreview.Select(view);
-                        error = null;
-                    }
+                StageLibrary.Validate(Asset);
+                StudioPreview.Draft = registered ? null : Asset;
+                if (registered) StudioPreview.Day = Asset.stage.day;
+                StudioPreview.Select(previewView);
+                error = null;
             }
+            if (StudioPreview.Draft == Asset || (registered && !StudioPreview.Draft && StudioPreview.Day == Asset.stage.day))
+                StudioPreview.ShowMessage();
             if (GUILayout.Button("다음 일차로 복제")) StageLibrary.Duplicate(Asset);
             if (GUILayout.Button(registered ? "등록 해제 · 초안으로 이동" : "캠페인에 등록") &&
                 EditorUtility.DisplayDialog("스테이지 목록 변경",registered ?

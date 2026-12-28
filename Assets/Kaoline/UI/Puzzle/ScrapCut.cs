@@ -106,6 +106,8 @@ namespace Kaoline
             skip.Focus();
             var preview = source.Q("cut-preview");
             if (preview != null) preview.style.display = DisplayStyle.Flex;
+            var cutting = MotionProfile.Load(StudioMotion.Cut);
+            var attaching = MotionProfile.Load(StudioMotion.Attach);
             float begin = Time.realtimeSinceStartup;
             curtain.schedule.Execute(Tick).Every(16);
             if (size.x > 0 && size.y > 0) Tick();
@@ -121,13 +123,13 @@ namespace Kaoline
             void Tick()
             {
                 float time = Time.realtimeSinceStartup - begin;
-                if (time >= 1.32f) { Finish(); return; }
-                bool flying = time >= 1;
+                if (time >= cutting.Total + attaching.Total) { Finish(); return; }
+                bool flying = time >= cutting.Total;
                 scissors.style.display = flying ? DisplayStyle.None : DisplayStyle.Flex;
                 piece.style.display = flying ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!flying)
                 {
-                    float left = length * time;
+                    float left = length * cutting.Sample(time);
                     for (int i = 0; i < points.Length; i++)
                     {
                         Vector2 a = points[i], b = points[(i + 1) % points.Length];
@@ -145,11 +147,11 @@ namespace Kaoline
                 if (preview != null) preview.style.display = DisplayStyle.None;
                 source.image = cut?.hole;
                 source.EnableInClassList("scrap-hole", (cut == null || !cut.hole));
-                float t = Mathf.SmoothStep(0, 1, (time - 1) / .32f);
+                float t = attaching.Sample(time - cutting.Total);
                 var end = root.WorldToLocal(target.worldBound.center);
-                var center = Vector2.Lerp(start + size / 2, end, t) + Vector2.down * (60 * Mathf.Sin(t * Mathf.PI));
+                var center = Vector2.Lerp(start + size / 2, end, t) + attaching.Position(StudioMotion.Attach, t);
                 Place(piece, center, Vector2.Lerp(size, post.Kind == ScrapKind.Image ? new Vector2(182, 84) : new Vector2(148, 38), t));
-                piece.style.rotate = new Rotate(Angle.Degrees(10 * Mathf.Sin(t * Mathf.PI)));
+                piece.style.rotate = new Rotate(Angle.Degrees(attaching.Rotation(StudioMotion.Attach, t)));
             }
 
             void Place(VisualElement image, Vector2 center, Vector2 bounds)

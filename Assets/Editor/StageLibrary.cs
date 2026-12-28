@@ -113,6 +113,7 @@ internal static class StageLibrary
             AssetDatabase.ImportAsset(ListPath);
             throw;
         }
+        registered = null;
         StudioPreview.Draft = null;
         StudioPreview.Day = add ? asset.stage.day : stages.Count;
         StudioPreview.Queue();
@@ -126,10 +127,22 @@ internal static class StageLibrary
         var draft = Duplicate(At(List.resources[1]));
         try
         {
+            // Exercise the same fields as a planner editing the temporary berry copy.
+            var posts = draft.stage.posts;
+            (posts[0].comments, posts[1].comments) = (posts[1].comments, posts[0].comments);
+            (posts[0].clues[0].media, posts[1].clues[0].media) = (posts[1].clues[0].media, posts[0].clues[0].media);
+            draft.stage.trend.slots = new[] { ScrapKind.Image };
+            draft.stage.trend.clueIds = new[] { posts[0].clues[0].id };
+            EditorUtility.SetDirty(draft);
+            AssetDatabase.SaveAssetIfDirty(draft);
             var sample = new ScenePreviewConfig { draft = draft, screen = ScenePreviewConfig.StartScreen.Day };
             if (sample.Start(StageCatalog.Load()).Run.Stage.day != 3) throw new Exception("Draft preview");
             ChangeRegistration(draft,true);
-            if (StageCatalog.Load().OnDay(3).id != draft.stage.id) throw new Exception("Registration");
+            var registered = StageCatalog.Load().OnDay(3);
+            if (registered.id != draft.stage.id ||
+                registered.posts[0].comments[0].words != stages[1].posts[1].comments[0].words ||
+                registered.FindPiece(registered.trend.clueIds[0]).media != stages[1].posts[1].clues[0].media)
+                throw new Exception("Registration");
             ChangeRegistration(draft,false);
             if (StageCatalog.Load().Stages.Length != 2) throw new Exception("Restore");
             Debug.Log("Stage roundtrip PASS");
@@ -142,19 +155,63 @@ internal static class StageLibrary
         }
     }
 
-    internal static void Draw()
+    static StageAsset[] registered;
+
+    static StageLibrary() => EditorApplication.projectChanged += () => registered = null;
+
+    internal static StageAsset Picker()
     {
-        foreach (var key in List.resources)
+        if (registered == null || registered.Any(item => !item))
+            registered = List.resources.Select(At).ToArray();
+        if (registered.Length == 0 || registered.Any(item => !item))
         {
-            var item = At(key);
-            if (!item) { EditorGUILayout.HelpBox("에셋 누락 " + key,MessageType.Error); continue; }
-            using (new EditorGUILayout.HorizontalScope())
+            EditorGUILayout.HelpBox("등록된 스테이지와 에셋 경로를 확인하세요.", MessageType.Error);
+            return null;
+        }
+
+        var draft = StudioPreview.Draft;
+        int index = draft ? Array.IndexOf(registered, draft) :
+            Array.FindIndex(registered, item => item.stage.day == StudioPreview.Day);
+        var names = registered.Select(item => $"{item.stage.day}일 · {item.stage.title}").ToList();
+        if (draft && index < 0)
+        {
+            index = names.Count;
+            names.Add("초안 · " + draft.stage.title);
+        }
+        int choice = EditorGUILayout.Popup("스테이지", index, names.ToArray());
+        if (choice != index && choice >= 0 && choice < registered.Length)
+        {
+            StudioPreview.Day = registered[choice].stage.day;
+            StudioPreview.Draft = null;
+            draft = null;
+        }
+        var asset = (StageAsset)EditorGUILayout.ObjectField("작업 중인 스테이지", draft, typeof(StageAsset), false);
+        if (asset != draft)
+        {
+            if (asset && registered.Contains(asset))
             {
-                if (GUILayout.Button($"{item.stage.day}일  {item.stage.title}")) Selection.activeObject = item;
-                if (GUILayout.Button("복제",GUILayout.Width(56))) Duplicate(item);
+                StudioPreview.Day = asset.stage.day;
+                asset = null;
             }
+            StudioPreview.Draft = asset;
+        }
+        return asset ? asset : registered.FirstOrDefault(item => item.stage.day == StudioPreview.Day);
+    }
+
+    internal static void Draw(StageAsset item)
+    {
+        using (new EditorGUI.DisabledScope(!item))
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("스테이지 편집")) Selection.activeObject = item;
+            if (GUILayout.Button("다음 일차로 복제")) Duplicate(item);
         }
         if (GUILayout.Button("문장 그림 검색 · 등록")) EditorWindow.GetWindow<WordArtEditor>("문장 그림");
-        if (GUILayout.Button("전체 검증")) StageBuildCheck.Validate();
+        if (GUILayout.Button("전체 검증"))
+        {
+            StageBuildCheck.ValidateStudio(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+            StageBuildCheck.Validate();
+            EditorUtility.DisplayDialog("전체 검증", "화면 연결, 연출, 스테이지, 문장 그림 검증을 통과했습니다.", "확인");
+        }
     }
 }

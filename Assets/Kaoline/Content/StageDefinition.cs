@@ -6,6 +6,17 @@ namespace Kaoline
     public sealed class StageDefinition
     {
         [NonSerialized] internal System.Collections.Generic.Dictionary<string, UnityEngine.Texture2D> artwork;
+        internal void BindMedia(string key, UnityEngine.Texture2D image)
+        {
+            var path = "Media/" + key;
+            if (string.IsNullOrWhiteSpace(key) || !image ||
+                (artwork.TryGetValue(path, out var previous) && previous != image))
+                throw new FormatException($"[{id}] 그림 참조 누락 또는 충돌: {key}");
+            artwork[path] = image;
+        }
+        public UnityEngine.Texture2D ResolveArt(string path) =>
+            artwork != null && artwork.TryGetValue(path, out var image)
+                ? image : UnityEngine.Resources.Load<UnityEngine.Texture2D>("Kaoline/" + path);
         public string id, title, version, theme, account, avatar, uploadTime, rules;
         public int order, day, commentCount;
         public string DayLabel => day == 1 ? "첫날" : day + "일 차";
@@ -73,8 +84,18 @@ namespace Kaoline
     [Serializable]
     public class Message
     {
+        public Author writer;
         public string id, time, author, avatar, link, body, words, media;
         public string[] reveals;
+
+        internal void ResolveAuthor(StageDefinition copy, Author source)
+        {
+            if (!source) throw new FormatException($"[{copy.id}] {id} 작성자 누락");
+            source.Bind(copy);
+            author = source.account;
+            avatar = source.Key;
+            writer = null;
+        }
     }
 
     [Serializable]
@@ -152,5 +173,6 @@ namespace Kaoline
     {
         public string id, body, words, tone;
         public bool emoji, locked;
+        internal Face Copy() => (Face)MemberwiseClone();
     }
 }

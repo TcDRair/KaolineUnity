@@ -23,7 +23,7 @@ internal sealed class CutPathWindow : EditorWindow
     internal static void Open(StageAsset value)
     {
         var window = GetWindow<CutPathWindow>("절취선 편집");
-        if (window.asset != value && window.CanLeave()) window.Load(value,null);
+        if (window.CanLeave()) window.Load(value,window.asset == value ? window.pieceId : null);
         window.minSize = new Vector2(420,500);
         window.Show();
     }
@@ -47,7 +47,8 @@ internal sealed class CutPathWindow : EditorWindow
     {
         var definition = value.CreateDefinition();
         pieces = definition.posts.SelectMany(post => Enumerable.Range(0,post.PieceCount).Select(post.Piece)).ToList();
-        var piece = pieces.FirstOrDefault(p => p.id == selected) ?? pieces.First();
+        var piece = pieces.FirstOrDefault(p => p.id == selected) ?? pieces.FirstOrDefault()
+            ?? throw new FormatException("피드에 게시물을 추가하세요.");
         asset = value;
         pieceId = piece.id;
         art.Bind(definition);
@@ -167,9 +168,8 @@ internal sealed class CutPathWindow : EditorWindow
         try
         {
             int checkedCount = 0;
-            foreach (var key in StageLibrary.List.resources)
+            foreach (var asset in StageLibrary.Registered)
             {
-                var asset = StageLibrary.At(key);
                 window.Load(asset,null);
                 foreach (var piece in window.pieces.ToArray())
                 {

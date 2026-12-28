@@ -7,7 +7,7 @@ using static Kaoline.Ui;
 
 namespace Kaoline
 {
-    internal sealed class DesktopController : PlayController
+    internal sealed partial class DesktopController : PlayController
     {
         private readonly VisualElement screen;
         private readonly StageCatalog catalog;
@@ -69,7 +69,9 @@ namespace Kaoline
         internal void SetPanels(PanelBank bank) => art.Panels = overlay.Panels = bank;
         private VisualElement title;
 
-        private void DesktopTitle()
+        private void DesktopTitle() => DesktopTitle(false);
+
+        private void DesktopTitle(bool previewSave)
         {
             root.Clear();
             Wallpaper(false);
@@ -85,7 +87,7 @@ namespace Kaoline
             title.SetEnabled(true);
             title.RemoveFromClassList("modal-dim");
             var load = title.Q<Button>("load-game");
-            load.SetEnabled(Application.isPlaying && SaveService.HasProgress(catalog));
+            load.SetEnabled(Application.isPlaying ? SaveService.HasProgress(catalog) : previewSave);
             load.EnableInClassList("art-ContinueDisabled", !load.enabledSelf);
             root.Add(title);
             title.Q<Button>("start-run").Focus();
@@ -207,63 +209,6 @@ namespace Kaoline
             root.Q<Button>("start-menu").Focus();
             if (run.ShowGuide && run.CanConnect) FollowGuide();
         }
-
-#if UNITY_EDITOR
-        internal void Preview(GameSession sample, string view)
-        {
-            if (Application.isPlaying) throw new InvalidOperationException();
-            overlay.Close(false);
-            if (sample == null) { DesktopTitle(); return; }
-            var data = sample.Run;
-            var definition = data.Stage;
-            if (view == "Calendar")
-            {
-                Wallpaper(false);
-                CalendarView.Show(root, art, catalog, Array.Empty<StageRun>(), data, () => {}, () => {});
-                return;
-            }
-            if (view == "Filled" || view == "Match" || view == "Draft" || view == "Upload")
-                foreach (var id in definition.trend.clueIds) data.AddScrap(id);
-            if (view == "Miss")
-            {
-                foreach (var post in definition.posts)
-                    for (int i = 0; i < post.PieceCount; i++)
-                        if (!definition.trend.clueIds.Contains(post.Piece(i).id)) data.AddScrap(post.Piece(i).id);
-                foreach (var id in definition.trend.clueIds) data.AddScrap(id);
-                if (data.Scraps.State != ScrapState.Miss) throw new FormatException("이 스테이지에는 오답 조합이 없습니다.");
-            }
-            if (view == "Draft") sample.Reader.Navigate(Page.Draft);
-            if (view == "Replies" || view == "Summary" || view == "Ending" || view == "Special")
-            {
-                foreach (var letter in data.Upload.Comments)
-                {
-                    var face = definition.faces.First(f => !f.emoji && data.Available(f));
-                    data.Reply(letter.id, face.id);
-                }
-            }
-            Play(sample);
-            switch (view)
-            {
-                case "Match": case "Miss": ShowJudgment(view == "Match"); break;
-                case "Settings": Options(true); break;
-                case "Upload": Publish(); break;
-                case "Photo":
-                    var pic = definition.posts.SelectMany(p => Enumerable.Range(0,p.PieceCount).Select(i => p.Piece(i)))
-                        .FirstOrDefault(p => p.Kind == ScrapKind.Image);
-                    if (pic != null) posts.ShowPhoto(pic.media);
-                    break;
-                case "Summary":
-                    var history = new List<StageRun> {data};
-                    Wallpaper(false);
-                    CalendarView.Show(root, art, catalog, history, null, () => {}, () => {});
-                    ShowSummary(history, data, data.Stage.day + 1);
-                    break;
-                case "Special": case "Ending":
-                    NightScene.Show(root, art, overlay, data, view == "Special" ? NightOutcome.Special : NightOutcome.Good, () => {});
-                    break;
-            }
-        }
-#endif
 
         private void FollowGuide()
         {
@@ -570,7 +515,16 @@ namespace Kaoline
             else Notice("저장 실패", "저장 공간을 확인하고 다시 시도하세요.", "확인");
         }
 
-        private void ShowSummary(System.Collections.Generic.List<StageRun> history, StageRun day, int nextDay)
+        private static void PositionPage(VisualElement front, MotionProfile motion, float elapsed)
+        {
+            float t = motion.Sample(elapsed);
+            var position = motion.Position(StudioMotion.Tear, t);
+            front.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Tear, t)));
+            front.style.translate = new Translate(position.x, position.y);
+            front.style.display = elapsed >= motion.Total ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
+        private void ShowSummary(System.Collections.Generic.List<StageRun> history, StageRun day, int nextDay, float? previewTime = null)
         {
             var summary = art.Panels.Content("SummaryScreen");
             summary.name = "day-summary";
@@ -588,16 +542,17 @@ namespace Kaoline
             PageSheet("art-TearBack", nextDay);
             var front = PageSheet("art-TearFront", day.Stage.day);
             var motion = MotionProfile.Load(StudioMotion.Tear);
-            var start = Time.realtimeSinceStartup;
-            front.schedule.Execute(() =>
+            if (previewTime.HasValue) PositionPage(front, motion, previewTime.Value);
+            else
             {
-                float elapsed = Time.realtimeSinceStartup - start;
-                float t = motion.Sample(elapsed);
-                var position = motion.Position(StudioMotion.Tear, t);
-                front.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Tear, t)));
-                front.style.translate = new Translate(position.x, position.y);
-                if (elapsed >= motion.Total) front.RemoveFromHierarchy();
-            }).Every(16);
+                var start = Time.realtimeSinceStartup;
+                front.schedule.Execute(() =>
+                {
+                    float elapsed = Time.realtimeSinceStartup - start;
+                    PositionPage(front, motion, elapsed);
+                    if (elapsed >= motion.Total) front.RemoveFromHierarchy();
+                }).Every(16);
+            }
             var stats = summary.Q(className: "summary-stats");
             stats.Add(CalendarView.Stat("art-People", day.InitialFollowers, day.Followers, 46));
             string eye = day.Suspicion >= 70 ? "art-Alert" : day.Suspicion >= 30 ? "art-Watching" : "art-Closed";

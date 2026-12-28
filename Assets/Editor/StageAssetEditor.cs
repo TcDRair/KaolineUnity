@@ -4,31 +4,104 @@ using Kaoline;
 using UnityEditor;
 using UnityEngine;
 
-[CustomEditor(typeof(StageAsset))]
-public sealed class StageAssetEditor : Editor
+public abstract class ContentEditor : Editor
 {
-    int tab;
-    string previewView = "Day";
+    protected StageAsset Asset => target as StageAsset;
+    const float PreviewHeight = 80;
+    bool dark;
+    StageAsset.MediaBinding[] Media => target is PostAsset post ? post.media : Asset.media;
 
-    string error;
-    readonly string[] tabs = { "기본", "피드", "정답", "밤 답장", "기호", "그림" };
-    StageAsset Asset => (StageAsset)target;
-
-    void Fields(SerializedProperty parent, params string[] names)
+    protected void Fields(SerializedProperty parent, params string[] names)
     {
         foreach (var name in names)
         {
             var field = parent.FindPropertyRelative(name);
-            EditorGUILayout.PropertyField(field,true);
+            Draw(field);
         }
     }
 
-    void Answers(SerializedProperty trend)
+    protected void Draw(SerializedProperty field)
     {
-        if (Asset.stage.posts == null) return;
-        var ids = Asset.stage.posts.Where(p => p != null).SelectMany(p =>
+        if (field.name is "author" or "avatar") return;
+        if (field.name == "writer")
+        {
+            EditorGUILayout.PropertyField(field, new GUIContent("작성자"));
+            return;
+        }
+        if (field.name == "polygon") return; // Edited by CutPathWindow.
+        if (field.propertyType == SerializedPropertyType.String && StageArtMigration.IsWord(field.name))
+        {
+            var library = StageArtMigration.Library;
+            var picture = library ? StageArtMigration.Lookup(library.entries, "Words", field.stringValue) : null;
+            if (picture) ArtPreview.Draw(picture, PreviewHeight, dark);
+            using var line = new EditorGUILayout.HorizontalScope();
+            GUILayout.Label(picture ? "문장 그림" : "문장 그림 미등록");
+            if (picture && GUILayout.Button(dark ? "흰 배경" : "검정 배경", GUILayout.Width(72))) dark = !dark;
+            if (GUILayout.Button("찾기 · 적용", GUILayout.Width(88)))
+            {
+                var path = field.propertyPath;
+                serializedObject.ApplyModifiedProperties();
+                var owner = Asset ? Asset : StudioPreview.Selected;
+                if (!owner || !StageArtMigration.Sources(owner).Contains(target))
+                    owner = StageArtMigration.Stages.FirstOrDefault(a => StageArtMigration.Sources(a).Contains(target));
+                if (owner) WordArtEditor.Open(owner, target, path);
+                else EditorUtility.DisplayDialog("문장 그림", "스테이지에 먼저 연결하세요.", "확인");
+                GUIUtility.ExitGUI();
+            }
+            return;
+        }
+        if (field.propertyType == SerializedPropertyType.String && StageArtMigration.IsMedia(field.name))
+        {
+            var current = StageArtMigration.Lookup(Media, "Media", field.stringValue);
+            EditorGUI.BeginChangeCheck();
+            var image = (Texture2D)EditorGUILayout.ObjectField(field.displayName, current, typeof(Texture2D), false);
+            if (!EditorGUI.EndChangeCheck()) return;
+            if (!image) { field.stringValue = ""; return; }
+            var key = Media.FirstOrDefault(binding => binding.image == image).key;
+            if (string.IsNullOrEmpty(key))
+            {
+                key = image.name;
+                int suffix = 1;
+                while (Media.Any(b => b.key == key) ||
+                       (Resources.Load<Texture2D>("Kaoline/Media/" + key) is Texture2D old && old != image))
+                    key = image.name + "_" + suffix++;
+                var list = serializedObject.FindProperty("media");
+                list.arraySize++;
+                var binding = list.GetArrayElementAtIndex(list.arraySize - 1);
+                binding.FindPropertyRelative("key").stringValue = key;
+                binding.FindPropertyRelative("image").objectReferenceValue = image;
+            }
+            field.stringValue = key;
+            return;
+        }
+        if (field.propertyType != SerializedPropertyType.Generic ||
+            (field.isArray && field.name != "clueIds" && field.arrayElementType is "float" or "string" or "int"))
+        {
+            EditorGUILayout.PropertyField(field, true);
+            return;
+        }
+        field.isExpanded = EditorGUILayout.Foldout(field.isExpanded, field.displayName, true);
+        if (!field.isExpanded) return;
+        using var indent = new EditorGUI.IndentLevelScope();
+        if (field.isArray)
+        {
+            var size = Mathf.Max(0, EditorGUILayout.DelayedIntField("개수", field.arraySize));
+            if (field.arraySize != size) field.arraySize = size;
+            if (field.name == "clueIds") Answers(field);
+            else for (int i = 0; i < size; i++) Draw(field.GetArrayElementAtIndex(i));
+            return;
+        }
+        var child = field.Copy();
+        var end = field.GetEndProperty();
+        if (child.NextVisible(true) && !SerializedProperty.EqualContents(child, end))
+            do { Draw(child.Copy()); }
+            while (child.NextVisible(false) && !SerializedProperty.EqualContents(child, end));
+    }
+
+    void Answers(SerializedProperty answers)
+    {
+        var ids = Asset.Feed.Where(p => p != null).SelectMany(p =>
             Enumerable.Range(0,p.PieceCount).Select(i => p.Piece(i).id)).Where(id => !string.IsNullOrEmpty(id)).ToArray();
-        var answers = trend.FindPropertyRelative("clueIds");
         for (int i = 0; i < answers.arraySize; i++)
         {
             var value = answers.GetArrayElementAtIndex(i);
@@ -41,41 +114,170 @@ public sealed class StageAssetEditor : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
+        EditorGUILayout.HelpBox("이 에셋을 사용하는 모든 스테이지에 변경이 반영됩니다.", MessageType.Info);
+        Draw(serializedObject.FindProperty(target is PostAsset ? "post" : "faces"));
+        if (serializedObject.ApplyModifiedProperties()) StudioPreview.Queue();
+    }
+}
+
+[CustomEditor(typeof(PostAsset))]
+public sealed class PostAssetEditor : ContentEditor { }
+
+[CustomEditor(typeof(FaceLibrary))]
+public sealed class FaceLibraryEditor : ContentEditor { }
+
+[CustomEditor(typeof(Author))]
+public sealed class AuthorEditor : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+        EditorGUILayout.HelpBox("이 작성자의 게시물과 답장, 플레이어 프로필에 함께 반영됩니다.", MessageType.Info);
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("account"), new GUIContent("계정"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("avatar"), new GUIContent("아바타"));
+        if (serializedObject.ApplyModifiedProperties()) StudioPreview.Queue();
+    }
+}
+
+[CustomEditor(typeof(StageAsset))]
+public sealed class StageAssetEditor : ContentEditor
+{
+    int tab;
+    string previewView = "Day";
+    string error;
+    readonly string[] tabs = { "기본", "피드", "정답", "밤 답장", "기호", "그림" };
+
+    void Symbols()
+    {
+        var library = Asset.symbols;
+        if (!library) { EditorGUILayout.HelpBox("기본에서 공용 기호 목록을 지정하세요.", MessageType.Warning); return; }
+        var disabled = serializedObject.FindProperty("disabledFaces");
+        EditorGUILayout.HelpBox("체크한 기호만 등장합니다. 잠긴 기호는 발견 후 사용할 수 있습니다.", MessageType.Info);
+        var stage = Asset.stage;
+        var required = (stage.letters ?? Array.Empty<Letter>()).SelectMany(letter =>
+            (letter.best ?? Array.Empty<string>()).Concat(letter.good ?? Array.Empty<string>()))
+            .Concat(stage.trend?.accepted ?? Array.Empty<string>())
+            .Concat(stage.conspiracy?.accepted ?? Array.Empty<string>()).ToHashSet();
+        int options = library.faces.Count(f => !f.emoji && !f.locked && !Asset.disabledFaces.Contains(f.id));
+        foreach (bool emoji in new[] { false, true })
+        {
+            EditorGUILayout.LabelField(emoji ? "이모지" : "카오모지", EditorStyles.boldLabel);
+            foreach (var face in library.faces.Where(f => f.emoji == emoji))
+            {
+                var index = Asset.disabledFaces.IndexOf(face.id);
+                string reason = required.Contains(face.id) ? "정답·답장에 사용 중" :
+                    !face.emoji && !face.locked && options == 1 ? "기본 답장 1개 필요" : null;
+                bool pinned = index < 0 && reason != null;
+                using var locked = new EditorGUI.DisabledScope(pinned);
+                var label = $"{face.body}  {face.tone}  ({face.id})" + (pinned ? " · " + reason : "");
+                bool enabled = EditorGUILayout.ToggleLeft(new GUIContent(label,label),index < 0);
+                if (enabled && index >= 0) disabled.DeleteArrayElementAtIndex(index);
+                if (!enabled && index < 0)
+                {
+                    disabled.arraySize++;
+                    disabled.GetArrayElementAtIndex(disabled.arraySize - 1).stringValue = face.id;
+                }
+            }
+        }
+        for (int i = Asset.disabledFaces.Count - 1; i >= 0; i--)
+            if (!library.faces.Any(f => f.id == Asset.disabledFaces[i]) &&
+                GUILayout.Button("삭제된 기호 설정 제거 · " + Asset.disabledFaces[i]))
+                disabled.DeleteArrayElementAtIndex(i);
+    }
+
+    void Posts()
+    {
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("posts"), new GUIContent("공용 게시물"), true);
+        if (GUILayout.Button("새 게시물 추가"))
+        {
+            serializedObject.ApplyModifiedProperties();
+            StageLibrary.AddPost(Asset);
+            GUIUtility.ExitGUI();
+        }
+        for (int i = 0; i < Asset.posts.Count; i++)
+        {
+            var post = Asset.posts[i];
+            if (!post) continue;
+            using var line = new EditorGUILayout.HorizontalScope();
+            if (GUILayout.Button("편집 · " + post.name)) Selection.activeObject = post;
+            if (GUILayout.Button("개별 복사본으로 교체"))
+            {
+                serializedObject.ApplyModifiedProperties();
+                StageLibrary.AddPost(Asset, i);
+                GUIUtility.ExitGUI();
+            }
+        }
+    }
+
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+        if (!Asset.sharedContent)
+        {
+            EditorGUILayout.HelpBox("Kaoline > Content에서 공용 콘텐츠 이전을 실행하세요.", MessageType.Warning);
+            return;
+        }
         var stage = serializedObject.FindProperty("stage");
-        bool registered = StageLibrary.List.resources.Contains(StageLibrary.Key(Asset));
+        bool registered = StageLibrary.IsRegistered(Asset);
         EditorGUILayout.LabelField(registered ? "캠페인에 등록됨" : "초안 · 빌드 제외", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("설정", EditorStyles.boldLabel);
         tab = EditorGUILayout.Popup("편집 항목", tab, tabs);
         switch (tab)
         {
             case 0:
                 if (registered) EditorGUILayout.HelpBox("기존 저장이 날짜와 ID를 참조합니다. 새 날짜는 복제해서 편집하세요.",MessageType.Info);
-                using (new EditorGUI.DisabledScope(registered)) Fields(stage,"id","day","order");
-                Fields(stage,"title","version","theme","account","avatar","uploadTime","rules");
+                using (new EditorGUI.DisabledScope(registered))
+                {
+                    Fields(stage,"id");
+                    EditorGUI.BeginChangeCheck();
+                    Fields(stage,"day");
+                    if (EditorGUI.EndChangeCheck())
+                        stage.FindPropertyRelative("order").intValue = stage.FindPropertyRelative("day").intValue;
+                }
+                Fields(stage,"title");
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("player"), new GUIContent("플레이어"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("symbols"), new GUIContent("공용 기호 목록"));
+                var theme = stage.FindPropertyRelative("theme");
+                var layouts = SnsLayout.Choices;
+                int selected = EditorGUILayout.Popup("화면 배치",Array.IndexOf(layouts,theme.stringValue),layouts);
+                if (selected >= 0) theme.stringValue = layouts[selected];
                 break;
-            case 1: Fields(stage,"posts"); break;
+            case 1: Posts(); break;
             case 2:
-                Answers(stage.FindPropertyRelative("trend"));
                 Fields(stage,"trend","conspiracy","rewards","overrideSpecialRewards","specialRewards");
                 break;
             case 3: Fields(stage,"commentCount","letters"); break;
             case 4:
-                if (GUILayout.Button("기호 그림 찾기")) EditorWindow.GetWindow<WordArtEditor>("문장 그림");
-                Fields(stage,"faces");
+                Symbols();
                 break;
             case 5:
-                EditorGUILayout.HelpBox("Media 키의 사진 또는 아바타를 연결합니다. 절취선 대상에는 단서 ID를 사용합니다.",MessageType.Info);
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("media"),true);
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("cuts"),true);
+                EditorGUILayout.HelpBox("사진은 게시물과 밤 답장, 아바타는 작성자, 결과 그림은 정답에서 지정합니다.",MessageType.Info);
+                var cuts = serializedObject.FindProperty("cuts");
+                for (int i = 0; i < cuts.arraySize; i++)
+                {
+                    var cut = cuts.GetArrayElementAtIndex(i);
+                    var label = cut.FindPropertyRelative("postId").stringValue;
+                    cut.isExpanded = EditorGUILayout.Foldout(cut.isExpanded, "절취선 그림 · " + label, true);
+                    if (!cut.isExpanded) continue;
+                    EditorGUILayout.PropertyField(cut.FindPropertyRelative("hole"), new GUIContent("빈자리"));
+                    EditorGUILayout.PropertyField(cut.FindPropertyRelative("piece"), new GUIContent("조각"));
+                    EditorGUILayout.PropertyField(cut.FindPropertyRelative("preview"), new GUIContent("미리보기"));
+                    if (GUILayout.Button("이 절취선 설정 제거"))
+                    {
+                        cuts.DeleteArrayElementAtIndex(i);
+                        break;
+                    }
+                }
+                if (cuts.arraySize == 0) EditorGUILayout.HelpBox("절취선 편집 창에서 조각을 추가하세요.", MessageType.Info);
                 break;
         }
-        if (serializedObject.ApplyModifiedProperties() &&
-            (StudioPreview.Draft == Asset || (!StudioPreview.Draft && registered && StudioPreview.Day == Asset.stage.day)))
+        if (serializedObject.ApplyModifiedProperties() && StudioPreview.Selected == Asset)
             StudioPreview.Queue();
         EditorGUILayout.Space();
         using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
         try
         {
-            if (GUILayout.Button("절취선 편집 · 조각 미리보기")) CutPathWindow.Open(Asset);
+            EditorGUILayout.LabelField("조회 · 검증",EditorStyles.boldLabel);
             if (GUILayout.Button("스테이지 검증"))
             {
                 StageLibrary.Validate(Asset);
@@ -86,13 +288,16 @@ public sealed class StageAssetEditor : Editor
             if (GUILayout.Button("선택한 시점 미리보기"))
             {
                 StageLibrary.Validate(Asset);
-                StudioPreview.Draft = registered ? null : Asset;
-                if (registered) StudioPreview.Day = Asset.stage.day;
+                StudioPreview.Choose(Asset);
                 StudioPreview.Select(previewView);
                 error = null;
             }
-            if (StudioPreview.Draft == Asset || (registered && !StudioPreview.Draft && StudioPreview.Day == Asset.stage.day))
+            if (StudioPreview.Selected == Asset)
                 StudioPreview.ShowMessage();
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("편집",EditorStyles.boldLabel);
+            if (GUILayout.Button("문장 그림 관리")) WordArtEditor.Open(Asset);
+            if (GUILayout.Button("절취선 편집 · 조각 미리보기")) CutPathWindow.Open(Asset);
             if (GUILayout.Button("다음 일차로 복제")) StageLibrary.Duplicate(Asset);
             if (GUILayout.Button(registered ? "등록 해제 · 초안으로 이동" : "캠페인에 등록") &&
                 EditorUtility.DisplayDialog("스테이지 목록 변경",registered ?
@@ -107,9 +312,12 @@ public sealed class StageAssetEditor : Editor
         if (error != null) EditorGUILayout.HelpBox(error,MessageType.Error);
     }
 
+    [MenuItem("Assets/Create/Kaoline/Stage")]
+    static void NewStage() => StageLibrary.Duplicate(null);
+
     [MenuItem("Kaoline/Create Stage Copy")]
     public static void CreateStage()
     {
-        StageLibrary.Duplicate(Selection.activeObject as StageAsset ?? StageLibrary.At(StageLibrary.List.resources[0]));
+        StageLibrary.Duplicate(Selection.activeObject as StageAsset);
     }
 }

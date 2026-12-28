@@ -34,6 +34,13 @@ namespace Kaoline
         public static StageCatalog Load(string list = "StageList")
         {
             var catalog = Read<StageCatalog>(list);
+            var campaign = list == "StageList" ? Resources.Load<CampaignStages>("Kaoline/Campaign") : null;
+            if (campaign)
+            {
+                catalog.Initialize(campaign.stages.Select(asset => asset ? asset.CreateDefinition()
+                    : throw new FormatException("캠페인의 스테이지 참조가 끊겼습니다.")));
+                return catalog;
+            }
             if (catalog.resources == null || catalog.resources.Length == 0)
                 throw new FormatException("StageList.resources에 스테이지 리소스를 추가하세요.");
             catalog.Initialize(catalog.resources.Select(LoadStage));
@@ -58,7 +65,7 @@ namespace Kaoline
             foreach (var letter in stage.letters)
             {
                 if (letter.cropLeft == 0) continue;
-                var image = Resources.Load<Texture2D>("Kaoline/Words/" + letter.words);
+                var image = stage.ResolveArt("Words/" + letter.words);
                 if (letter.cropLeft >= image.width)
                     throw new FormatException($"[{stage.id}] {letter.id}.cropLeft가 이미지 폭 이상입니다.");
             }

@@ -1,10 +1,8 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
-using System.Security.Cryptography;
 using Kaoline;
 using UnityEditor;
 using UnityEditor.Build;
@@ -34,10 +32,10 @@ public sealed class StageBuildCheck : IPreprocessBuildWithReport, IProcessSceneW
             if (panel.studio != studio || !panel.source || !panel.style || string.IsNullOrEmpty(panel.element)
                 || !ids.Add(panel.element))
                 throw new BuildFailedException(panel.name + " 패널의 참조 또는 중복 ID를 확인하세요.");
-            if (panel.source.name == "Desktop") continue;
-            var doc = panel.GetComponent<UIDocument>();
-            if (!doc || doc.visualTreeAsset != panel.source || !sources.Add(panel.source.name))
-                throw new BuildFailedException(panel.name + "의 UIDocument와 원본 연결을 확인하세요.");
+            var id = StudioResources.TemplateId(panel.source);
+            if (id == "Desktop") continue;
+            if (!sources.Add(id) || panel.source.Instantiate().Q(panel.element) == null)
+                throw new BuildFailedException(panel.name + "의 원본과 요소 연결을 확인하세요.");
         }
         foreach (var key in new[] { "TitleScreen", "CalendarScreen", "ProfileWindow", "StatusWindow",
             "FeedWindow", "ScrapWindow", "ComposeWindow", "DraftScreen", "ReplyScreen", "SummaryScreen",
@@ -52,14 +50,12 @@ public sealed class StageBuildCheck : IPreprocessBuildWithReport, IProcessSceneW
         {
             MotionInspector.Validate();
             var catalog = StageCatalog.Load();
-            using var sha = SHA256.Create();
-            foreach (var entry in StageCatalog.Read<WordIndex>("WordIndex").entries)
-            {
-                var path = Path.Combine(Application.dataPath, "Resources/Kaoline/Words", entry.key + ".png");
-                var hash = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "");
-                if (!string.Equals(entry.sha256, hash, StringComparison.OrdinalIgnoreCase))
-                    throw new FormatException($"WordIndex[{entry.key}].sha256 오류. 원문과 PNG를 대조한 뒤 해시를 갱신하세요.");
-            }
+            if (StageLibrary.Registered.Any(stage => !stage ||
+                AssetDatabase.GetAssetPath(stage).StartsWith("Assets/StageDrafts/",StringComparison.Ordinal)))
+                throw new FormatException("캠페인에서 초안 또는 누락된 스테이지를 확인하세요.");
+            foreach (var stage in StageLibrary.Registered)
+                StageContentMigration.ValidateReferences(stage);
+            StageArtMigration.ValidateWords();
             Debug.Log($"Kaoline validated {catalog.Stages.Length} stages.");
         }
         catch (Exception exception)

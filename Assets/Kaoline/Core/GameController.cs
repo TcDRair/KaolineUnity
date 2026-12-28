@@ -6,17 +6,32 @@ namespace Kaoline
     public sealed class GameController : MonoBehaviour
     {
         [SerializeField] private StudioManager studio;
-        public UIDocument Document => studio.document;
+        public PanelRenderer Document => studio.document;
         private PanelSettings panelSettings;
 #if UNITY_EDITOR
         [SerializeField] private ScenePreviewConfig preview = new();
 #endif
 
-        private void Start()
+        public VisualElement Root => studio.Root;
+
+        private void Awake()
         {
-            var catalog = StageCatalog.Load();
             panelSettings = Instantiate(Document.panelSettings);
             Document.panelSettings = panelSettings;
+            studio.Ready += StartGame;
+        }
+
+        private bool started;
+        private void Start()
+        {
+            if (studio.Root != null) StartGame();
+        }
+
+        private void StartGame()
+        {
+            if (started) return;
+            started = true;
+            var catalog = StageCatalog.Load();
             var desktop = studio.Connect(catalog);
             GameSession start = null;
 #if UNITY_EDITOR
@@ -33,6 +48,7 @@ namespace Kaoline
 
         private void OnDestroy()
         {
+            if (studio) studio.Ready -= StartGame;
             if (panelSettings != null) Destroy(panelSettings);
         }
     }

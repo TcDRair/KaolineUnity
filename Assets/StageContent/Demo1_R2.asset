@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Demo1_R2
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+    id: R2
+    time: 09:48
+    author:
+    avatar:
+    link: R1
+    body: "(###) (^o^) \u2600\uFE0F"
+    words: DemoR2
+    media:
+    reveals: []
+    polygon: []
+    reply: 1
+    likes: 47
+    clues:
+    - id: photo1
+      media: Prototype1
+      words:
+      kind: 1
+      polygon:
+      - 0.48
+      - 0.1
+      - 0.52
+      - 0.1
+      - 0.6
+      - 0.24
+      - 0.59
+      - 0.52
+      - 0.65
+      - 0.93
+      - 0.5
+      - 0.96
+      - 0.35
+      - 0.93
+      - 0.41
+      - 0.52
+      - 0.4
+      - 0.24
+    comments:
+    - body: "\u2600\uFE0F\U0001F64F"
+      words: DemoR2Reply0
+    - body: "\u2600\uFE0F\U0001F64F\U0001F64F\U0001F64F"
+      words: DemoR2Reply1
+  media:
+  - key: Prototype1
+    image: {fileID: 2800000, guid: 241773e6d9a8e484694ac25ce8f36956, type: 3}

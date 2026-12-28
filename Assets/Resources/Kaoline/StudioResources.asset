@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f21cb6f2797ec041805e4132e110995, type: 3}
+  m_Name: StudioResources
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.StudioResources
+  templates:
+  - id: CalendarScreen
+    source: {fileID: 9197481963319205126, guid: 8aec722e4c31d4744a245359a30bda98, type: 3}
+  - id: ComposeWindow
+    source: {fileID: 9197481963319205126, guid: 014e86b3ecfb2994ab94918ef39323d6, type: 3}
+  - id: Desktop
+    source: {fileID: 9197481963319205126, guid: 6bd221358ec4d5e4dbf61fbd2dffbee2, type: 3}
+  - id: DesktopTest
+    source: {fileID: 9197481963319205126, guid: 29d911fedf54d0647a0058e8c66aacbf, type: 3}
+  - id: DraftScreen
+    source: {fileID: 9197481963319205126, guid: 8f193f16c879c4f439f06161c4b10766, type: 3}
+  - id: EndingScreen
+    source: {fileID: 9197481963319205126, guid: cefe95ffa42592f49b55e43401f492db, type: 3}
+  - id: FacePicker
+    source: {fileID: 9197481963319205126, guid: c2d194c3128794a4295f877cefd7a381, type: 3}
+  - id: FeedWindow
+    source: {fileID: 9197481963319205126, guid: ee628d4739499f44cbeb1e969ac74669, type: 3}
+  - id: OptionsScreen
+    source: {fileID: 9197481963319205126, guid: d43605262f1ccca409d349aa4127b5d3, type: 3}
+  - id: PhotoScreen
+    source: {fileID: 9197481963319205126, guid: 78d03b2242eb47542a61467e7f1b53ce, type: 3}
+  - id: PostCard
+    source: {fileID: 9197481963319205126, guid: 935a4b521d295774daef651309ba2491, type: 3}
+  - id: ProfileWindow
+    source: {fileID: 9197481963319205126, guid: fc88787f18d371e4db5ec5853860ffea, type: 3}
+  - id: ReplyScreen
+    source: {fileID: 9197481963319205126, guid: 18adaa077e76d8f4489117fb8755ecde, type: 3}
+  - id: ResultScreen
+    source: {fileID: 9197481963319205126, guid: 5b462beb7db734a4faed142ead1be85c, type: 3}
+  - id: ScrapWindow
+    source: {fileID: 9197481963319205126, guid: 2c6634c6e56abbc4aa28e41da8a5c0f6, type: 3}
+  - id: SocialPost
+    source: {fileID: 9197481963319205126, guid: 8d13c80309594d54ea256a6dd851500e, type: 3}
+  - id: SocialPostTest
+    source: {fileID: 9197481963319205126, guid: ff5b4cc2863de324c96a5c2438543473, type: 3}
+  - id: StatusWindow
+    source: {fileID: 9197481963319205126, guid: 780e4d039ac72424d9b41e22a7b90802, type: 3}
+  - id: Studio
+    source: {fileID: 9197481963319205126, guid: f9cabe2dcd874cb4f948b44e8db7d9da, type: 3}
+  - id: SummaryScreen
+    source: {fileID: 9197481963319205126, guid: 54f81c6b88a68024e80660fa665b9bbe, type: 3}
+  - id: TitleScreen
+    source: {fileID: 9197481963319205126, guid: 136694b5f76f5134cabf696d284baa92, type: 3}
+  - id: UploadScreen
+    source: {fileID: 9197481963319205126, guid: 29450400e34ae4c47a940cfac99b4e8c, type: 3}
+  sheets:
+  - id: Common
+    source: {fileID: 7433441132597879392, guid: 01158f074a598984f9c80a9f8b3072e8, type: 3}
+  - id: Desktop
+    source: {fileID: 7433441132597879392, guid: f88f728bb3b27f14eb8a9d346c67ec97, type: 3}
+  - id: Layout
+    source: {fileID: 7433441132597879392, guid: 37c22008205af3848af69ba4117ceb0c, type: 3}
+  - id: Parts
+    source: {fileID: 7433441132597879392, guid: 331e5d6ed47e0874383016ae93f105ce, type: 3}
+  - id: Social
+    source: {fileID: 7433441132597879392, guid: 0e72f0e9379ca2245babed8bfa553879, type: 3}
+  motions:
+  - {fileID: 11400000, guid: 9bf354e51126f0a4fa8137a3cd90bf44, type: 2}
+  - {fileID: 11400000, guid: 1f8b3c3cbf72d8c4883e700daebc09e5, type: 2}
+  - {fileID: 11400000, guid: 95d837162b883304f8abe41572b9fda3, type: 2}
+  - {fileID: 11400000, guid: f375668d916b97141b13302d663d2300, type: 2}

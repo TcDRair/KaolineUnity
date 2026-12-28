@@ -12,8 +12,11 @@ namespace Kaoline
         [InspectorName("회전 (도)")] public float degrees;
         [InspectorName("진행 곡선")] public AnimationCurve curve = AnimationCurve.Linear(0, 0, 1, 1);
 
-        public static MotionProfile Load(StudioMotion motion) =>
-            Resources.Load<MotionProfile>("Kaoline/Motions/" + motion);
+        public static MotionProfile Load(StudioMotion motion)
+        {
+            var map = StudioResources.Current;
+            return map ? map.motions[(int)motion] : Resources.Load<MotionProfile>("Kaoline/Motions/" + motion);
+        }
 
         public float Total => delay + duration;
         public float Sample(float seconds)

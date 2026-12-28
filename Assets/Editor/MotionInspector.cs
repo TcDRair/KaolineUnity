@@ -78,6 +78,7 @@ public sealed class MotionInspector
 
     public void Draw()
     {
+        EditorGUILayout.LabelField("설정", EditorStyles.boldLabel);
         var next = (StudioMotion)EditorGUILayout.Popup("연출", (int)kind, Labels);
         if (next != kind) { Close(); kind = next; }
         var p = MotionProfile.Load(kind);
@@ -87,7 +88,6 @@ public sealed class MotionInspector
             Close();
             settings = new SerializedObject(p);
         }
-        if (GUILayout.Button("원본 에셋 찾기")) EditorGUIUtility.PingObject(p);
         using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
         {
             settings.Update();
@@ -102,6 +102,8 @@ public sealed class MotionInspector
             EditorGUILayout.PropertyField(settings.FindProperty("curve"));
             settings.ApplyModifiedProperties();
         }
+        EditorGUILayout.LabelField("조회 · 재생", EditorStyles.boldLabel);
+        if (GUILayout.Button("원본 에셋 찾기")) EditorGUIUtility.PingObject(p);
         EditorGUILayout.HelpBox("예시 경로로 재생합니다. 실제 가위 경로는 단서의 절취선을 따릅니다. 수치 변경은 원본에 반영되며 Ctrl+Z로 취소합니다.", MessageType.Info);
         if (Playing)
         {

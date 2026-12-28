@@ -9,7 +9,8 @@ namespace Kaoline
     internal static class CalendarView
     {
         public static void Show(VisualElement root, StageArt art, StageCatalog catalog,
-            IReadOnlyList<StageRun> history, StageRun current, Action playDay, Action back)
+            IReadOnlyList<StageRun> history, StageRun current, Action playDay, Action back,
+            int previewDay = 0, int previewSelection = 0)
         {
             root.Clear();
             var calendar = art.Panels.Content("CalendarScreen");
@@ -28,13 +29,26 @@ namespace Kaoline
             var circle = Decor("art-DateCircle");
             for (int i = 1; i <= catalog.calendarDays; i++)
             {
-                var date = current?.Stage.day == i ? current : history.FirstOrDefault(item => item.Stage.day == i);
+                var date = previewDay > 0 ? (i <= previewDay ? current : null) :
+                    current?.Stage.day == i ? current : history.FirstOrDefault(item => item.Stage.day == i);
                 VisualElement cell = date == null ? Box("calendar-cell") :
                     Control("", () => Select(date), "calendar-cell", "day-" + i);
                 cell.EnableInClassList("last-column", i % 5 == 0);
                 cell.EnableInClassList("last-row", i > catalog.calendarDays - 5);
                 cell.Add(Number(i, 32));
-                if (date?.Complete == true && date.Upload != null)
+                if (i < previewDay)
+                {
+                    var example = catalog.OnDay(i) ?? current.Stage;
+                    var picture = example.ResolveArt("Media/" + example.trend.Result(example));
+                    if (picture)
+                    {
+                        var thumb = new Image { image = picture, pickingMode = PickingMode.Ignore };
+                        thumb.AddToClassList("day-thumb");
+                        cell.Add(thumb);
+                    }
+                    cell.Add(Decor("art-Tape"));
+                }
+                else if (date?.Complete == true && date.Upload != null)
                 {
                     cell.Add(art.Picture("Media/" + date.Upload.Media, "day-thumb"));
                     cell.Add(Decor("art-Tape"));
@@ -45,15 +59,25 @@ namespace Kaoline
 
             void Select(StageRun data)
             {
-                int day = data.Stage.day;
+                int day = previewSelection > 0 ? previewSelection : data.Stage.day;
                 grid.ElementAt(day - 1).Add(circle);
-                play.SetEnabled(!data.Complete);
+                play.SetEnabled(!data.Complete && (previewDay == 0 || day == previewDay));
                 sheet.Set(day.ToString(), 40);
                 info.Clear();
                 var outcome = data.ResolveNight(catalog);
                 info.tooltip = NightScene.IsEnding(outcome) ? NightScene.Title(outcome) : "";
 
-                if (data.Complete && data.Upload != null)
+                if (day < previewDay)
+                {
+                    var thumb = grid.ElementAt(day - 1).Q<Image>(className: "day-thumb");
+                    if (thumb != null)
+                    {
+                        var picture = new Image { image = thumb.image, pickingMode = PickingMode.Ignore };
+                        picture.AddToClassList("day-art");
+                        info.Add(picture);
+                    }
+                }
+                else if (data.Complete && data.Upload != null)
                 {
                     info.Add(art.Picture("Media/" + data.Upload.Media, "day-art"));
                     var symbols = Box("symbol-row day-symbols");

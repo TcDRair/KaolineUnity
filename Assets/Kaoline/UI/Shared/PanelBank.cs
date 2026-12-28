@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Kaoline
 {
-    // Scene documents own the elements. A single visual parent preserves window stacking and input.
+    // The scene stores the UXML sources. A single visual parent preserves window stacking and input.
     internal sealed class PanelBank
     {
         private readonly Dictionary<string, VisualElement> panels = new();
@@ -16,13 +16,12 @@ namespace Kaoline
 
         internal void Add(StudioPanel panel)
         {
-            var doc = panel.GetComponent<UIDocument>();
-            if (!doc) return;
-            var source = doc.rootVisualElement;
+            var key = StudioResources.TemplateId(panel.source);
+            if (key == "Desktop") return;
+            var source = panel.source.Instantiate();
             var element = source.Q(panel.element) ?? throw new FormatException(panel.name + " #" + panel.element);
             element.RemoveFromHierarchy();
-            source.style.display = DisplayStyle.None;
-            panels.Add(panel.source.name, element);
+            panels.Add(key, element);
         }
 
         // Isolated view tests do not load SampleScene. Use the same authoring assets there.
@@ -31,7 +30,7 @@ namespace Kaoline
             if (!panels.TryGetValue(key, out var result))
             {
                 if (scene) throw new FormatException("패널 연결 누락 " + key);
-                result = Resources.Load<VisualTreeAsset>("Kaoline/" + key).Instantiate().ElementAt(0);
+                result = StudioResources.Resolve<VisualTreeAsset>(key).Instantiate().ElementAt(0);
                 result.RemoveFromHierarchy();
                 panels.Add(key, result);
             }

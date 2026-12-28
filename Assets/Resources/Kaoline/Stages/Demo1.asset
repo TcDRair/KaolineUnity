@@ -18,8 +18,8 @@ MonoBehaviour:
     title: "\uBE44 \uC624\uB294 \uB0A0\uC758 \uD1A0\uB07C"
     version: demo-1
     theme: twitter
-    account: '@kao_kao'
-    avatar: avatar_player
+    account:
+    avatar:
     uploadTime: 10:35
     rules: pilot-v1
     order: 1
@@ -39,143 +39,13 @@ MonoBehaviour:
         followers: -8
         suspicion: 5
       bonus: 20
-    posts:
-    - id: R1
-      time: 09:49
-      author: "@\uD478\uB529^&\uCC3D"
-      avatar: avatar_0
-      link: 
-      body: "(###) ( ;\uFF40\u0414\xB4)"
-      words: DemoR1
-      media: 
-      reveals: []
-      polygon: []
-      reply: 0
-      likes: 186
-      clues:
-      - id: photo0
-        media: Prototype0
-        words: 
-        kind: 1
-        polygon:
-        - 0.44
-        - 0.2
-        - 0.56
-        - 0.2
-        - 0.61
-        - 0.36
-        - 0.6
-        - 0.82
-        - 0.4
-        - 0.82
-        - 0.39
-        - 0.36
-      comments: []
-    - id: R2
-      time: 09:48
-      author: "@\uB2E8\u25A1\uCD94"
-      avatar: avatar_1
-      link: R1
-      body: "(###) (^o^) \u2600\uFE0F"
-      words: DemoR2
-      media: 
-      reveals: []
-      polygon: []
-      reply: 1
-      likes: 47
-      clues:
-      - id: photo1
-        media: Prototype1
-        words: 
-        kind: 1
-        polygon:
-        - 0.48
-        - 0.1
-        - 0.52
-        - 0.1
-        - 0.6
-        - 0.24
-        - 0.59
-        - 0.52
-        - 0.65
-        - 0.93
-        - 0.5
-        - 0.96
-        - 0.35
-        - 0.93
-        - 0.41
-        - 0.52
-        - 0.4
-        - 0.24
-      comments:
-      - body: "\u2600\uFE0F\U0001F64F"
-        words: DemoR2Reply0
-      - body: "\u2600\uFE0F\U0001F64F\U0001F64F\U0001F64F"
-        words: DemoR2Reply1
-    - id: R3
-      time: 09:47
-      author: "@\uD3EC%\uD3EC"
-      avatar: avatar_2
-      link: 
-      body: "(###) \U0001F36C (###)"
-      words: DemoR3
-      media: 
-      reveals:
-      - BUN
-      polygon: []
-      reply: 0
-      likes: 102
-      clues:
-      - id: photo2
-        media: Prototype2
-        words: 
-        kind: 1
-        polygon:
-        - 0.43
-        - 0.1
-        - 0.57
-        - 0.1
-        - 0.61
-        - 0.38
-        - 0.62
-        - 0.72
-        - 0.63
-        - 0.95
-        - 0.37
-        - 0.95
-        - 0.38
-        - 0.72
-        - 0.39
-        - 0.38
-      - id: photo3
-        media: Prototype3
-        words: 
-        kind: 1
-        polygon:
-        - 0.41
-        - 0.06
-        - 0.59
-        - 0.06
-        - 0.61
-        - 0.36
-        - 0.62
-        - 0.72
-        - 0.63
-        - 0.95
-        - 0.37
-        - 0.95
-        - 0.38
-        - 0.72
-        - 0.39
-        - 0.36
-      comments:
-      - body: "\u208D\u1422.\u02EC.\u1422\u208E\u141F~"
-        words: DemoR3Reply0
+    posts: []
     letters:
-    - id: L10
+    - writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+      id: L10
       time: 19:10
-      author: "@\uB2E8\u25A1\uCD94"
-      avatar: avatar_1
+      author:
+      avatar:
       link: R1
       body: "(###) (\xB0\u25BD\xB0) \U0001F4A1!"
       words: DemoL10
@@ -229,149 +99,15 @@ MonoBehaviour:
         followers: 17
         suspicion: 10
       bonus: 20
-    faces:
-    - id: HAPPY
-      body: (^o^)
-      words: DemoHAPPY
-      tone: "\uD65C\uC9DD \uC6C3\uAE30"
-      emoji: 0
-      locked: 0
-    - id: TEAR
-      body: (ToT)
-      words: DemoTEAR
-      tone: "\uC5C9\uC5C9 \uC6B8\uAE30"
-      emoji: 0
-      locked: 0
-    - id: SWEAT
-      body: (^^;
-      words: DemoSWEAT
-      tone: "\uBA4B\uCA4D\uC740 \uC6C3\uC74C"
-      emoji: 0
-      locked: 0
-    - id: RAGE
-      body: "( ;\uFF40\u0414\xB4)"
-      words: DemoRAGE
-      tone: "\uD654\uB0B4\uAE30"
-      emoji: 0
-      locked: 0
-    - id: BUN
-      body: "\u208D\u1422.\u02EC.\u1422\u208E\u141F~"
-      words: DemoBUN
-      tone: "\uD1A0\uB07C\uCC98\uB7FC \uC778\uC0AC\uD558\uAE30"
-      emoji: 0
-      locked: 1
-    - id: GASP
-      body: "\uFF9F \uFF9F ( \u0414  )"
-      words: DemoGASP
-      tone: "\uAE5C\uC9DD \uB180\uB77C\uAE30"
-      emoji: 0
-      locked: 1
-    - id: SOB
-      body: "\u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
-      words: DemoSOB
-      tone: "\uB208\uBB3C\uC744 \uC3DF\uC73C\uBA70 \uC704\uB85C\uD558\uAE30"
-      emoji: 0
-      locked: 1
-    - id: YUM
-      body: "( \u02C3 \u0335 \u15DC\u02C2\u0335 )\u30DA\u30ED"
-      words: DemoYUM
-      tone: "\uB2EC\uCF64\uD55C \uB514\uC800\uD2B8\uB97C \uD55C\uC785 \uB9DB\uBCF4\uACE0 \uD589\uBCF5\uD574\uD558\uB294 \uD45C\uC815"
-      emoji: 0
-      locked: 1
-    - id: SHOCK
-      body: "\uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE"
-      words: DemoSHOCK
-      tone: "\uB180\uB77C\uC11C \uB450 \uC190 \uB4E4\uAE30"
-      emoji: 0
-      locked: 1
-    - id: ADORING
-      body: "(\u02F6\u2661\u203F\u2661\u02F6)"
-      words: DemoADORING
-      tone: "\uC0AC\uB791\uC5D0 \uBE60\uC9C0\uAE30"
-      emoji: 0
-      locked: 1
-    - id: JOY
-      body: "(\xB0\u25BD\xB0)"
-      words: DemoJOY
-      tone: "\uBC18\uAC00\uC6C0"
-      emoji: 0
-      locked: 1
-    - id: SPARK
-      body: "\u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A"
-      words: DemoSPARK
-      tone: "\uBC18\uC9DD\uC774\uB294 \uAE30\uC068"
-      emoji: 0
-      locked: 1
-    - id: Emoji01_Laugh
-      body: "\U0001F602"
-      words: Emoji01_Laugh
-      tone: "\uC6C3\uC74C"
-      emoji: 1
-      locked: 0
-    - id: Emoji02_Cry
-      body: "\U0001F62D"
-      words: Emoji02_Cry
-      tone: "\uB208\uBB3C"
-      emoji: 1
-      locked: 0
-    - id: Emoji03_Heart
-      body: "\U0001F497"
-      words: Emoji03_Heart
-      tone: "\uD558\uD2B8"
-      emoji: 1
-      locked: 0
-    - id: Emoji04_Fire
-      body: "\U0001F525"
-      words: Emoji04_Fire
-      tone: "\uBD88\uAF43"
-      emoji: 1
-      locked: 0
-    - id: Emoji05_Star
-      body: "\u2B50"
-      words: Emoji05_Star
-      tone: "\uBCC4"
-      emoji: 1
-      locked: 0
-    - id: Emoji06_Drop
-      body: "\U0001F4A7"
-      words: Emoji06_Drop
-      tone: "\uBB3C\uBC29\uC6B8"
-      emoji: 1
-      locked: 0
-    - id: Emoji07_Pudding
-      body: "\U0001F36E"
-      words: Emoji07_Pudding
-      tone: "\uD478\uB529"
-      emoji: 1
-      locked: 0
-    - id: Emoji08_Cake
-      body: "\U0001F370"
-      words: Emoji08_Cake
-      tone: "\uCF00\uC774\uD06C"
-      emoji: 1
-      locked: 0
-    - id: Emoji09_Berry
-      body: "\U0001F353"
-      words: Emoji09_Berry
-      tone: "\uB538\uAE30"
-      emoji: 1
-      locked: 0
-    - id: Emoji10_Cup
-      body: "\u2615"
-      words: Emoji10_Cup
-      tone: "\uCC3B\uC794"
-      emoji: 1
-      locked: 0
-    - id: Emoji11_Spoon
-      body: "\U0001F944"
-      words: Emoji11_Spoon
-      tone: "\uC21F\uAC00\uB77D"
-      emoji: 1
-      locked: 0
-    - id: Emoji12_Moon
-      body: "\U0001F319"
-      words: Emoji12_Moon
-      tone: "\uB2EC"
-      emoji: 1
-      locked: 0
-  media: []
+    faces: []
+  media:
+  - key: Prototype4
+    image: {fileID: 2800000, guid: 8675cb6ff43f647409f81727903cfdb7, type: 3}
+  sharedContent: 1
+  player: {fileID: 11400000, guid: 13ec4f563757f064aa66617d3c122ebb, type: 2}
+  posts:
+  - {fileID: 11400000, guid: 89f02e222d6f80742bf5d622eff7bbfb, type: 2}
+  - {fileID: 11400000, guid: 040997290ff7eba4d9fdd7fbd8eeb4fd, type: 2}
+  - {fileID: 11400000, guid: 09fb5e2ccec799049965b5d0e8e6ec17, type: 2}
+  symbols: {fileID: 11400000, guid: 1c67ffe99cc4e754d819cc1d4b8fe658, type: 2}
+  disabledFaces: []

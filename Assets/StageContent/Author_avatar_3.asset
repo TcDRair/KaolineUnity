@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3a32edfe7801594ea0aa8d9901874f0, type: 3}
+  m_Name: Author_avatar_3
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.Author
+  account: "@\uBAA8^\uBAA8!"
+  avatar: {fileID: 2800000, guid: c6ca40b5e2b516841aeb09d42ba0b094, type: 3}
+  avatarKey: avatar_3

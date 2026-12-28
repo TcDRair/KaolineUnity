@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 142fe8ec51c74f7d9115c711d752c494, type: 3}
+  m_Name: WordArtLibrary
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.WordArtLibrary
+  entries:
+  - key: DemoHAPPY
+    image: {fileID: 2800000, guid: ae6e85450955ec440b7376b68fd1a46a, type: 3}
+  - key: DemoTEAR
+    image: {fileID: 2800000, guid: e53bda15363d3f1478a6d117c6f2aee0, type: 3}
+  - key: DemoSWEAT
+    image: {fileID: 2800000, guid: 8cba0913f721e6c458fb9f6b55e606e3, type: 3}
+  - key: DemoRAGE
+    image: {fileID: 2800000, guid: 1fd62be65fd45e040b717c4e58dfaddb, type: 3}
+  - key: DemoBUN
+    image: {fileID: 2800000, guid: 88c637c581dbd1d47908d0d72c6de5c1, type: 3}
+  - key: DemoGASP
+    image: {fileID: 2800000, guid: 0a17e4f5758fb7f4695d579490bcb8fc, type: 3}
+  - key: DemoSOB
+    image: {fileID: 2800000, guid: 5e464b72116f615488751a99263731bb, type: 3}
+  - key: DemoYUM
+    image: {fileID: 2800000, guid: af16da07c5e34c54f8128750693e64c0, type: 3}
+  - key: DemoSHOCK
+    image: {fileID: 2800000, guid: c2ed036e8daecee4bbb0c25dd93abfdc, type: 3}
+  - key: DemoADORING
+    image: {fileID: 2800000, guid: 5ce8571c243b03f4a8760f1d4ff65378, type: 3}
+  - key: DemoJOY
+    image: {fileID: 2800000, guid: c7b36477a259d2a47b20f858ecad8917, type: 3}
+  - key: DemoSPARK
+    image: {fileID: 2800000, guid: 28cf59334d9c8da438e38fd65845d2a9, type: 3}
+  - key: DemoBerry
+    image: {fileID: 2800000, guid: 0dae0e0fd44b47d439ea0aca02dd1d3f, type: 3}
+  - key: DemoR1
+    image: {fileID: 2800000, guid: f57640f756a3a174eb6197977a91266d, type: 3}
+  - key: DemoR2
+    image: {fileID: 2800000, guid: 0c3b0a7e6dc0a5a48a3765c33a0f439e, type: 3}
+  - key: DemoR3
+    image: {fileID: 2800000, guid: 24f0743f863f53f4c930fe5989eb3f45, type: 3}
+  - key: DemoL10
+    image: {fileID: 2800000, guid: d687566b5f0a751428649605e283d2d0, type: 3}
+  - key: DemoS1
+    image: {fileID: 2800000, guid: 577ada202af534346a5b1f701d102227, type: 3}
+  - key: DemoS2
+    image: {fileID: 2800000, guid: 398f71fb7ac024f44899c889b19e0f9b, type: 3}
+  - key: DemoS3
+    image: {fileID: 2800000, guid: f86eab4981dd19b46ba66bc26881a778, type: 3}
+  - key: DemoL20
+    image: {fileID: 2800000, guid: 4d8075af7f640234a9daca6929cfcb14, type: 3}
+  - key: DemoL21
+    image: {fileID: 2800000, guid: a252b1eed04501744ad2a5f206eb22cb, type: 3}
+  - key: DemoL22
+    image: {fileID: 2800000, guid: 11262c6e331877c4d8d567a98cac0ab2, type: 3}
+  - key: DemoR2Reply0
+    image: {fileID: 2800000, guid: 0918d9c5a414bb2449d04c903162d185, type: 3}
+  - key: DemoR2Reply1
+    image: {fileID: 2800000, guid: 3e9784fe76270ba44b3bc2ae0354bd85, type: 3}
+  - key: DemoR3Reply0
+    image: {fileID: 2800000, guid: bd7a5ab99fbbdc745be429e5c5a93857, type: 3}
+  - key: DemoS1Reply0
+    image: {fileID: 2800000, guid: 50f27d50302db964badbaee33df46ca0, type: 3}
+  - key: DemoS2Reply0
+    image: {fileID: 2800000, guid: 785501ca24a293a44a28468b133f6224, type: 3}
+  - key: DemoS2Reply1
+    image: {fileID: 2800000, guid: 0a146184a13fa2f4687dd700ec81bd4b, type: 3}
+  - key: DemoS3Reply0
+    image: {fileID: 2800000, guid: b9ca840975896f8418765a5211591de8, type: 3}
+  - key: Emoji01_Laugh
+    image: {fileID: 2800000, guid: a5f8fcf6ef068544498c2daa9f3accf3, type: 3}
+  - key: Emoji02_Cry
+    image: {fileID: 2800000, guid: c6e61e3a4ca2ab64683c4288b9816ec8, type: 3}
+  - key: Emoji03_Heart
+    image: {fileID: 2800000, guid: f03511ca871292347b7377acaca4053c, type: 3}
+  - key: Emoji04_Fire
+    image: {fileID: 2800000, guid: 633c3ce0489a3d3448eb31bc4abef72a, type: 3}
+  - key: Emoji05_Star
+    image: {fileID: 2800000, guid: 2d6aef38dc51c794989515339a05ed22, type: 3}
+  - key: Emoji06_Drop
+    image: {fileID: 2800000, guid: bc5e255a716fd844d80a24b5a0336d3f, type: 3}
+  - key: Emoji07_Pudding
+    image: {fileID: 2800000, guid: 32d0ef939a5cb39478698ec32517d2f4, type: 3}
+  - key: Emoji08_Cake
+    image: {fileID: 2800000, guid: 6335cf3b41e91b5499117fecf86fd9ff, type: 3}
+  - key: Emoji09_Berry
+    image: {fileID: 2800000, guid: 1a3cbd6973b382240b130ede4c5bb40c, type: 3}
+  - key: Emoji10_Cup
+    image: {fileID: 2800000, guid: 4d111b6a2b57d3c43995bff6d7b01faf, type: 3}
+  - key: Emoji11_Spoon
+    image: {fileID: 2800000, guid: b8d542d622399bd45a31f0a0cf1230db, type: 3}
+  - key: Emoji12_Moon
+    image: {fileID: 2800000, guid: 45ae742a4957e4f4b97ea536f93c4b3e, type: 3}

@@ -11,6 +11,6 @@ namespace Kaoline
         public StyleSheet style;
         public string element;
         public string view;
-        public VisualElement Target => studio.document.rootVisualElement.Q(element);
+        public VisualElement Target => studio.Root?.Q(element);
     }
 }

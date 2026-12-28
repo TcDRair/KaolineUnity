@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Demo1_R1
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+    id: R1
+    time: 09:49
+    author:
+    avatar:
+    link:
+    body: "(###) ( ;\uFF40\u0414\xB4)"
+    words: DemoR1
+    media:
+    reveals: []
+    polygon: []
+    reply: 0
+    likes: 186
+    clues:
+    - id: photo0
+      media: Prototype0
+      words:
+      kind: 1
+      polygon:
+      - 0.44
+      - 0.2
+      - 0.56
+      - 0.2
+      - 0.61
+      - 0.36
+      - 0.6
+      - 0.82
+      - 0.4
+      - 0.82
+      - 0.39
+      - 0.36
+    comments: []
+  media:
+  - key: Prototype0
+    image: {fileID: 2800000, guid: f0de1c8ce70104544bafd72e64592373, type: 3}

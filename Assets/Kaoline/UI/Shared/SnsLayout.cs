@@ -10,6 +10,9 @@ namespace Kaoline
         [Serializable] private class Registry { public SnsLayout[] layouts; }
         public string id, desktop, post, picker, card, style;
 
+        internal static string[] Choices => Array.ConvertAll(JsonUtility.FromJson<Registry>(
+            Resources.Load<TextAsset>("Kaoline/Layouts").text).layouts, layout => layout.id);
+
         public static SnsLayout Find(string id)
         {
             var data = Resources.Load<TextAsset>("Kaoline/Layouts");
@@ -17,7 +20,7 @@ namespace Kaoline
         }
 
         public T Load<T>(string path) where T : UnityEngine.Object =>
-            Resources.Load<T>("Kaoline/" + path) ?? throw new FormatException($"[{id}] {path} 리소스 누락");
+            StudioResources.Resolve<T>(path) ?? throw new FormatException($"[{id}] {path} 리소스 누락");
 
         public VisualElement Create(string path, string name)
         {

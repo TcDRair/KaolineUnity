@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Kaoline;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -10,6 +11,46 @@ public static class StudioSetup
     public const string Folder = "Assets/Resources/Kaoline/";
     public static T Asset<T>(string file) where T : UnityEngine.Object =>
         AssetDatabase.LoadAssetAtPath<T>(Folder + file) ?? throw new Exception(file);
+
+    public static void CreateResources()
+    {
+        if (StudioResources.Current) return;
+        var map = ScriptableObject.CreateInstance<StudioResources>();
+        string[] Files(string extension) => System.IO.Directory.GetFiles(Folder, "*." + extension)
+            .Select(System.IO.Path.GetFileNameWithoutExtension).OrderBy(id => id,StringComparer.Ordinal).ToArray();
+        map.templates = Files("uxml").Select(id => new StudioResources.Template
+            { id = id, source = Asset<VisualTreeAsset>(id + ".uxml") }).ToArray();
+        map.sheets = Files("uss").Select(id => new StudioResources.Sheet
+            { id = id, source = Asset<StyleSheet>(id + ".uss") }).ToArray();
+        map.motions = Enum.GetValues(typeof(StudioMotion)).Cast<StudioMotion>()
+            .Select(id => Asset<MotionProfile>("Motions/" + id + ".asset")).ToArray();
+        AssetDatabase.CreateAsset(map, Folder + "StudioResources.asset");
+    }
+
+    public static void UpgradeRenderer()
+    {
+        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (scene.path != "Assets/Scenes/SampleScene.unity" || scene.isDirty || Application.isPlaying)
+            throw new InvalidOperationException("변경 사항을 저장한 SampleScene에서 실행하세요.");
+        var studio = UnityEngine.Object.FindAnyObjectByType<StudioManager>();
+        if (studio.document) { StageBuildCheck.ValidateStudio(scene); return; }
+        var root = GameObject.Find("10 화면");
+#pragma warning disable CS0618
+        var original = root.GetComponent<UIDocument>();
+        var source = original.visualTreeAsset;
+        var settings = original.panelSettings;
+        foreach (var doc in root.GetComponentsInChildren<UIDocument>(true))
+            UnityEngine.Object.DestroyImmediate(doc);
+#pragma warning restore CS0618
+        studio.enabled = false;
+        studio.document = root.AddComponent<PanelRenderer>();
+        studio.document.panelSettings = settings;
+        studio.document.visualTreeAsset = source;
+        studio.enabled = true;
+        StageBuildCheck.ValidateStudio(scene);
+        EditorSceneManager.MarkSceneDirty(scene);
+        if (!EditorSceneManager.SaveScene(scene)) throw new Exception("화면 이관 저장 실패");
+    }
 
     public static void Panels()
     {
@@ -32,12 +73,9 @@ public static class StudioSetup
             var part = obj.GetComponent<StudioPanel>() ?? obj.AddComponent<StudioPanel>();
             part.studio = studio;
             part.element = key;
-            part.source = Asset<VisualTreeAsset>((file ?? "Desktop") + ".uxml");
-            part.style = Asset<StyleSheet>(file == null || file.EndsWith("Window") ? "Layout.uss" : "Desktop.uss");
+            part.source = StudioResources.Resolve<VisualTreeAsset>(file ?? "Desktop");
+            part.style = StudioResources.Resolve<StyleSheet>(file == null || file.EndsWith("Window") ? "Layout" : "Desktop");
             part.view = view;
-            if (file == null) return;
-            var doc = obj.GetComponent<UIDocument>() ?? obj.AddComponent<UIDocument>();
-            doc.visualTreeAsset = part.source;
         }
         Panel(root,"10 타이틀","title-screen","Title","TitleScreen");
         Panel(root,"20 달력","stage-screen","Calendar","CalendarScreen");
@@ -100,7 +138,7 @@ public static class StudioSetup
         }
         var studio = Node("00 Kaoline 작업실").AddComponent<StudioManager>();
         studio.transform.SetAsFirstSibling();
-        var ui = Node("10 화면").AddComponent<UIDocument>();
+        var ui = Node("10 화면").AddComponent<PanelRenderer>();
         var settings = Asset<PanelSettings>("GamePanelSettings.asset");
         settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
         settings.referenceResolution = new Vector2Int(1440,1080);

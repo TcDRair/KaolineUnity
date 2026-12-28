@@ -34,7 +34,7 @@ namespace Kaoline.Tests
             // The standalone test runner inserts its own scene at index zero.
             yield return SceneManager.LoadSceneAsync("SampleScene");
             yield return null;
-            root = Object.FindAnyObjectByType<GameController>().Document.rootVisualElement;
+            root = Object.FindAnyObjectByType<GameController>().Root;
         }
 
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN

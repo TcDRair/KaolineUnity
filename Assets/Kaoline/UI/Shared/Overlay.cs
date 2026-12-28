@@ -9,13 +9,14 @@ namespace Kaoline
         private readonly VisualElement root;
         private VisualElement overlay;
         private VisualElement previousFocus;
+        private bool escapeCloses;
 
         public Overlay(VisualElement root)
         {
             this.root = root;
             root.RegisterCallback<KeyDownEvent>(evt =>
             {
-                if (evt.keyCode == KeyCode.Escape && overlay != null)
+                if (evt.keyCode == KeyCode.Escape && overlay != null && escapeCloses)
                 {
                     Close();
                     evt.StopPropagation();
@@ -23,17 +24,14 @@ namespace Kaoline
             }, TrickleDown.TrickleDown);
         }
 
-        public void Show(VisualElement dialog, VisualElement focus)
+        public void Show(VisualElement dialog, VisualElement focus, bool allowEscape = true)
         {
+            escapeCloses = allowEscape;
             previousFocus = root.panel.focusController.focusedElement as VisualElement;
             root.ElementAt(0).SetEnabled(false);
+            root.ElementAt(0).AddToClassList("modal-dim");
             overlay = Box("overlay");
             overlay.name = "dialog-overlay";
-            overlay.RegisterCallback<ClickEvent>(evt =>
-            {
-                if (evt.target == overlay)
-                    Close();
-            });
             overlay.RegisterCallback<NavigationMoveEvent>(evt =>
             {
                 if (evt.target is SliderInt) return;
@@ -59,6 +57,7 @@ namespace Kaoline
                 return;
             overlay.RemoveFromHierarchy();
             overlay = null;
+            root.ElementAt(0).RemoveFromClassList("modal-dim");
             root.ElementAt(0).SetEnabled(true);
             if (restoreFocus) previousFocus?.Focus();
             previousFocus = null;

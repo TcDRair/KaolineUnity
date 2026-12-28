@@ -1,44 +1,114 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
     <ui:VisualElement class="desktop-frame" name="desktop-frame">
-        <ui:VisualElement class="desktop-body">
+        <ui:VisualElement name="layer-back-decor" class="desktop-layer" picking-mode="Ignore">
+            <ui:VisualElement name="note" class="art-Note"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="layer-mid-windows" class="desktop-body desktop-layer" picking-mode="Ignore">
             <ui:VisualElement class="pixel-window desk-side" name="profile">
-                <ui:VisualElement class="window-bar"><ui:Label text="내 프로필" class="bar-title"/></ui:VisualElement>
-                <ui:Image name="character" class="desk-hero" picking-mode="Ignore" />
-                <ui:Label name="account" class="account" />
+                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+                <ui:VisualElement class="art-ProfileSpotlight" picking-mode="Ignore"/>
+                <ui:VisualElement class="frame-art art-Profile" picking-mode="Ignore"/>
+                <ui:VisualElement class="window-bar" name="profile-bar">
+                    <ui:Label class="bar-title" name="profile-title" text="프로필"/>
+                    <ui:VisualElement class="window-tools"><ui:Button name="profile-minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="profile-close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window desk-side" name="status">
-                <ui:VisualElement class="window-bar"><ui:Label class="bar-title" text="계정 상태"/></ui:VisualElement>
-                <ui:VisualElement class="stats-box" name="desk-stats" />
-                <ui:VisualElement class="graph-box" name="graph">
-                    <ui:VisualElement class="legend">
-                        <ui:Label name="heart-key" text="팔로워"/>
-                        <ui:Label name="eye-key" text="의심도"/>
+                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+                <ui:VisualElement class="status-clip">
+                    <ui:VisualElement class="stats-box" name="desk-stats">
+                        <ui:VisualElement class="meter" name="followers-meter">
+                            <ui:VisualElement class="gauge"><ui:VisualElement name="followers-fill"/></ui:VisualElement>
+                            <ui:VisualElement class="stat-icon art-People" name="followers-icon" />
+                            <ui:Label class="meta" text="팔로워" />
+                            <ui:Label class="meter-value" name="followers" text="0" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="meter" name="suspicion-meter">
+                            <ui:VisualElement class="gauge"><ui:VisualElement name="suspicion-fill"/></ui:VisualElement>
+                            <ui:VisualElement class="stat-icon art-Closed" name="suspicion-icon" />
+                            <ui:Label class="meta" text="의심도" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="history" class="chart" />
-                    <ui:VisualElement class="graph-phases"><ui:Label text="낮"/><ui:Label text="밤"/></ui:VisualElement>
+                    <ui:VisualElement class="graph-box" name="graph">
+                        <ui:VisualElement class="legend">
+                            <ui:Label name="heart-key" text="팔로워"/>
+                            <ui:Label name="eye-key" text="의심도"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="history" class="chart" />
+                        <ui:VisualElement class="graph-phases"><ui:Label text="낮"/><ui:Label text="밤"/></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="frame-art art-Status" picking-mode="Ignore"/>
+                <ui:VisualElement class="window-bar" name="status-bar">
+                    <ui:Label class="bar-title" name="status-title" text="상태"/>
+                    <ui:VisualElement class="window-tools"><ui:Button name="status-minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="status-close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window desk-app" name="app">
-                <ui:VisualElement class="window-bar app-bar" name="app-bar">
-                    <ui:Label class="bar-title" name="app-title"/>
-                    <ui:VisualElement name="window-tools" class="window-tools" />
-                </ui:VisualElement>
+                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
                 <ui:VisualElement class="workspace" name="desk-workspace"/>
-                <ui:VisualElement name="resize">
-                    <ui:VisualElement picking-mode="Ignore" style="height: 6px;" />
-                    <ui:VisualElement picking-mode="Ignore" style="height: 12px;" />
-                    <ui:VisualElement picking-mode="Ignore" style="height: 18px;" />
+                <ui:VisualElement name="resize" class="art-ResizeGrip"/>
+                <ui:VisualElement class="frame-art art-App" picking-mode="Ignore"/>
+                <ui:VisualElement class="window-bar" name="app-bar">
+                    <ui:Label class="bar-title" name="app-title" text="SNS"/>
+                    <ui:VisualElement class="window-tools"><ui:Button name="minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window desk-app" name="editor">
-                <ui:VisualElement class="window-bar app-bar" name="editor-bar">
-                    <ui:Label class="bar-title" name="editor-title"/>
-                </ui:VisualElement>
+                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
                 <ui:VisualElement class="workspace" name="editor-workspace"/>
+                <ui:VisualElement class="frame-art art-Draft" picking-mode="Ignore"/>
+                <ui:VisualElement class="window-bar" name="editor-bar">
+                    <ui:Label class="bar-title" name="editor-title" text="글쓰기"/>
+                    <ui:VisualElement class="window-tools"><ui:Button name="editor-minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="editor-close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="pixel-window puzzle" name="puzzle"/>
+            <ui:VisualElement class="pixel-window puzzle" name="puzzle">
+                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+                <ui:VisualElement name="pieces"/>
+                <ui:VisualElement class="frame-art art-Trend" picking-mode="Ignore"/>
+                <ui:VisualElement class="window-bar" name="puzzle-bar">
+                    <ui:Label class="bar-title" text="트렌드"/>
+                    <ui:VisualElement class="window-tools">
+                        <ui:Button class="control window-tool" name="puzzle-minimize" tooltip="최소화"/>
+                        <ui:Button class="control window-tool" name="puzzle-close" tooltip="창 닫기"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="taskbar" class="taskbar"/>
+        <ui:VisualElement name="layer-front-surveillance" class="desktop-layer" picking-mode="Ignore">
+            <ui:VisualElement name="watch-alert-1" class="watch art-WatchAlert1" style="left: 588px; top: 8px; width: 206px; height: 98px;"/>
+            <ui:VisualElement name="watch-eye-1" class="watch art-Sticker1" style="left: 226px; top: 34px; width: 130px; height: 86px;"/>
+            <ui:VisualElement name="watch-alert-2" class="watch art-WatchAlert2" style="left: 772px; top: 22px; width: 204px; height: 90px;"/>
+            <ui:VisualElement name="watch-alert-3" class="watch art-WatchAlert3" style="left: 1214px; top: 628px; width: 206px; height: 122px;"/>
+            <ui:VisualElement name="watch-eye-2" class="watch art-Sticker2" style="left: 988px; top: 40px; width: 132px; height: 88px;"/>
+            <ui:VisualElement name="watch-alert-4" class="watch art-WatchAlert4" style="left: 1238px; top: 720px; width: 202px; height: 124px;"/>
+            <ui:VisualElement name="watch-alert-5" class="watch art-WatchAlert5" style="left: 1200px; top: 812px; width: 208px; height: 124px;"/>
+            <ui:VisualElement name="watch-alert-6" class="watch art-WatchAlert6" style="left: 1230px; top: 900px; width: 204px; height: 102px;"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="taskbar" class="taskbar art-Bar">
+            <ui:Button name="start-menu" class="control task-key art-Settings" tooltip="설정 및 메뉴"/>
+            <ui:Button name="sns" class="control task-key art-Feed" tooltip="SNS"/>
+            <ui:Button name="show-profile" class="control task-key art-ProfileKey" tooltip="프로필"/>
+            <ui:Button name="show-status" class="control task-key art-StatusKey" tooltip="상태"/>
+            <ui:Button name="show-puzzle" class="control task-key art-TrendKey" tooltip="트렌드"/>
+            <ui:Button name="show-editor" class="control task-key art-Edit" tooltip="글쓰기"/>
+            <ui:VisualElement name="clock" class="art-Sun"/>
+            <ui:Label name="dday" class="dday"/>
+        </ui:VisualElement>
+        <ui:Label name="icon-tip" picking-mode="Ignore"/>
     </ui:VisualElement>
 </ui:UXML>

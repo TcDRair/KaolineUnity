@@ -1,0 +1,165 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static Kaoline.Ui;
+
+namespace Kaoline
+{
+    internal static class ScrapCut
+    {
+        internal static Image Source(VisualElement row, ScrapPiece post) =>
+            (post.clue != null ? row.Q<Image>("piece-" + post.id) : post.Kind == ScrapKind.Image ? row.Q<Image>(className: "photo-image") : null)
+            ?? row.Q<Image>(className: "words");
+
+        private static Rect Fitted(Image source)
+        {
+            var rect = source.contentRect;
+            if (!source.image || source.scaleMode != ScaleMode.ScaleToFit) return rect;
+            var size = new Vector2(source.image.width, source.image.height);
+            size *= Mathf.Min(rect.width / size.x, rect.height / size.y);
+            return new Rect(rect.center - size / 2, size);
+        }
+
+        internal static bool InView(ScrollView scroll, Image source)
+        {
+            var viewport = scroll.contentViewport;
+            var bounds = source.ChangeCoordinatesTo(viewport, Fitted(source));
+            return bounds.width > 0 && bounds.height > 0 && viewport.contentRect.Contains(bounds.center);
+        }
+
+        internal static void Bind(VisualElement row, Button button, ScrapPiece post, StageArt art)
+        {
+            var source = Source(row, post);
+            var original = source.image;
+            var cut = art.Cut(post);
+            var outline = new VisualElement { name = "cut-preview", pickingMode = PickingMode.Ignore };
+            outline.StretchToParentSize();
+            outline.style.display = DisplayStyle.None;
+            source.Add(outline);
+            if (cut?.preview) outline.style.backgroundImage = cut.preview;
+            else outline.generateVisualContent += context =>
+            {
+                var rect = Fitted(source);
+                var points = CuttableScrap.Outline(cut, rect.size);
+                for (int i = 0; i < points.Length; i++) points[i] += rect.position;
+                var pen = context.painter2D;
+                pen.lineWidth = 2;
+                pen.strokeColor = new Color32(196, 46, 124, 255);
+                pen.BeginPath();
+                for (int i = 0; i < points.Length; i++)
+                {
+                    var a = points[i];
+                    var b = points[(i + 1) % points.Length];
+                    int count = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(a, b) / 10));
+                    for (int j = 0; j < count; j++)
+                    {
+                        pen.MoveTo(Vector2.Lerp(a, b, (float)j / count));
+                        pen.LineTo(Vector2.Lerp(a, b, (j + .6f) / count));
+                    }
+                }
+                pen.Stroke();
+            };
+            button.RegisterCallback<PointerEnterEvent>(_ =>
+            {
+                if (button.enabledInHierarchy) outline.style.display = DisplayStyle.Flex;
+            });
+            button.RegisterCallback<PointerLeaveEvent>(_ =>
+            {
+                if (button.enabledInHierarchy) outline.style.display = DisplayStyle.None;
+            });
+            source.userData = (original, cut);
+        }
+
+        internal static void ShowHole(VisualElement row, ScrapPiece post, bool selected)
+        {
+            var source = Source(row, post);
+            var (original, cut) = ((Texture, CuttableScrap))source.userData;
+            source.EnableInClassList("scrap-hole", selected && (cut == null || !cut.hole));
+            source.image = selected ? cut?.hole : original;
+            source.Q("cut-preview").style.display = DisplayStyle.None;
+        }
+
+        internal static void Play(VisualElement root, Image source, VisualElement target, ScrapPiece post, Action done)
+        {
+            var (_, cut) = ((Texture, CuttableScrap))source.userData;
+            var frame = root.Q("desktop-frame");
+            var rect = Fitted(source);
+            var start = source.ChangeCoordinatesTo(root, rect.position);
+            var size = source.ChangeCoordinatesTo(root, rect.max) - start;
+            var points = CuttableScrap.Outline(cut, size);
+            float length = 0;
+            for (int i = 0; i < points.Length; i++)
+                length += Vector2.Distance(points[i], points[(i + 1) % points.Length]);
+
+            var curtain = Box("cut-curtain");
+            curtain.name = "cut-animation";
+            curtain.StretchToParentSize();
+            var scissors = Box("scissors");
+            var piece = new Image { image = cut?.piece ? cut.piece : source.image };
+            var skip = Control("", Finish, "cut-skip", "skip-cut");
+            skip.StretchToParentSize();
+            curtain.Add(scissors);
+            curtain.Add(piece);
+            curtain.Add(skip);
+            frame.SetEnabled(false);
+            root.Add(curtain);
+            skip.Focus();
+            var preview = source.Q("cut-preview");
+            if (preview != null) preview.style.display = DisplayStyle.Flex;
+            float begin = Time.realtimeSinceStartup;
+            curtain.schedule.Execute(Tick).Every(16);
+            if (size.x > 0 && size.y > 0) Tick();
+
+            void Finish()
+            {
+                if (curtain.parent == null) return;
+                curtain.RemoveFromHierarchy();
+                frame.SetEnabled(true);
+                done();
+            }
+
+            void Tick()
+            {
+                float time = Time.realtimeSinceStartup - begin;
+                if (time >= 1.32f) { Finish(); return; }
+                bool flying = time >= 1;
+                scissors.style.display = flying ? DisplayStyle.None : DisplayStyle.Flex;
+                piece.style.display = flying ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!flying)
+                {
+                    float left = length * time;
+                    for (int i = 0; i < points.Length; i++)
+                    {
+                        Vector2 a = points[i], b = points[(i + 1) % points.Length];
+                        float distance = Vector2.Distance(a, b);
+                        if (distance > 0 && left <= distance)
+                        {
+                            Place(scissors, start + Vector2.Lerp(a, b, left / distance), new Vector2(50, 40));
+                            scissors.style.rotate = new Rotate(Angle.Degrees(Vector2.SignedAngle(Vector2.right, b - a)));
+                            break;
+                        }
+                        left -= distance;
+                    }
+                    return;
+                }
+                if (preview != null) preview.style.display = DisplayStyle.None;
+                source.image = cut?.hole;
+                source.EnableInClassList("scrap-hole", (cut == null || !cut.hole));
+                float t = Mathf.SmoothStep(0, 1, (time - 1) / .32f);
+                var end = root.WorldToLocal(target.worldBound.center);
+                var center = Vector2.Lerp(start + size / 2, end, t) + Vector2.down * (60 * Mathf.Sin(t * Mathf.PI));
+                Place(piece, center, Vector2.Lerp(size, post.Kind == ScrapKind.Image ? new Vector2(182, 84) : new Vector2(148, 38), t));
+                piece.style.rotate = new Rotate(Angle.Degrees(10 * Mathf.Sin(t * Mathf.PI)));
+            }
+
+            void Place(VisualElement image, Vector2 center, Vector2 bounds)
+            {
+                image.style.position = Position.Absolute;
+                image.style.width = bounds.x;
+                image.style.height = bounds.y;
+                image.style.left = Mathf.Round(center.x - bounds.x / 2);
+                image.style.top = Mathf.Round(center.y - bounds.y / 2);
+            }
+        }
+    }
+}

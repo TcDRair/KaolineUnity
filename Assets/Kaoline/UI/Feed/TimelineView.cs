@@ -8,8 +8,7 @@ namespace Kaoline
 {
     internal sealed class TimelineView
     {
-        private readonly VisualTreeAsset template = Resources.Load<VisualTreeAsset>("Kaoline/PostCard");
-        private readonly VisualTreeAsset postTemplate = Resources.Load<VisualTreeAsset>("Kaoline/SocialPost");
+        private readonly SnsLayout layout;
         private readonly StageArt art;
         private readonly StageRun run;
         private readonly bool social;
@@ -25,8 +24,9 @@ namespace Kaoline
         public VisualElement Panel { get; private set; }
         public ScrollView Scroll { get; private set; }
 
-        public TimelineView(StageArt art, StageRun run, bool social, bool dense, bool desktop = false)
+        public TimelineView(StageArt art, StageRun run, bool social, bool dense, bool desktop = false, SnsLayout layout = null)
         {
+            this.layout = layout ?? SnsLayout.Find(run.Stage.theme);
             this.art = art;
             this.run = run;
             this.social = social;
@@ -36,7 +36,7 @@ namespace Kaoline
 
         public void Build(bool showFeed, Action<bool> switchTab, Action cancelConnection, Action openDraft,
             Action<Post> openPost, Action<Post> connect, Action<Letter> openLetter, Action openPublished,
-            Func<string, Button> photo)
+            Func<string, Button> photo, Action<ScrapPiece> pick = null)
         {
             Panel = Box("panel timeline");
             var tabs = Box("tabs");
@@ -65,11 +65,10 @@ namespace Kaoline
                 if (run.Upload != null) tabs.AddToClassList("after-upload");
                 tabs.pickingMode = PickingMode.Ignore;
                 tabs.BringToFront();
-                feed.text = "↑";
-                feed.tooltip = "맨 위로";
-                feed.style.display = DisplayStyle.None;
-                Scroll.verticalScroller.valueChanged += offset =>
-                    feed.style.display = offset > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+                feed.RemoveFromHierarchy();
+                Scroll.verticalScroller.lowButton.style.display = DisplayStyle.None;
+                Scroll.verticalScroller.highButton.style.display = DisplayStyle.None;
+                Scroll.verticalScroller.slider.Q("unity-dragger").AddToClassList("art-ScrollThumb");
             }
 
             if (!desktop && run.Upload != null)
@@ -90,10 +89,11 @@ namespace Kaoline
                     if (dense)
                     {
                         row.AddToClassList("dense-row");
-                        var text = Control("", () => openPost(item), "read-body", "body-" + item.id);
+                        VisualElement text = desktop ? Box("read-body") : Control("", () => openPost(item), "read-body");
+                        text.name = "body-" + item.id;
                         text.Add(words);
-                        body.Add(text);
-                        if (!string.IsNullOrEmpty(item.media)) (desktop ? body : row).Add(photo(item.media));
+                        (body.Q("copy") ?? body).Add(text);
+                        if (!string.IsNullOrEmpty(item.media)) (desktop ? body.Q("photos") ?? body : row).Add(photo(item.media));
                     }
                     else
                     {
@@ -107,13 +107,61 @@ namespace Kaoline
                             () => openPost(source), "quote", "source-" + item.id));
                     }
                     var links = row.Q("links");
-                    if (desktop) AddReactions(links, item.likes);
+                    if (desktop) AddReactions(links, item.likes, CommentCount(run.Stage, item));
                     else links.Add(Text("좋아요 " + item.likes, "meta"));
-                    if (desktop) OpenOnRowClick(row, () => openPost(item));
-                    else links.Add(Control("상세 보기", () => openPost(item), "post-link", "detail-" + item.id));
-                    if (run.CanConnect)
-                        (desktop ? row.Q("time").parent : links).Add(Control("", () => connect(item), "post-link", "connect-" + item.id));
+                    if (!desktop) links.Add(Control("상세 보기", () => openPost(item), "post-link", "detail-" + item.id));
+                    if (desktop && (item.clues?.Length > 0 || run.CanConnect))
+                    {
+                        var content = row;
+                        row = Box("scrap-post");
+                        row.name = content.name;
+                        content.name = null;
+                        row.Add(content);
+                        if (item.clues?.Length > 0)
+                            AddPieces(row, body.Q("photos") ?? body, item, art, run, pick, photo);
+                        else
+                            AddCut(row, row, item, art, () => connect(item));
+                    }
+                    else if (run.CanConnect)
+                    {
+                        var cut = Control("", () => connect(item), "post-link", "connect-" + item.id);
+                        links.Add(cut);
+                    }
+                    if (desktop && item.reply) row.AddToClassList("thread-reply");
                     Scroll.Add(row);
+                    if (desktop && run.CanConnect)
+                    {
+                        for (int i = 0; i < item.PieceCount; i++)
+                        {
+                            var piece = item.Piece(i);
+                            var button = row.Q<Button>("connect-" + piece.id);
+                            if (button == null) continue;
+                            var source = ScrapCut.Source(row, piece);
+                            var viewport = Scroll;
+                            void UpdateCut()
+                            {
+                                if (source.panel == null) return;
+                                bool enabled = run.Scraps.CanAdd(piece) && ScrapCut.InView(viewport, source);
+                                button.SetEnabled(enabled);
+                                if (!enabled) source.Q("cut-preview").style.display = DisplayStyle.None;
+                            }
+                            viewport.verticalScroller.valueChanged += _ => UpdateCut();
+                            viewport.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => UpdateCut());
+                            source.RegisterCallback<GeometryChangedEvent>(_ => UpdateCut());
+                        }
+                    }
+                    if (desktop && item.reveals?.Length > 0)
+                    {
+                        var viewport = Scroll;
+                        void Observe()
+                        {
+                            if (row.panel != null && row.layout.height > 0 &&
+                                textBounds().Overlaps(viewport.contentViewport.worldBound)) run.Witness(item);
+                        }
+                        Rect textBounds() => row.Q("body-" + item.id).worldBound;
+                        row.RegisterCallback<GeometryChangedEvent>(_ => Observe());
+                        viewport.verticalScroller.valueChanged += _ => Observe();
+                    }
                 }
                 if (desktop && run.Upload != null)
                 {
@@ -137,51 +185,86 @@ namespace Kaoline
             }
         }
 
-        internal static void AddReactions(VisualElement row, int likes)
+        private static void AddCut(VisualElement parent, VisualElement source, ScrapPiece piece, StageArt art, Action pick)
         {
-            // Draw the three small outline icons without relying on emoji font coverage.
-            foreach (var label in new[] { "답글", "재게시", "좋아요" })
+            var cut = Control("", pick, "piece-cut", "connect-" + piece.id);
+            cut.Add(Box("scissors"));
+            cut.Add(Box("art-CutLine"));
+            parent.Insert(0, cut);
+            ScrapCut.Bind(source, cut, piece, art);
+        }
+
+        private static void AddPieces(VisualElement row, VisualElement parent, Post post, StageArt art, StageRun run,
+            Action<ScrapPiece> pick, Func<string, Button> photo)
+        {
+            var replies = Box("feed-replies");
+            void Comments()
             {
-                var icon = Box("reaction-icon");
-                icon.tooltip = label;
-                icon.generateVisualContent += context =>
+                if (post.comments == null) return;
+                foreach (var comment in post.comments)
                 {
-                    var pen = context.painter2D;
-                    pen.strokeColor = new Color32(92, 73, 124, 255);
-                    pen.lineWidth = 2;
-                    pen.lineJoin = LineJoin.Round;
-                    pen.lineCap = LineCap.Round;
-                    pen.BeginPath();
-                    if (label == "답글")
-                    {
-                        pen.MoveTo(new Vector2(8, 17));
-                        pen.LineTo(new Vector2(4, 21));
-                        pen.LineTo(new Vector2(5, 15));
-                        pen.BezierCurveTo(new Vector2(-5, 0), new Vector2(24, -2), new Vector2(20, 12));
-                        pen.QuadraticCurveTo(new Vector2(18, 19), new Vector2(8, 17));
-                    }
-                    else if (label == "재게시")
-                    {
-                        foreach (int sign in new[] { 1, -1 })
-                        {
-                            Vector2 P(float x, float y) => new(11 + sign * x, 11 + sign * y);
-                            pen.MoveTo(P(-9, -3)); pen.LineTo(P(-6, -6)); pen.LineTo(P(-3, -3));
-                            pen.MoveTo(P(-6, -6)); pen.LineTo(P(-6, 6)); pen.LineTo(P(2, 6));
-                        }
-                    }
-                    else
-                    {
-                        pen.MoveTo(new Vector2(11, 20));
-                        pen.BezierCurveTo(new Vector2(-8, 7), new Vector2(7, -2), new Vector2(11, 6));
-                        pen.BezierCurveTo(new Vector2(15, -2), new Vector2(30, 7), new Vector2(11, 20));
-                    }
-                    pen.Stroke();
-                };
-                row.Add(icon);
-                if (label != "답글")
-                    row.Add(Text((label == "재게시" ? Math.Max(1, likes / 4) : likes).ToString(), "reaction-count"));
+                    var reply = art.Picture("Words/" + comment.words, "feed-comment");
+                    reply.style.width = 32f * reply.image.width / reply.image.height;
+                    replies.Add(reply);
+                }
             }
-            row.Add(Box("spacer"));
+            bool shown = false;
+            for (int i = 0; i < post.PieceCount; i++)
+            {
+                var piece = post.Piece(i);
+                var group = Box("piece-group");
+                Image image;
+                if (piece.Kind == ScrapKind.Image)
+                {
+                    var button = photo(piece.media);
+                    group.Add(button);
+                    image = button.Q<Image>(className: "photo-image");
+                }
+                else
+                {
+                    if (!shown) Comments();
+                    shown = true;
+                    var reply = Box("text-reply");
+                    reply.Add(Text("(###)", "masked-text"));
+                    image = art.Picture("Words/" + piece.words, "words");
+                    reply.Add(image);
+                    reply.Add(Text("(###)", "masked-text"));
+                    group.Add(reply);
+                }
+                image.name = "piece-" + piece.id;
+                if (run.CanConnect) AddCut(i == 0 ? row : group, group, piece, art, () => pick(piece));
+                (piece.Kind == ScrapKind.Text ? replies : parent).Add(group);
+            }
+            if (!shown) Comments();
+            if (replies.childCount > 0)
+            {
+                var actions = row.Q("links");
+                actions.parent.Insert(actions.parent.IndexOf(actions) + 1, replies);
+            }
+        }
+
+        private static void RefreshPiece(VisualElement row, ScrapPiece piece, ScrapSelection scraps)
+        {
+            var cut = row.Q<Button>("connect-" + piece.id);
+            if (cut == null) return;
+            bool selected = scraps.Contains(piece);
+            ScrapCut.ShowHole(row, piece, selected);
+            cut.Q(className: "scissors").style.visibility = selected ? Visibility.Hidden : Visibility.Visible;
+            cut.EnableInClassList("scrapped", selected);
+            var viewport = row.GetFirstAncestorOfType<ScrollView>();
+            cut.SetEnabled(scraps.CanAdd(piece) && ScrapCut.InView(viewport, ScrapCut.Source(row, piece)));
+        }
+
+        internal static int CommentCount(StageDefinition stage, Post post) => (post.comments?.Length ?? 0) +
+            System.Array.FindAll(stage.posts, child => child.reply && child.link == post.id).Length;
+
+        internal static void AddReactions(VisualElement row, int likes, int comments = 0)
+        {
+            row.Add(Box("reaction-icon art-PostHeart"));
+            row.Add(Text(likes.ToString(), "reaction-count"));
+            row.Add(Box("reaction-icon art-PostComment"));
+            row.Add(Text(comments.ToString(), "reaction-count"));
+            row.Add(Box("reaction-icon art-PostShare"));
         }
 
         private static void OpenOnRowClick(VisualElement row, Action open)
@@ -236,11 +319,10 @@ namespace Kaoline
             if (miss) selection.text += "   ·   이어지지 않아요. 다른 글을 골라보세요.";
             inbox.style.display = picking || !run.IsEvening ? DisplayStyle.None : DisplayStyle.Flex;
             inbox.text = $"댓글 {run.Answered}/{run.Stage.letters.Length}";
-            draft.style.display = run.HasDraft && !picking ? DisplayStyle.Flex : DisplayStyle.None;
+            draft.style.display = !desktop && run.HasDraft && !picking ? DisplayStyle.Flex : DisplayStyle.None;
             if (desktop)
             {
                 preview.style.display = selection.style.display = cancel.style.display = DisplayStyle.None;
-                feed.style.display = Scroll.scrollOffset.y > 1 ? DisplayStyle.Flex : DisplayStyle.None;
             }
             else feed.style.display = picking && !social ? DisplayStyle.None : DisplayStyle.Flex;
             foreach (var post in run.Stage.posts)
@@ -249,17 +331,13 @@ namespace Kaoline
                 if (row == null) continue;
                 row.EnableInClassList("current", current == post);
                 row.EnableInClassList("post-selected", anchor == post);
-                var button = row.Q<Button>("connect-" + post.id);
-                if (button == null) continue;
                 if (desktop)
                 {
-                    bool selected = run.Scraps.Contains(post);
-                    row.EnableInClassList("post-selected", selected);
-                    button.text = selected ? "선택됨" : "스크랩";
-                    button.EnableInClassList("selected", selected);
-                    button.SetEnabled(run.Scraps.CanAdd(post));
+                    for (int i = 0; i < post.PieceCount; i++) RefreshPiece(row, post.Piece(i), run.Scraps);
                     continue;
                 }
+                var button = row.Q<Button>("connect-" + post.id);
+                if (button == null) continue;
                 bool missed = picking && misses.Contains(post);
                 button.text = !picking ? "첫 글 선택" : anchor == post ? "선택 취소" : missed ? "연결 안 됨" : "이 글 연결";
                 button.EnableInClassList("missed", missed);
@@ -278,11 +356,12 @@ namespace Kaoline
 
         public VisualElement SocialRow(string avatar, string author, string time, string name)
         {
-            var row = postTemplate.Instantiate().Q("post");
+            var row = layout.Create(layout.post, "post");
             row.name = name;
             row.Q<Image>("avatar").image = art.Load("Media/" + avatar);
             row.Q<Label>("author").text = author;
-            row.Q<Label>("time").text = time;
+            if (desktop) row.Q("time").style.display = DisplayStyle.None;
+            else row.Q<Label>("time").text = time;
             return row;
         }
 
@@ -305,7 +384,7 @@ namespace Kaoline
 
         private Button Card(Message message, string meta, Action open, string name)
         {
-            var card = template.Instantiate().Q<Button>("post-card");
+            var card = (Button)layout.Create(layout.card, "post-card");
             card.name = name;
             card.clicked += open;
             card.Q<Label>("author").text = message.author;

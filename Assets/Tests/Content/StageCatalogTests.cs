@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using NUnit.Framework;
 
 namespace Kaoline.Tests
@@ -12,14 +11,8 @@ namespace Kaoline.Tests
         [SetUp]
         public void Prepare()
         {
-            first = StageCatalog.Read<StageDefinition>("PuddingPilot");
-            second = StageCatalog.Read<StageDefinition>("PuddingPilot");
-            second.id = "test-day-two";
-            second.order = first.order + 1;
-            second.day = 2;
-            second.commentCount = 3;
-            second.letters = second.letters.Take(second.commentCount).ToArray();
-            foreach (var letter in second.letters) letter.cropLeft = 0;
+            first = StageCatalog.Read<StageDefinition>("Demo1");
+            second = StageCatalog.Read<StageDefinition>("Demo2");
             catalog = new StageCatalog { primary = second.id, calendarDays = 2 };
         }
 
@@ -37,12 +30,17 @@ namespace Kaoline.Tests
             foreach (var clue in second.trend.clueIds) run.AddScrap(clue);
             run.PublishSymbols(Array.Empty<string>());
             run.OpenEvening();
-            foreach (var letter in second.letters) run.Reply(letter.id, letter.best[0]);
+            foreach (var post in second.posts) run.Witness(post);
+            foreach (var letter in second.letters)
+            {
+                run.Witness(letter);
+                run.Reply(letter.id, letter.best[0]);
+            }
             Assert.That(run.Complete, Is.True);
             var saved = SaveService.Encode(session);
             Assert.That(SaveService.TryDecode(saved, first, out _), Is.False);
             Assert.That(SaveService.TryDecode(saved, second, out var resumed), Is.True);
-            Assert.That(resumed.Run.Answered, Is.EqualTo(3));
+            Assert.That(resumed.Run.Answered, Is.EqualTo(second.letters.Length));
         }
 
         [TestCase("id")]

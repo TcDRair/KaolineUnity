@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static Kaoline.Ui;
@@ -16,13 +17,19 @@ namespace Kaoline
             var meter = Box("meter");
             meter.Add(Text(title, "meta"));
             meter.Add(Text(value.ToString(), "meter-value", name));
+            ShowDelta(meter, name, delta, positiveIsGood);
+            return meter;
+        }
+
+        private static void ShowDelta(VisualElement meter, string name, int delta, bool positiveIsGood)
+        {
+            meter.Q(name + "-delta")?.RemoveFromHierarchy();
             if (delta != 0)
             {
                 var chip = Text(Signed(delta), "meter-change " + Tone(delta, positiveIsGood), name + "-delta");
                 meter.Add(chip);
                 chip.schedule.Execute(() => chip.AddToClassList("faded")).ExecuteLater(3500);
             }
-            return meter;
         }
 
         internal static VisualElement ChangeLine(ScoreChange change, string reason)
@@ -42,89 +49,90 @@ namespace Kaoline
             return line;
         }
 
-        internal static void Refresh(VisualElement root, StageArt art, StageRun run, ScoreChange change, int followerGoal)
+        internal static void Refresh(VisualElement root, StageRun run, ScoreChange change, int followerGoal, IReadOnlyList<StageRun> completedDays)
         {
             var stats = root.Q("desk-stats");
-            stats.Clear();
-            void Stat(string icon, string title, int value, string name, int delta, bool good)
+            var label = stats.Q<Label>("followers");
+            label.text = run.Followers.ToString();
+            label.style.display = DisplayStyle.None;
+            var digits = stats.Q<SpriteNumber>("followers-digits");
+            if (digits == null)
             {
-                var meter = Meter(title, value, name, delta, good);
-                meter.Insert(0, art.Picture("Desk/" + icon, "tiny-icon"));
-                if (name == "suspicion")
-                {
-                    var amount = meter.Q<Label>(name);
-                    amount.name = name + "-ratio";
-                    amount.text = $"{value}%";
-                }
-                else if (followerGoal > 0)
-                {
-                    int percent = Mathf.RoundToInt(100f * value / followerGoal);
-                    meter.Add(Text($"{percent}%", "ratio", name + "-ratio"));
-                }
-                stats.Add(meter);
+                digits = new SpriteNumber { name = "followers-digits" };
+                label.parent.Insert(label.parent.IndexOf(label), digits);
             }
-            Stat("heart", "팔로워", run.Followers, "followers", change.Followers - change.OldFollowers, true);
-            Stat("eye", "의심도", run.Suspicion, "suspicion", change.Suspicion - change.OldSuspicion, false);
-            root.Q<Label>("heart-key").text = $"팔로워 {run.Followers}";
-            root.Q<Label>("eye-key").text = $"의심도 {run.Suspicion}";
-            RefreshHistory(root, run, followerGoal);
-        }
-
-        private static void RefreshHistory(VisualElement root, StageRun run, int followerGoal)
-        {
+            digits.Set(SpriteNumber.Format(run.Followers));
+            if (stats.Q("goal-flag") == null)
+            {
+                var flag = Box("art-Flag");
+                flag.name = "goal-flag";
+                stats.Q("followers-meter").Add(flag);
+                stats.Q("followers-meter").Add(Box("art-FollowerUnderline"));
+            }
+            var eye = stats.Q("suspicion-icon");
+            stats.Q("followers-fill").style.width = Length.Percent(100 * Mathf.Clamp01((float)run.Followers / (followerGoal > 0 ? followerGoal : 100)));
+            stats.Q("suspicion-fill").style.width = Length.Percent(Mathf.Clamp(run.Suspicion, 0, 100));
+            eye.EnableInClassList("art-Watching", run.Suspicion >= 30 && run.Suspicion < 70);
+            eye.EnableInClassList("art-Alert", run.Suspicion >= 70);
             var chart = root.Q("history");
             chart.Clear();
+            DrawFollowers(chart, completedDays, run, followerGoal);
+        }
+
+        private const int MiniNodeLimit = 6;
+
+        internal static List<int> FollowerValues(IReadOnlyList<StageRun> history, StageRun current)
+        {
+            var values = new List<int>();
+            void AddDay(StageRun day)
+            {
+                if (day.Upload != null) values.Add(day.UploadChange.Followers);
+                if (day.Complete) values.Add(day.Followers);
+            }
+
+            foreach (var day in history) AddDay(day);
+            if (current != null)
+            {
+                AddDay(current);
+                if (values.Count > MiniNodeLimit) values.RemoveRange(0, values.Count - MiniNodeLimit);
+            }
+            return values;
+        }
+
+        internal static void DrawFollowers(VisualElement chart, IReadOnlyList<StageRun> history,
+            StageRun current, int followerGoal)
+        {
+            var values = FollowerValues(history, current);
+            int count = values.Count;
+            if (count == 0) return;
+
             var plot = Box("history-plot");
             chart.Add(plot);
-            var tip = Text("", "history-tip", "history-tip");
-            tip.pickingMode = PickingMode.Ignore;
-            tip.style.display = DisplayStyle.None;
-            var peak = Mathf.Max(1, run.UploadChange.Followers, run.Followers);
-            foreach (var id in run.ReplyOrder) peak = Mathf.Max(peak, run.ReplyChange(id).Followers);
-            AddSeries("heart", run.UploadChange.Followers, run.Followers, followerGoal > 0 ? followerGoal : peak);
-            AddSeries("eye", run.UploadChange.Suspicion, run.Suspicion, 100);
-            plot.Add(tip);
-
-            void AddSeries(string key, int day, int night, int max)
+            float peak = Mathf.Max(1, followerGoal);
+            foreach (int value in values) peak = Mathf.Max(peak, value);
+            var points = new Vector2[count];
+            for (int i = 0; i < count; i++)
             {
-                float start = 1f - Mathf.Clamp01((float)day / max);
-                float end = 1f - Mathf.Clamp01((float)night / max);
-                Node(false, start);
-                if (!run.IsEvening) return;
-                Node(true, end);
-                plot.generateVisualContent += context =>
-                {
-                    var rect = plot.contentRect;
-                    var pen = context.painter2D;
-                    pen.strokeColor = chart.parent.Q<Label>(key + "-key").resolvedStyle.color;
-                    pen.lineWidth = 3;
-                    pen.BeginPath();
-                    pen.MoveTo(new Vector2(0, rect.height * start));
-                    pen.LineTo(new Vector2(rect.width, rect.height * end));
-                    pen.Stroke();
-                };
-
-                void Node(bool evening, float y)
-                {
-                    var point = Box("history-node");
-                    point.name = key + (evening ? "-night" : "-day");
-                    point.style.left = Length.Percent(evening ? 100 : 0);
-                    point.style.top = Length.Percent(100 * y);
-                    plot.Add(point);
-                    void Show()
-                    {
-                        tip.text = evening ? $"밤   팔로워 {run.Followers}   의심도 {run.Suspicion}" :
-                            $"낮   팔로워 {run.UploadChange.Followers}   의심도 {run.UploadChange.Suspicion}";
-                        tip.style.top = Length.Percent(100 * y);
-                        tip.style.left = evening ? StyleKeyword.Auto : new StyleLength(-16);
-                        tip.style.right = evening ? new StyleLength(-16) : StyleKeyword.Auto;
-                        tip.style.display = DisplayStyle.Flex;
-                    }
-                    point.RegisterCallback<PointerEnterEvent>(_ => Show());
-                    point.RegisterCallback<ClickEvent>(_ => Show());
-                    point.RegisterCallback<PointerLeaveEvent>(_ => tip.style.display = DisplayStyle.None);
-                }
+                float x = count == 1 ? 1 : (float)i / (count - 1);
+                float y = 1 - values[i] / peak;
+                points[i] = new Vector2(x, y);
             }
+            var dot = Box("follower-dot");
+            dot.style.left = Length.Percent(100);
+            dot.style.top = Length.Percent(points[count - 1].y * 100);
+            plot.Add(dot);
+            if (count < 2) return;
+            bool mini = current != null;
+            plot.generateVisualContent += context =>
+            {
+                var pen = context.painter2D;
+                pen.strokeColor = new Color32(100, 68, 174, 255);
+                pen.lineWidth = mini ? 3 : 4;
+                pen.BeginPath();
+                pen.MoveTo(Vector2.Scale(points[0], plot.contentRect.size));
+                for (int i = 1; i < count; i++) pen.LineTo(Vector2.Scale(points[i], plot.contentRect.size));
+                pen.Stroke();
+            };
         }
     }
 }

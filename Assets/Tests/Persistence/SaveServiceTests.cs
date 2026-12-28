@@ -9,7 +9,7 @@ namespace Kaoline.Tests
         private StageDefinition stage;
 
         [SetUp]
-        public void Load() => stage = StageDefinition.Load();
+        public void Load() => stage = CampaignFixture.Create();
 
         [TestCase(0)]
         [TestCase(1)]
@@ -21,9 +21,9 @@ namespace Kaoline.Tests
         {
             var session = new GameSession(stage);
             var run = session.Run;
-            run.AddScrap("PT104");
-            run.AddScrap("PT101");
-            run.PublishSymbols(new[] { "LOVE" });
+            run.AddScrap("source4");
+            run.AddScrap("source1");
+            run.PublishSymbols(new[] { "HAPPY" });
             run.OpenEvening();
             session.Reader.Navigate(Page.Letter);
             for (int i = 0; i < count; i++)
@@ -44,10 +44,10 @@ namespace Kaoline.Tests
         public void PartialSelectionSurvivesLoad()
         {
             var session = new GameSession(stage);
-            session.Run.AddScrap("PT104");
+            session.Run.AddScrap("source4");
             var copy = Restore(session);
             Assert.That(copy.Run.Scraps.State, Is.EqualTo(ScrapState.Partial));
-            Assert.That(copy.Run.AddScrap("PT101"), Is.EqualTo(Connection.Found));
+            Assert.That(copy.Run.AddScrap("source1"), Is.EqualTo(Connection.Found));
         }
 
         [TestCase(1)]
@@ -55,7 +55,7 @@ namespace Kaoline.Tests
         [TestCase(3)]
         public void VariableScrapsSurviveEveryPhase(int count)
         {
-            var clues = new[] { "PT101", "PT104", "PT103" }.Take(count).ToArray();
+            var clues = new[] { "source1", "source4", "source3" }.Take(count).ToArray();
             stage.trend.clueIds = clues;
             var session = new GameSession(stage);
             var order = clues.Reverse().ToArray();
@@ -66,21 +66,21 @@ namespace Kaoline.Tests
                 Assert.That(session.Run.Scraps.Items.Select(p => p.id), Is.EqualTo(order.Take(i + 1)));
                 Assert.That(session.Run.HasDraft, Is.False);
             }
-            Assert.That(session.Run.AddScrap("PT102"), Is.EqualTo(Connection.Miss));
+            Assert.That(session.Run.AddScrap("source2"), Is.EqualTo(Connection.Miss));
             session = Restore(session);
             Assert.That(session.Run.Scraps.State, Is.EqualTo(ScrapState.Miss));
             Assert.That(session.Run.RemoveScrap(count), Is.True);
             Assert.That(session.Run.AddScrap(order[count - 1]), Is.EqualTo(Connection.Found));
             Assert.That(session.Run.Followers, Is.Zero);
             Assert.That(session.Run.Suspicion, Is.Zero);
-            session.Reader.Draft.Add("LOVE");
+            session.Reader.Draft.Add("HAPPY");
             session.Reader.Navigate(Page.Draft);
             session = Restore(session);
-            Assert.That(session.Reader.Draft, Is.EqualTo(new[] { "LOVE" }));
+            Assert.That(session.Reader.Draft, Is.EqualTo(new[] { "HAPPY" }));
             Assert.That(session.Run.PublishSymbols(session.Reader.Draft), Is.True);
             var copy = Restore(session).Run;
             Assert.That(copy.Upload.Sources.Select(p => p.id), Is.EqualTo(order));
-            Assert.That(copy.Upload.Media, Is.EqualTo(stage.FindPost("PT101").media));
+            Assert.That(copy.Upload.Media, Is.EqualTo(stage.FindPost("source1").media));
             Assert.That(copy.CanOpenEvening, Is.True);
             Assert.That(copy.PublishSymbols(new string[0]), Is.False);
             Assert.That(copy.Followers, Is.EqualTo(session.Run.Followers));
@@ -89,16 +89,20 @@ namespace Kaoline.Tests
         [Test]
         public void PreviousManualEveningSaveKeepsItsPair()
         {
-            var data = SaveService.Encode(new GameSession(stage));
-            data = data.Replace($"\"saveVersion\":{SaveService.FormatVersion}", "\"saveVersion\":2")
-                .Replace("\"scraps\":[]", "\"first\":\"PT104\",\"second\":\"PT101\"");
-            Assert.That(SaveService.TryDecode(data, stage, out var copy), Is.True);
+            var session = new GameSession(stage);
+            session.Run.AddScrap("source4");
+            session.Run.AddScrap("source1");
+            var data = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(session));
+            data.saveVersion = 2;
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(data), stage, out _), Is.False);
+            data.saveVersion = 5;
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(data), stage, out var copy), Is.True);
             Assert.That(copy.Run.HasDraft, Is.True);
-            Assert.That(copy.Run.Scraps.Items[0].id, Is.EqualTo("PT104"));
+            Assert.That(copy.Run.Scraps.Items[0].id, Is.EqualTo("source4"));
         }
 
         [Test]
-        public void CompletedLegacyDayKeepsItsEndingButNewProgressClampsBeforeLastReply()
+        public void UnsupportedLegacyDaysAreRejectedAndCurrentProgressClampsBeforeLastReply()
         {
             var catalog = StageCatalog.Load();
             stage.rewards.upload.suspicion = 85;
@@ -115,6 +119,8 @@ namespace Kaoline.Tests
             Assert.That(run.Suspicion, Is.EqualTo(100));
             var partial = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(session));
             partial.saveVersion = 3;
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(partial), stage, out _), Is.False);
+            partial.saveVersion = 5;
             Assert.That(SaveService.TryDecode(JsonUtility.ToJson(partial), stage, out var resumed), Is.True);
             var last = stage.letters.Last();
             resumed.Run.Reply(last.id, last.best[0]);
@@ -123,9 +129,7 @@ namespace Kaoline.Tests
 
             var complete = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(resumed));
             complete.saveVersion = 3;
-            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(complete), stage, out var historical), Is.True);
-            Assert.That(historical.Run.Suspicion, Is.EqualTo(100));
-            Assert.That(Restore(historical).Run.ResolveNight(catalog), Is.EqualTo(NightOutcome.Bad));
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(complete), stage, out _), Is.False);
         }
 
         [Test]
@@ -146,16 +150,16 @@ namespace Kaoline.Tests
             data.saveVersion = 1;
             Reject();
             data.saveVersion = current;
-            data.scraps = new[] { "PT104", "PT101", "PT103" };
+            data.scraps = new[] { "source4", "source1", "source3" };
             Reject();
-            data.scraps = new[] { "PT104", "PT104" };
+            data.scraps = new[] { "source4", "source4" };
             Reject();
             data.scraps = new[] { "missing" };
             Reject();
-            data.scraps = new[] { "PT104", "PT101" };
+            data.scraps = new[] { "source4", "source1" };
             data.published = data.evening = true;
-            data.comments = new[] { "F101", "F101" };
-            data.replies = new[] { "LOVE", "LOVE" };
+            data.comments = new[] { "fan1", "fan1" };
+            data.replies = new[] { "HAPPY", "HAPPY" };
             Reject();
             Assert.That(SaveService.TryDecode("{", stage, out _), Is.False);
         }

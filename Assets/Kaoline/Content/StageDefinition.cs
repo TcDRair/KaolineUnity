@@ -5,18 +5,45 @@ namespace Kaoline
     [Serializable]
     public sealed class StageDefinition
     {
+        [NonSerialized] internal System.Collections.Generic.Dictionary<string, UnityEngine.Texture2D> artwork;
         public string id, title, version, theme, account, avatar, uploadTime, rules;
         public int order, day, commentCount;
         public string DayLabel => day == 1 ? "첫날" : day + "일 차";
         public Rewards rewards;
         public Post[] posts;
         public Letter[] letters;
-        public Trend trend;
+        public Trend trend, conspiracy;
+        // Unity serializes optional inline classes as empty objects in .asset files.
+        public bool HasConspiracy => conspiracy != null &&
+            (!string.IsNullOrEmpty(conspiracy.title) || conspiracy.clueIds?.Length > 0 ||
+             !string.IsNullOrEmpty(conspiracy.response) || !string.IsNullOrEmpty(conspiracy.responseWords) ||
+             conspiracy.accepted?.Length > 0);
+        public bool overrideSpecialRewards;
+        public SpecialRewards specialRewards;
+        [NonSerialized] private SpecialRewards defaults;
+        internal SpecialRewards Special => overrideSpecialRewards ? specialRewards : defaults ??= new SpecialRewards();
         public Face[] faces;
 
         public const int UploadLimit = 30;
         public static StageDefinition Load() => StageCatalog.Load().Default;
         public Post FindPost(string key) => Array.Find(posts, post => post.id == key);
+        public ScrapPiece FindPiece(string id, bool legacy = false)
+        {
+            foreach (var post in posts)
+            {
+                if (post == null || string.IsNullOrEmpty(id)) continue;
+                if (legacy && post.id == id)
+                    return post.clues?.Length > 1 ? null : post.Piece(0);
+                if (legacy) continue;
+                for (int i = 0; i < post.PieceCount; i++)
+                {
+                    var piece = post.Piece(i);
+                    if (piece.id == id) return piece;
+                }
+            }
+            return null;
+        }
+
         public Face FindFace(string key) => Array.Find(faces, face => face.id == key);
         public Letter FindLetter(string key) => Array.Find(letters, letter => letter.id == key);
     }
@@ -29,6 +56,15 @@ namespace Kaoline
     }
 
     [Serializable]
+    public sealed class SpecialRewards
+    {
+        public Delta trendUpload = new() { followers = 40, suspicion = -20 };
+        public Delta conspiracyUpload = new() { followers = 100, suspicion = 20 };
+        public Delta wrongReply = new() { followers = 17, suspicion = 10 };
+        public int bonus = 20;
+    }
+
+    [Serializable]
     public sealed class Delta
     {
         public int followers, suspicion;
@@ -38,13 +74,51 @@ namespace Kaoline
     public class Message
     {
         public string id, time, author, avatar, link, body, words, media;
+        public string[] reveals;
     }
 
     [Serializable]
     public sealed class Post : Message
     {
+        public float[] polygon;
+        [NonSerialized] public CuttableScrap cut;
         public bool reply;
         public int likes;
+        public Clue[] clues;
+        public FeedComment[] comments;
+        public int PieceCount => clues?.Length > 0 ? clues.Length : 1;
+        public ScrapPiece Piece(int index) => new(this, clues?.Length > 0 ? clues[index] : null);
+    }
+
+    [Serializable]
+    public sealed class FeedComment
+    {
+        public string body, words;
+    }
+
+    public enum ScrapKind { Any, Image, Text }
+
+    [Serializable]
+    public sealed class Clue
+    {
+        public string id, media, words;
+        public ScrapKind kind;
+        public float[] polygon;
+        [NonSerialized] public CuttableScrap cut;
+    }
+
+    public sealed class ScrapPiece
+    {
+        public readonly Post post;
+        public readonly Clue clue;
+        internal ScrapPiece(Post post, Clue clue) { this.post = post; this.clue = clue; }
+        public string id => clue?.id ?? post.id;
+        public ScrapKind Kind => clue?.kind ?? (post.cut?.usePhoto == true ? ScrapKind.Image : ScrapKind.Text);
+        public string media => clue?.media ?? post.media;
+        public string words => clue?.words ?? post.words;
+        public float[] Polygon => clue?.polygon ?? post.polygon;
+        public CuttableScrap cut => clue?.cut ?? post.cut;
+        public static implicit operator ScrapPiece(Post post) => post?.Piece(0);
     }
 
     [Serializable]
@@ -65,7 +139,10 @@ namespace Kaoline
     public sealed class Trend
     {
         public string title, response, responseWords;
-        // The first clue supplies the image, independent of the player's selection order.
+        public string resultMedia;
+        public ScrapKind[] slots;
+        public string Result(StageDefinition stage) => string.IsNullOrEmpty(resultMedia)
+            ? stage.FindPiece(clueIds[0]).media : resultMedia;
         public string[] clueIds;
         public string[] accepted;
     }
@@ -74,6 +151,6 @@ namespace Kaoline
     public sealed class Face
     {
         public string id, body, words, tone;
-        public bool emoji;
+        public bool emoji, locked;
     }
 }

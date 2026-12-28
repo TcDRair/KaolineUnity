@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using static Kaoline.Ui;
@@ -7,110 +8,93 @@ namespace Kaoline
 {
     internal sealed class FacePicker
     {
-        private readonly VisualTreeAsset template = UnityEngine.Resources.Load<VisualTreeAsset>("Kaoline/FacePicker");
         private readonly StageArt art;
-
         public FacePicker(StageArt art) => this.art = art;
 
-        public VisualElement Build(StageDefinition stage, bool upload, List<string> selected,
-            Action submit, Action<string> onPick, bool editable = false)
+        internal static void ShowHint(VisualElement panel, Button cell, Face face, Label hint)
         {
-            var compose = template.Instantiate().Q("compose");
-            var title = compose.Q<Label>("picker-title");
-            var preview = compose.Q("symbols");
-            var grid = compose.Q("options");
-            grid.Clear();
-            var hint = compose.Q<Label>("preview-tone");
-            var meaning = compose.Q<Label>("meaning");
-            var send = compose.Q<Button>("submit-face");
-            send.text = upload ? "공개 업로드" : "공개 답장 보내기";
-            send.clicked += submit;
-            var actions = compose.Q("actions");
-            Button undo = null;
-            undo = Control("하나 지우기", () =>
-            {
-                if (selected.Count == 0) return;
-                selected.RemoveAt(selected.Count - 1);
-                Refresh(selected.Count);
-            }, "quiet", "undo-symbol");
-            if (upload)
-                actions.Insert(1, undo);
+            if (string.IsNullOrEmpty(face.tone)) return;
+            hint.text = face.tone;
+            var size = hint.MeasureTextSize(face.tone, 0, VisualElement.MeasureMode.Undefined,
+                0, VisualElement.MeasureMode.Undefined);
+            float width = Mathf.Min(panel.layout.width, Mathf.Ceil(size.x) + 32);
+            var anchor = panel.WorldToLocal(cell.worldBound.center);
+            hint.style.width = width;
+            hint.style.left = Mathf.Clamp(anchor.x - width / 2, 0, panel.layout.width - width);
+            hint.style.top = Mathf.Clamp(anchor.y - 76, 0, panel.layout.height - 42);
+            hint.style.display = DisplayStyle.Flex;
+        }
 
-            void Refresh(int firstChanged = 0)
+        public VisualElement Build(StageRun run, Letter letter, List<string> choice, VisualElement input,
+            Action submit, Action<string> onPick)
+        {
+            var side = Box("reply-pad");
+            var preview = Box("art-BigPreview");
+            var big = new Image { scaleMode = UnityEngine.ScaleMode.ScaleToFit };
+            preview.Add(big);
+            side.Add(preview);
+            var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "option-scroll" };
+            DraftView.StyleScroll(scroll);
+            var grid = Box("reply-grid");
+            grid.name = "options";
+            scroll.Add(grid);
+            side.Add(scroll);
+            var progress = Box("reply-progress");
+            foreach (var item in run.Upload.Comments)
             {
-                send.SetEnabled(upload || selected.Count > 0);
-                undo.SetEnabled(selected.Count > 0);
-                // Only the changed suffix needs new buttons and index-based removal callbacks.
-                while (preview.childCount > firstChanged)
-                    preview.RemoveAt(preview.childCount - 1);
-                if (!upload && editable)
-                {
-                    if (selected.Count > 0)
-                        preview.Add(art.Picture("Words/" + stage.FindFace(selected[0]).words, "reply-preview"));
-                    meaning.text = selected.Count == 0 ? "답글 게시하기" : "";
-                }
-                if (upload)
-                {
-                    title.text = $"기호 조합   {selected.Count} / {StageDefinition.UploadLimit}";
-                    for (int i = firstChanged; i < selected.Count; i++)
-                    {
-                        var face = stage.FindFace(selected[i]);
-                        var image = art.Picture("Words/" + face.words, "symbol");
-                        if (!editable) { preview.Add(image); continue; }
-                        int index = i;
-                        var remove = Control("", () =>
-                        {
-                            selected.RemoveAt(index);
-                            Refresh(index);
-                            if (preview.childCount > 0) preview.ElementAt(Math.Min(index, preview.childCount - 1)).Focus();
-                            else grid.ElementAt(0).Focus();
-                        }, "remove-symbol", "remove-" + index);
-                        remove.tooltip = face.tone + " 지우기";
-                        remove.Add(image);
-                        preview.Add(remove);
-                    }
-                }
-                foreach (var child in grid.Children())
-                {
-                    child.EnableInClassList("chosen", selected.Contains((string)child.userData));
-                    child.SetEnabled(!upload || selected.Count < StageDefinition.UploadLimit);
-                }
-                hint.text = "";
-                if (upload || !editable) meaning.text = selected.Count > 0
-                    ? (upload ? "마지막 기호 · " : "보낼 답장 · ") + stage.FindFace(selected[selected.Count - 1]).tone
-                    : upload ? "기호 없이도 올릴 수 있어요" : "답장할 기호를 골라주세요";
+                bool answered = run.Result(item.id).grade != Judgment.None;
+                progress.Add(Box(answered ? "art-BubbleDone" : item == letter ? "art-BubbleNow" : "art-BubbleLeft"));
+            }
+            side.Add(progress);
+            var send = Control("", submit, "art-Send", "submit-face");
+            side.Add(send);
+
+            var hint = Text("", "draft-caption", "reply-caption");
+            hint.pickingMode = PickingMode.Ignore;
+            side.Add(hint);
+            void ClearHint()
+            {
+                hint.style.display = DisplayStyle.None;
+                Preview(Selected());
+            }
+            void Preview(Face face) => big.image = face == null ? null : art.Load("Words/" + face.words);
+            Face Selected() => choice.Count == 0 ? null : run.Stage.FindFace(choice[0]);
+            void Refresh()
+            {
+                var selected = Selected();
+                Preview(selected);
+                input.Clear();
+                if (selected != null) input.Add(art.Picture("Words/" + selected.words, "inline-face"));
+                send.SetEnabled(selected != null);
+                foreach (var child in grid.Children()) child.EnableInClassList("chosen", child.userData == selected);
             }
 
-            foreach (var face in stage.faces)
+            foreach (var face in run.Stage.faces)
             {
-                if (!upload && face.emoji) continue;
-                var button = Control("", () =>
+                if (face.emoji || !run.Available(face)) continue;
+                var cell = Control("", () =>
                 {
-                    if (!upload) selected.Clear();
-                    if (selected.Count >= StageDefinition.UploadLimit) return;
-                    // Reusing preview buttons must not leave a previous deletion target focused.
-                    if (upload && preview.panel?.focusController.focusedElement is VisualElement focused &&
-                        preview.Contains(focused)) focused.Blur();
-                    selected.Add(face.id);
+                    choice.Clear();
+                    choice.Add(face.id);
                     onPick(face.id);
-                    Refresh(selected.Count - 1);
-                }, "face", "face-" + face.id);
-                button.userData = face.id;
-                button.tooltip = face.tone;
-                string previewText = "미리보기 · " + face.tone;
-                void ClearHint()
+                    Refresh();
+                }, "reply-cell", "face-" + face.id);
+                cell.userData = face;
+                void Hover()
                 {
-                    if (hint.text == previewText) hint.text = "";
+                    Preview(face);
+                    ShowHint(side, cell, face, hint);
                 }
-                button.RegisterCallback<PointerEnterEvent>(_ => hint.text = previewText);
-                button.RegisterCallback<PointerLeaveEvent>(_ => ClearHint());
-                button.RegisterCallback<FocusInEvent>(_ => hint.text = previewText);
-                button.RegisterCallback<FocusOutEvent>(_ => ClearHint());
-                button.Add(art.Picture("Words/" + face.words, "face-words"));
-                grid.Add(button);
+                cell.Add(art.Picture("Words/" + face.words, "cell-image"));
+                cell.RegisterCallback<PointerEnterEvent>(_ => Hover());
+                cell.RegisterCallback<PointerLeaveEvent>(_ => ClearHint());
+                cell.RegisterCallback<FocusInEvent>(_ => Hover());
+                cell.RegisterCallback<FocusOutEvent>(_ => ClearHint());
+                grid.Add(cell);
             }
+            ClearHint();
             Refresh();
-            return compose;
+            return side;
         }
     }
 }

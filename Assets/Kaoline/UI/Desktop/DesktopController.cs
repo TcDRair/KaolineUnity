@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using UnityEngine;
@@ -8,15 +9,15 @@ namespace Kaoline
 {
     internal sealed class DesktopController : PlayController
     {
-        private const string ResourceRoot = "Kaoline/";
         private readonly VisualElement screen;
         private readonly StageCatalog catalog;
         private readonly PanelSettings panelSettings;
         private readonly Action quit;
         protected override string BuildId => $"P3 · {stage.version}";
         private DesktopWindows windows;
-        private bool showGraph = true;
+        private SnsLayout layout;
         private bool puzzleHidden;
+        private IReadOnlyList<StageRun> completedDays;
 
         public DesktopController(VisualElement screen, PanelSettings panelSettings, StageCatalog catalog, Action quit = null)
             : base(Box("desk social dense"), catalog.Default)
@@ -27,15 +28,18 @@ namespace Kaoline
             this.quit = quit ?? Quit;
         }
 
-        public void Show()
+        public void Show(GameSession preview = null)
         {
             screen.AddToClassList("monitor");
-            screen.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Desktop"));
+            layout = SnsLayout.Find(catalog.Default.theme);
+            screen.styleSheets.Add(layout.Load<StyleSheet>(layout.style));
+            screen.styleSheets.Add(layout.Load<StyleSheet>("Parts"));
             SettingsView.Apply(panelSettings);
             panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
             root.name = "desktop";
             screen.Add(root);
-            DesktopTitle();
+            if (preview == null) DesktopTitle();
+            else Play(preview);
         }
 
         private void Wallpaper(bool night, bool special = false)
@@ -43,7 +47,8 @@ namespace Kaoline
             root.EnableInClassList("night", night);
             root.EnableInClassList("special-route", special);
             root.style.unityBackgroundImageTintColor = special ? new Color(.88f, .76f, 1f) : Color.white;
-            root.style.backgroundImage = art.Load(night ? "Desk/night" : "Desk/day");
+            root.EnableInClassList("art-Sky", !night);
+            root.EnableInClassList("art-Night", night);
         }
 
         private VisualElement Window(string title, string classes)
@@ -61,42 +66,54 @@ namespace Kaoline
         {
             root.Clear();
             Wallpaper(false);
-            var title = Box("title-window");
+            var title = Box("title-window art-Dark");
+            title.Add(Box("art-Light"));
+            title.Add(Box("art-Floor"));
             title.name = "title-screen";
             var cover = Box("cover");
-            cover.Add(art.Picture("Media/hero", "cover-portrait"));
             var copy = Box("cover-text");
-            copy.Add(Text("KAOLINE", "logo"));
+            copy.Add(Box("art-Title"));
             cover.Add(copy);
             title.Add(cover);
             var actions = Box("title-keys");
-            var start = Control("처음부터", NewCalendar, "primary", "start-run");
-            var load = Control("이어서", ContinueCalendar, "load", "load-game");
+            var start = Control("", NewCalendar, "art-Start", "start-run");
+            start.tooltip = "처음부터";
+            var load = Control("", ContinueCalendar, "art-Continue", "load-game");
             load.SetEnabled(SaveService.HasProgress(catalog));
+            load.EnableInClassList("art-ContinueDisabled", !load.enabledSelf);
             actions.Add(start);
             actions.Add(load);
-            actions.Add(Control("설정", () => Options(false), "quiet", "title-settings"));
-            actions.Add(Control("게임 종료", quit, "exit", "quit-game"));
+            var settings = Control("", () => Options(false), "art-TitleSettings", "title-settings");
+            settings.tooltip = "설정";
+            actions.Add(settings);
+            actions.Add(Control("", quit, "art-Exit", "quit-game"));
+            actions.Q("quit-game").tooltip = "게임 종료";
             title.Add(actions);
             root.Add(title);
-#if UNITY_EDITOR || DEBUG || UNITY_INCLUDE_TESTS
-            if (catalog.Default.trend.clueIds.Length == 2)
-                title.Add(Control("이전 화면 비교", ComparisonMode, "compare-mode", "comparison-mode"));
-#endif
+            var tip = new Label { name = "icon-tip", pickingMode = PickingMode.Ignore };
+            title.Add(tip);
+            BindTips(title, tip);
             start.Focus();
         }
 
-#if UNITY_EDITOR || DEBUG || UNITY_INCLUDE_TESTS
-        private void ComparisonMode()
+        private static void BindTips(VisualElement frame, Label tip)
         {
-            screen.Clear();
-            screen.RemoveFromClassList("monitor");
-            var settings = Resources.Load<PanelSettings>(ResourceRoot + "GamePanelSettings");
-            panelSettings.referenceResolution = settings.referenceResolution;
-            panelSettings.screenMatchMode = settings.screenMatchMode;
-            new ComparisonController(screen, panelSettings, catalog.Default).ShowTitle();
+            foreach (var target in frame.Query<VisualElement>().ToList())
+            {
+                if (string.IsNullOrEmpty(target.tooltip)) continue;
+                target.RegisterCallback<PointerEnterEvent>(_ =>
+                {
+                    tip.text = target.tooltip;
+                    var point = frame.WorldToLocal(target.worldBound.position);
+                    tip.style.left = Mathf.Clamp(point.x, 4, 1250);
+                    tip.style.top = point.y < 44 ? point.y + 48 : point.y - 42;
+                    tip.style.display = DisplayStyle.Flex;
+                    tip.BringToFront();
+                });
+                target.RegisterCallback<PointerLeaveEvent>(_ => tip.style.display = DisplayStyle.None);
+                target.RegisterCallback<PointerDownEvent>(_ => tip.style.display = DisplayStyle.None);
+            }
         }
-#endif
 
         private void Quit()
         {
@@ -109,7 +126,7 @@ namespace Kaoline
 #endif
         }
 
-        private void Notice(string title, string description, string action, Action next = null, bool cancel = false)
+        private void Notice(string title, string description, string action, Action next = null, bool cancel = false, bool allowEscape = true)
         {
             var dialog = Window(title, "notice");
             dialog.Add(Text(description, "notice-copy"));
@@ -123,14 +140,14 @@ namespace Kaoline
             }, "primary", "dialog-ok");
             keys.Add(ok);
             dialog.Add(keys);
-            overlay.Show(dialog, ok);
+            overlay.Show(dialog, ok, allowEscape);
         }
 
         private void NewCalendar()
         {
             Wallpaper(false);
             var fresh = new GameSession(catalog.Default);
-            CalendarView.Show(root, art, catalog, Array.Empty<StageRun>(), fresh.Run, false, () =>
+            CalendarView.Show(root, art, catalog, Array.Empty<StageRun>(), fresh.Run, () =>
             {
                 if (SaveService.HasProgress(catalog))
                     Notice("처음부터", "진행 중인 게임과 날짜별 기록을 지우고 새로 시작할까요?", "새로 시작", () =>
@@ -142,7 +159,9 @@ namespace Kaoline
             }, DesktopTitle);
         }
 
-        private void ContinueCalendar()
+        private void ContinueCalendar() => ContinueCalendar(false);
+
+        private void ContinueCalendar(bool showSummary)
         {
             if (!SaveService.TryReadCalendar(catalog, out var history, out var current))
             {
@@ -152,12 +171,17 @@ namespace Kaoline
             void ShowCalendar()
             {
                 Wallpaper(false);
-                bool resume = current != null && SaveService.HasSave(current.Run.Stage);
-                CalendarView.Show(root, art, catalog, history, current?.Run, resume, () => Play(current), DesktopTitle);
+                CalendarView.Show(root, art, catalog, history, current?.Run, () => Play(current, history), DesktopTitle);
             }
 
             var last = history.LastOrDefault();
             var outcome = last?.ResolveNight(catalog) ?? NightOutcome.InProgress;
+            if (showSummary && last != null && outcome != NightOutcome.Bad)
+            {
+                ShowCalendar();
+                ShowSummary(history, last, last.Stage.day + 1);
+                return;
+            }
             bool firstSpecial = outcome == NightOutcome.Special && !last.PreviouslySpecial;
             if ((firstSpecial || NightScene.IsEnding(outcome)) && !SaveService.SceneSeen(last.Stage, outcome))
             {
@@ -172,9 +196,12 @@ namespace Kaoline
             ShowCalendar();
         }
 
-        private void Play(GameSession selected)
+        private void Play(GameSession selected, IReadOnlyList<StageRun> history = null)
         {
+            completedDays = history ?? Array.Empty<StageRun>();
             Begin(selected);
+            layout = SnsLayout.Find(stage.theme);
+            if (run.IsPreview) puzzleHidden = false;
             var page = nav.Page;
             var post = nav.Post;
             BuildDesktop();
@@ -183,103 +210,151 @@ namespace Kaoline
             if (run.CanOpenEvening) ShowEveningButton(root.Q("desktop-frame"));
 
             root.Q<Button>("start-menu").Focus();
+            if (run.ShowGuide && run.CanConnect) FollowGuide();
         }
 
-        private void ApplyGraphVisibility(VisualElement frame)
+        private void FollowGuide()
         {
-            frame.Q("graph").style.display = showGraph ? DisplayStyle.Flex : DisplayStyle.None;
-            var status = frame.Q("status");
-            int height = showGraph ? 365 : 142;
-            status.style.height = height;
-            status.style.top = Mathf.Min(status.style.top.value.value, 1016 - height);
-        }
-
-        private void Home()
-        {
-            void Leave(Action destination)
+            var frame = root.Q("desktop-frame");
+            var guide = Box("tutorial-outline");
+            var hand = Box("art-TutorialHand");
+            var card = Box("guide-card");
+            guide.pickingMode = hand.pickingMode = card.pickingMode = PickingMode.Ignore;
+            frame.Add(guide);
+            frame.Add(card);
+            frame.Add(hand);
+            var puzzle = frame.Q("puzzle");
+            Vector2? initialPosition = null;
+            bool moving = false;
+            void Dismiss()
             {
-                if (SaveService.TrySave(session)) destination();
-                else Notice("저장 실패", "저장 공간을 확인해 주세요.", "확인");
+                guide.RemoveFromHierarchy();
+                card.RemoveFromHierarchy();
+                hand.RemoveFromHierarchy();
             }
-            SettingsView.Home(Window("시작 메뉴", "settings"), overlay,
-                () => Leave(NewCalendar), () => Leave(ContinueCalendar), () => Options(true),
-                () => Notice("타이틀로", "저장하지 않은 진행은 사라져요.", "돌아가기", DesktopTitle, true),
-                () => Notice("게임 종료", "저장하지 않은 진행은 사라져요.", "종료", quit, true));
+            var next = Control("", () =>
+            {
+                if (moving) Dismiss();
+                else moving = true;
+            }, "art-TutorialNext", "guide-next");
+            card.Add(next);
+            void Follow()
+            {
+                if (!run.CanConnect || run.HasDraft) { Dismiss(); return; }
+                moving |= run.Scraps.Items.Count > 0;
+                if (moving && puzzle.layout.width > 0)
+                {
+                    initialPosition ??= puzzle.layout.position;
+                    if (Vector2.Distance(initialPosition.Value, puzzle.layout.position) > 4)
+                    {
+                        Dismiss();
+                        return;
+                    }
+                }
+                var target = moving ? frame.Q("puzzle-bar") : timeline.Scroll.Q(className: "scissors");
+                bool visible = target != null && target.worldBound.width > 0 &&
+                    (moving || timeline.Scroll.contentViewport.worldBound.Contains(target.worldBound.center));
+                guide.style.display = card.style.display = hand.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!visible) return;
+                var center = frame.WorldToLocal(target.worldBound.center);
+                guide.EnableInClassList("art-TutorialFocus", !moving);
+                guide.EnableInClassList("art-TutorialBar", moving);
+                guide.style.left = center.x - (moving ? 174 : 40);
+                guide.style.top = center.y - (moving ? 28 : 19);
+                guide.style.width = moving ? 348 : 72;
+                guide.style.height = moving ? 56 : 48;
+                hand.style.left = center.x + (moving ? -16 : 10);
+                hand.style.top = center.y + (moving ? -6 : 11);
+                card.EnableInClassList("art-TutorialBox", !moving);
+                card.EnableInClassList("art-TutorialMove", moving);
+                card.style.left = Mathf.Clamp(center.x - (moving ? 356 : 50), 0, 906);
+                card.style.top = Mathf.Max(0, center.y - (moving ? 208 : 179));
+                card.style.height = moving ? 180 : 184;
+            }
+            guide.schedule.Execute(Follow).Every(16);
+        }
+
+        private bool SaveProgress()
+        {
+            return run.IsPreview || SaveService.TrySave(session);
         }
 
         private void Options(bool playing)
         {
-            void ToggleGraph()
+            void Leave(Action destination)
             {
-                showGraph = !showGraph;
-                ApplyGraphVisibility(root);
-            }
-
-            void ResetWindows()
-            {
-                windows.Reset();
-                ApplyGraphVisibility(root);
-                puzzleHidden = false;
-                RefreshCaption();
-            }
-
-            void Save()
-            {
-                if (SaveService.TrySave(session))
-                    Notice("저장 완료", "작성 중인 게시물과 제출한 답장까지 저장했어요.", "확인");
+                overlay.Close();
+                if (!playing || SaveProgress()) destination();
                 else Notice("저장 실패", "저장 공간을 확인해 주세요.", "확인");
             }
 
-            SettingsView.Show(Window("설정", "settings"), overlay, panelSettings, playing, showGraph,
-                ToggleGraph, ResetWindows, Save);
+            SettingsView.Show(overlay, playing, () => Leave(DesktopTitle), () => Leave(quit));
+        }
+
+        internal void SwitchLayout(string id)
+        {
+            var next = SnsLayout.Find(id) ?? throw new FormatException($"SNS: {id}");
+            next.Validate();
+            if (root.Q("dialog-overlay") != null) overlay.Close(false);
+            var anchor = timeline.FirstVisible();
+            var page = nav.Page;
+            var post = nav.Post;
+            layout = next;
+            BuildDesktop();
+            SwitchTimeline(page != Page.Letter);
+            if (page != Page.Feed && page != Page.Letter) Navigate(page, post);
+            if (anchor != null) timeline.RestoreFirst(anchor);
+            if (run.CanOpenEvening) ShowEveningButton(root.Q("desktop-frame"));
         }
 
         private void BuildDesktop()
         {
             root.Clear();
             posts = new PostView(run, art, true, overlay);
-            timeline = new TimelineView(art, run, true, true, desktop: true);
+            timeline = new TimelineView(art, run, true, true, desktop: true, layout: layout);
             reader = null;
-            var frame = Resources.Load<VisualTreeAsset>(ResourceRoot + "Desktop").Instantiate().Q("desktop-frame");
+            var frame = layout.Create(layout.desktop, "desktop-frame");
+            frame.RegisterCallback<DetachFromPanelEvent>(_ => art.ReleaseCuts());
+            frame.styleSheets.Add(layout.Load<StyleSheet>("Layout"));
+            if (layout.style != "Desktop") frame.styleSheets.Add(layout.Load<StyleSheet>(layout.style));
             root.Add(frame);
             workspace = frame.Q("desk-workspace");
             header = frame.Q("taskbar");
-            frame.Q<Image>("character").image = art.Load("Media/hero");
-            frame.Q<Label>("account").text = stage.account;
-            frame.Q("app-bar").Insert(0, art.Picture("Desk/feed", "tiny-icon"));
-            void AddTools(string id, string task)
+            void Bind(string id, string key)
             {
                 var window = frame.Q(id);
-                var bar = window.Q(className: "window-bar");
-                var tools = bar.Q(className: "window-tools");
-                if (tools == null)
+                var restore = header.Q<Button>(key);
+                restore.clicked += () =>
                 {
-                    tools = Box("window-tools");
-                    bar.Add(tools);
-                }
+                    if (id == "puzzle") puzzleHidden = false;
+                    if (id == "editor" && nav.Page != Page.Draft && nav.Page != Page.Letter)
+                        Navigate(run.IsEvening ? Page.Letter : Page.Draft);
+                    DesktopWindows.Restore(window);
+                };
                 void Hide()
                 {
-                    window.style.display = DisplayStyle.None;
-                    header.Q<Button>(task).Focus();
-                }
-                void Tool(string name, string glyph, string label, Action action)
-                {
-                    var button = Control(glyph, action, "window-tool", name);
-                    button.tooltip = label;
-                    tools.Add(button);
+                    if (id == "puzzle") puzzleHidden = true;
+                    DesktopWindows.Hide(window);
+                    restore.Focus();
                 }
                 string prefix = id == "app" ? "" : id + "-";
-                Tool(prefix + "minimize", "─", "최소화", Hide);
-                if (id == "app") Tool("maximize", "□", "확대 / 복원", () => windows.ToggleSize());
-                Tool(prefix + "close-window", "×", "창 닫기", Hide);
+                frame.Q<Button>(prefix + "minimize").clicked += Hide;
+                frame.Q<Button>(prefix + (id == "puzzle" ? "close" : "close-window")).clicked += () =>
+                {
+                    if (id == "editor" && nav.Page == Page.Draft) BackToFeed();
+                    else Hide();
+                };
             }
-            AddTools("app", "sns");
-            AddTools("profile", "show-profile");
-            AddTools("status", "show-status");
-            AddTools("editor", "show-editor");
+            Bind("app", "sns");
+            Bind("profile", "show-profile");
+            Bind("status", "show-status");
+            Bind("editor", "show-editor");
+            Bind("puzzle", "show-puzzle");
+            header.Q<Button>("start-menu").clicked += () => Options(true);
+            var tip = frame.Q<Label>("icon-tip");
+            BindTips(frame, tip);
             puzzleHidden = false;
             windows = new DesktopWindows(frame, run.Scraps.Required);
-            ApplyGraphVisibility(frame);
 
             RefreshDesktop(default);
         }
@@ -287,50 +362,29 @@ namespace Kaoline
         private void RefreshDesktop(ScoreChange change)
         {
             Wallpaper(run.IsEvening, run.SpecialRoute);
-            root.Q("account").style.display = DisplayStyle.Flex;
-            StatusView.Refresh(root, art, run, change, catalog.followerGoal);
-            header.Clear();
-            void App(string name, string label, string icon, Action open)
-            {
-                var key = Control("", open, "task-key", name);
-                key.Add(art.Picture("Desk/" + icon, "tiny-icon"));
-                key.Add(Text(label, "key-label"));
-                header.Add(key);
-            }
-            App("start-menu", "시작 메뉴", "start", Home);
-            App("show-profile", "주인공", "start", () => DesktopWindows.Restore(root.Q("profile")));
-            App("show-status", "상태", "heart", () => DesktopWindows.Restore(root.Q("status")));
-            App("sns", "SNS", "feed", () => DesktopWindows.Restore(root.Q("app")));
-            App("show-editor", run.IsEvening ? "답장" : "글쓰기", "feed", () =>
-            {
-                if (nav.Page != Page.Draft && nav.Page != Page.Letter)
-                    Navigate(run.IsEvening ? Page.Letter : Page.Draft);
-                DesktopWindows.Restore(root.Q("editor"));
-            });
-            App("show-puzzle", "트렌드", "feed", () =>
-            {
-                puzzleHidden = false;
-                RefreshCaption();
-                root.Q("puzzle").BringToFront();
-            });
-            header.Add(Box("spacer"));
-            header.Add(Text($"D-{catalog.calendarDays - stage.day:00}  ·", "dday"));
-            header.Add(art.Picture(run.IsEvening ? "Desk/moon" : "Desk/sun", "tiny-icon"));
-
+            StatusView.Refresh(root, run, change, catalog.followerGoal, completedDays);
+            windows.SetSuspicion(run.Suspicion);
+            header.Q<Button>("show-editor").tooltip = run.IsEvening ? "답장" : "글쓰기";
+            header.Q("show-editor").EnableInClassList("art-Reply", run.IsEvening);
+            header.Q("clock").EnableInClassList("art-Moon", run.IsEvening);
+            header.Q<Label>("dday").text = $"D-{catalog.calendarDays - stage.day:00}";
+            if (run.IsPreview && header.Q("preview-badge") == null)
+                header.Add(Text("미리보기 · 저장 안 함", "meta", "preview-badge"));
             RefreshCaption();
         }
 
         private void RefreshCaption()
         {
-            windows.Show(nav.Page == Page.Draft, nav.Page == Page.Letter);
-            header.Q("show-editor").style.display = run.HasDraft || run.IsEvening ? DisplayStyle.Flex : DisplayStyle.None;
+            header.Q("show-editor").style.display = (run.HasDraft && nav.Page == Page.Draft) || run.IsEvening ? DisplayStyle.Flex : DisplayStyle.None;
             root.Q<Label>("editor-title").text = run.IsEvening ? "내 게시물 · 답장" : "새 게시물";
-            header.Q("show-puzzle").style.display = run.CanConnect ? DisplayStyle.Flex : DisplayStyle.None;
+            bool editing = nav.Page == Page.Draft || nav.Page == Page.Letter;
+            header.Q("sns").style.display = editing ? DisplayStyle.None : DisplayStyle.Flex;
+            header.Q("show-puzzle").style.display = run.CanConnect && !editing ? DisplayStyle.Flex : DisplayStyle.None;
             root.Q("puzzle").style.display = puzzleHidden ? DisplayStyle.None : header.Q("show-puzzle").style.display;
+            windows.Show(nav.Page == Page.Draft, nav.Page == Page.Letter);
             root.Q<Label>("app-title").text = nav.Page switch
             {
                 Page.Published => "내 게시물",
-                Page.Post => "게시물 상세",
                 _ => "홈 피드"
             };
         }
@@ -339,7 +393,7 @@ namespace Kaoline
         {
             timeline.Panel?.RemoveFromHierarchy();
             timeline.Build(true, SwitchTimeline, null, () => Navigate(Page.Draft),
-                post => Navigate(Page.Post, post), PickPost, null, () => Navigate(Page.Published), posts.Photo);
+                null, item => PickPost(item), null, () => Navigate(Page.Published), posts.Photo, PickPost);
             workspace.Insert(0, timeline.Panel);
             if (run.CanOpenEvening) timeline.RestoreFirst("published-post");
             Navigate(feed ? Page.Feed : Page.Letter);
@@ -347,6 +401,7 @@ namespace Kaoline
 
         private void Navigate(Page page, Post post = null)
         {
+            if (page == Page.Post) { page = Page.Feed; post = null; }
             nav.Navigate(page, post);
             RenderPage();
         }
@@ -362,7 +417,7 @@ namespace Kaoline
         {
             reader?.RemoveFromHierarchy();
             reader = null;
-            bool detail = nav.Page == Page.Post || nav.Page == Page.Published;
+            bool detail = nav.Page == Page.Published;
             timeline.Panel.style.display = detail ? DisplayStyle.None : DisplayStyle.Flex;
             RefreshFeed(nav.Post);
             if (nav.Page == Page.Feed) return;
@@ -370,7 +425,7 @@ namespace Kaoline
             {
                 Page.Draft => DesktopDraft(),
                 Page.Letter => DesktopNight(),
-                _ => ReadPost()
+                _ => PublishedPost()
             });
         }
 
@@ -386,34 +441,17 @@ namespace Kaoline
             else workspace.Add(reader);
         }
 
-        private VisualElement ReadPost()
+        private VisualElement PublishedPost()
         {
-            bool published = nav.Page == Page.Published;
             var panel = Box("panel reader");
             var heading = Box("reader-heading");
-            heading.Add(Text(published ? "내 게시물" : "게시물", "section-title"));
+            heading.Add(Text("내 게시물", "section-title"));
             heading.Add(Control("홈 피드", BackToFeed, "quiet", "back-to-feed"));
             panel.Add(heading);
             var detail = ReaderView.ReaderScroll();
             var content = Box("reader-content padded");
-            if (published)
-            {
-                posts.AddPublishedPreview(content);
-                if (run.IsEvening) content.Add(Control(ProgressText(), () => SwitchTimeline(false), "primary detail-action", "view-thread"));
-            }
-            else
-            {
-                var item = nav.Post;
-                posts.AddPost(content, item);
-                if (run.CanConnect)
-                {
-                    bool selected = run.Scraps.Contains(item);
-                    var scrap = Control(selected ? "선택됨" : "스크랩", () => PickPost(item),
-                        "primary detail-action", run.Scraps.Items.Count == 0 ? "start-connection" : "attach-post");
-                    scrap.SetEnabled(run.Scraps.CanAdd(item));
-                    content.Add(scrap);
-                }
-            }
+            posts.AddPublishedPreview(content);
+            if (run.IsEvening) content.Add(Control(ProgressText(), () => SwitchTimeline(false), "primary detail-action", "view-thread"));
             detail.Add(content);
             panel.Add(detail);
             return panel;
@@ -429,7 +467,6 @@ namespace Kaoline
         private void RefreshPuzzle()
         {
             if (!run.CanConnect) return;
-            void Hide() { puzzleHidden = true; RefreshCaption(); }
             void Remove(int number)
             {
                 if (!run.RemoveScrap(number)) return;
@@ -437,83 +474,156 @@ namespace Kaoline
                 if (nav.Page == Page.Draft) BackToFeed();
                 else RenderPage();
             }
-            PuzzleView.Refresh(root.Q("puzzle"), art, run.Scraps, Hide, Remove);
-        }
-
-        private void ShowConnection(Connection result)
-        {
-            if (result == Connection.Miss)
-            {
-                if (nav.Page != Page.Feed) BackToFeed();
-                RefreshFeed(null);
-                puzzleHidden = false;
-                RefreshCaption();
-                root.Q("puzzle").BringToFront();
-                var count = run.Scraps.MatchCount;
-                var hint = count == 0 ? "트렌드와 관련된 글이 없어요." : $"선택한 글 중 {count}개가 트렌드와 관련 있어요.";
-                Notice("연결 실패", hint + " 스크랩을 취소하고 다른 글을 골라 보세요.", "확인");
-                return;
-            }
-            if (nav.Page != Page.Feed) BackToFeed();
-            RefreshFeed(null);
-            timeline.Panel.Q<Button>("open-draft").Focus();
-            Notice("트렌드 발견!", stage.trend.title, "작성하기", () =>
-            {
-                Navigate(Page.Draft);
-                reader.Q<Button>("submit-face").Focus();
-            });
+            var puzzle = root.Q("puzzle");
+            PuzzleView.Refresh(puzzle.Q("pieces"), art, run.Scraps, Remove,
+                () => ShowJudgment(run.Scraps.State == ScrapState.Matched));
         }
 
         private VisualElement DesktopDraft()
         {
-            var inputs = picker.Build(stage, true, nav.Draft, Publish, id => record.Add("symbol", id), true);
-            return DraftView.Build(inputs, posts.Photo(stage.FindPost(stage.trend.clueIds[0]).media), BackToFeed);
+            return DraftView.Build(art, run, nav.Draft, posts.Photo(run.Topic.Result(stage)),
+                Publish, id => record.Add("symbol", id));
         }
 
         private VisualElement DesktopNight() =>
-            ReplyView.Build(session, art, posts, ReplyPicker, ProgressText(), BackToFeed, FinishDay);
+            ReplyView.Build(session, art, posts, ReplyPicker, FinishDay);
 
         private void FinishDay()
         {
-            if (SaveService.TrySave(session)) ContinueCalendar();
+            if (run.IsPreview) { DesktopTitle(); return; }
+            if (SaveProgress()) ContinueCalendar(true);
             else Notice("저장 실패", "저장 공간을 확인하고 다시 시도하세요.", "확인");
+        }
+
+        private void ShowSummary(System.Collections.Generic.List<StageRun> history, StageRun day, int nextDay)
+        {
+            var summary = Box("summary art-Summary");
+            summary.name = "day-summary";
+            var pages = Box("tear-pages");
+            summary.Add(pages);
+            VisualElement PageSheet(string style, int number)
+            {
+                var page = Box(style);
+                var digits = new SpriteNumber();
+                digits.Set(number.ToString(), 80);
+                page.Add(digits);
+                pages.Add(page);
+                return page;
+            }
+            PageSheet("art-TearBack", nextDay);
+            var front = PageSheet("art-TearFront", day.Stage.day);
+            var start = Time.realtimeSinceStartup;
+            front.schedule.Execute(() =>
+            {
+                float t = Mathf.Clamp01((Time.realtimeSinceStartup - start) / 2f);
+                front.style.rotate = new Rotate(Angle.Degrees(-12 + 64 * t));
+                front.style.translate = new Translate(-48 * t, 238 * t * t);
+                if (t >= 1) front.RemoveFromHierarchy();
+            }).Every(16);
+            var stats = Box("summary-stats");
+            stats.Add(CalendarView.Stat("art-People", day.InitialFollowers, day.Followers, 46));
+            string eye = day.Suspicion >= 70 ? "art-Alert" : day.Suspicion >= 30 ? "art-Watching" : "art-Closed";
+            stats.Add(CalendarView.Stat(eye, day.InitialSuspicion, day.Suspicion, 46));
+            summary.Add(stats);
+            var graph = Box("art-ChartGrid");
+            summary.Add(graph);
+            StatusView.DrawFollowers(graph, history, null, 0);
+            var next = Control("", () =>
+            {
+                overlay.Close(false);
+                ContinueCalendar();
+            }, "art-Next", "summary-next");
+            summary.Add(next);
+            overlay.Show(summary, next, false);
+        }
+
+        internal static VisualElement Hearts(StageRun day)
+        {
+            var hearts = Box("score-hearts");
+            foreach (var letter in day.Upload.Comments)
+            {
+                var grade = day.Result(letter.id).grade;
+                var icon = Box("score-heart");
+                icon.tooltip = letter.author;
+                if (grade != Judgment.None)
+                    icon.AddToClassList(grade == Judgment.Super ? "art-Double" : grade == Judgment.Good ? "art-Heart" : "art-Broken");
+                hearts.Add(icon);
+            }
+            return hearts;
         }
 
         private void DisplayAnswer()
         {
             SetReader(DesktopNight());
-            (reader.Q<Button>("next-comment") ?? reader.Q<Button>("today")).Focus();
+            (reader.Q<Button>("today") ?? reader.Q<Button>("letter-" + nav.Letter.id)).Focus();
         }
 
-        private void PickPost(Post item)
+        private void PickPost(ScrapPiece item)
+        {
+            if (!run.CanConnect || !run.Scraps.CanAdd(item) || root.Q("cut-animation") != null) return;
+            puzzleHidden = false;
+            RefreshCaption();
+            var puzzle = root.Q("puzzle");
+            DesktopWindows.Raise(puzzle);
+            var slot = puzzle.Q("scrap-" + (run.Scraps.NextSlot(item) + 1));
+            var row = timeline.Scroll.Q("post-" + item.post.id);
+            ScrapCut.Play(root, ScrapCut.Source(row, item), slot, item, () => Attach(item));
+        }
+
+        private void Attach(ScrapPiece item)
         {
             var result = run.AddScrap(item.id);
             if (result == Connection.Invalid) return;
             record.Add("scrap", $"{item.id} {run.Scraps.Items.Count}/{run.Scraps.Required} {result}");
-            if (result == Connection.Partial)
+            if (nav.Page == Page.Feed) RefreshFeed(null);
+            else BackToFeed();
+            var puzzle = root.Q("puzzle");
+            DesktopWindows.Raise(puzzle);
+            if (run.Scraps.Items.Count == run.Scraps.Required) puzzle.Q<Button>("write-scraps").Focus();
+            else timeline.Scroll.Focus();
+        }
+
+        private void ShowJudgment(bool matched)
+        {
+            var panel = Box("judgment art-Judge");
+            panel.name = "judgment";
+            var board = Box("judgment-board art-JudgeBoard");
+            foreach (var piece in run.Scraps.Items)
             {
-                if (nav.Page == Page.Feed) RefreshFeed(null);
-                else BackToFeed();
-                return;
+                var slot = Box("judged-paper");
+                if (!matched && !run.Scraps.IsCorrect(piece))
+                {
+                    slot.Add(Box("art-DetachedSlot"));
+                    slot.AddToClassList("falling");
+                }
+                PuzzleView.AddPiece(slot, art, piece);
+                board.Add(slot);
             }
-            ShowConnection(result);
+            panel.Add(board);
+            panel.Add(Box(matched ? "art-JudgeHeart" : "art-JudgeBroken"));
+            var next = Control("", () =>
+            {
+                overlay.Close(false);
+                if (matched) Navigate(Page.Draft);
+                else root.Q<Button>("write-scraps")?.Focus();
+            }, matched ? "art-Next" : "art-Back", matched ? "judge-next" : "retry-now");
+            next.tooltip = matched ? "글쓰기" : "다시 고르기";
+            panel.Add(next);
+            overlay.Show(panel, next);
         }
 
         private void Publish()
         {
             if (!PublishDraft()) return;
-            DesktopWindows.Restore(root.Q("app"));
             RefreshDesktop(run.UploadChange);
-            SwitchTimeline(true);
-            SavePhase();
             var frame = root.Q("desktop-frame");
-            // Let the newly published post scroll into view before showing the result.
-            frame.schedule.Execute(() => ShowEveningButton(frame, true)).ExecuteLater(550);
+            if (SaveProgress()) ShowEveningButton(frame, true);
+            else Notice("저장 실패", "저장 공간을 확인해 주세요.", "확인", () => ShowEveningButton(frame, true), allowEscape: false);
         }
 
         private void SavePhase()
         {
-            if (!SaveService.TrySave(session))
+            if (!SaveProgress())
                 Notice("저장 실패", "저장 공간을 확인해 주세요.", "확인");
         }
 
@@ -522,28 +632,47 @@ namespace Kaoline
             if (frame?.panel == null || frame.parent != root || !run.CanOpenEvening || frame.Q("open-evening") != null) return;
             if (!showResult || root.Q("dialog-overlay") != null)
             {
-                frame.Add(Control("밤으로", OpenEvening, "primary evening-action", "open-evening"));
+                frame.Add(MoonButton("evening-action"));
                 return;
             }
 
-            var dialog = Window("게시 완료", "notice");
-            int delta = run.UploadChange.Followers - run.UploadChange.OldFollowers;
-            var change = Text("팔로워 +0", "notice-copy upload-change", "upload-change");
-            dialog.Add(change);
-            var start = Time.realtimeSinceStartup;
-            float progress = 0;
-            change.schedule.Execute(() =>
+            var dialog = Box("post-result art-Upload");
+            dialog.name = "upload-result";
+            var change = run.UploadChange;
+            dialog.Add(art.Picture("Media/" + run.Upload.Media, "upload-picture"));
+            dialog.Add(Box("upload-tape art-Tape"));
+            var slip = Box("art-KaomojiSlip");
+            if (run.Upload.Symbols.Count > 0)
             {
-                progress = Mathf.Clamp01((Time.realtimeSinceStartup - start) / .3f);
-                change.text = $"팔로워 +{Mathf.RoundToInt(delta * progress)}";
-            }).Every(30).Until(() => progress >= 1f);
-            var keys = Box("notice-keys");
-            keys.Add(Control("피드 보기", overlay.Close, "quiet", "view-feed"));
-            var next = Control("밤으로", OpenEvening, "primary", "open-evening");
-            keys.Add(next);
-            dialog.Add(keys);
-            dialog.RegisterCallback<DetachFromPanelEvent>(_ => ShowEveningButton(frame));
-            overlay.Show(dialog, next);
+                var symbol = run.Upload.Symbols.FirstOrDefault(face => run.Topic.accepted.Contains(face.id))
+                    ?? run.Upload.Symbols[0];
+                slip.Add(art.Picture("Words/" + symbol.words, "slip-symbol"));
+            }
+            dialog.Add(slip);
+            void Number(string name, int value, int height, bool signed = false)
+            {
+                var digits = new SpriteNumber { name = name };
+                digits.Set(SpriteNumber.Format(value, signed), height);
+                dialog.Add(digits);
+            }
+            Number("upload-base", change.Followers - change.OldFollowers - change.Bonus, 36, true);
+            Number("upload-bonus", change.Bonus, 36, true);
+            dialog.Add(Box("art-ResultBrace"));
+            Number("upload-before", change.OldFollowers, 34);
+            dialog.Add(Box("art-StatArrow"));
+            Number("upload-after", change.Followers, SpriteNumber.Format(change.Followers).Length >= 5 ? 56 : 68);
+            dialog.Add(Box("art-BigUnderline"));
+            dialog.Add(Box("upload-divider"));
+            var next = MoonButton("result-moon");
+            dialog.Add(next);
+            overlay.Show(dialog, next, false);
+        }
+
+        private Button MoonButton(string classes)
+        {
+            var button = Control("", OpenEvening, classes + " art-Moon", "open-evening");
+            button.tooltip = "밤으로";
+            return button;
         }
 
         private void OpenEvening()
@@ -558,8 +687,9 @@ namespace Kaoline
             SavePhase();
         }
 
-        private VisualElement ReplyPicker(Letter letter) =>
-            BuildReplyPicker(letter, () => Reply(letter), true);
+        private VisualElement ReplyPicker(Letter letter, VisualElement input) =>
+            picker.Build(run, letter, nav.ReplyTo(letter), input, () => Reply(letter),
+                id => record.Add("select", letter.id + " " + id));
 
         private void Reply(Letter letter)
         {
@@ -567,16 +697,12 @@ namespace Kaoline
             RefreshDesktop(run.ReplyChange(letter.id));
             timeline.Refresh(null, null, null, false);
             DisplayAnswer();
-            if (!run.Complete) return;
-            if (!SaveService.TrySave(session))
+            if (!run.Complete || run.IsPreview) return;
+            if (!SaveProgress())
             {
                 Notice("저장 실패", "저장 공간을 확인한 뒤 오늘의 기록을 다시 열어 주세요.", "확인");
                 return;
             }
-            var outcome = run.ResolveNight(catalog);
-            if (NightScene.IsEnding(outcome) ||
-                (outcome == NightOutcome.Special && !run.PreviouslySpecial))
-                ContinueCalendar();
         }
     }
 }

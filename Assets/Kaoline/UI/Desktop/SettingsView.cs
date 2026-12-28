@@ -8,64 +8,112 @@ namespace Kaoline
     internal static class SettingsView
     {
         internal const string VolumeKey = "Kaoline.volume";
-        internal const string WideKey = "Kaoline.wide";
+        internal const string MusicKey = "Kaoline.music";
+        internal static float MusicVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 1f));
+        internal const string FullscreenKey = "Kaoline.fullscreen";
+
+        internal static event Action<float> MusicChanged;
+
+#if UNITY_STANDALONE && !UNITY_EDITOR
+        private static Vector2Int windowSize;
+#endif
+
+        private static void SetFullscreen(bool enabled)
+        {
+#if UNITY_STANDALONE && !UNITY_EDITOR
+            if (enabled)
+            {
+                if (!Screen.fullScreen) windowSize = new Vector2Int(Screen.width, Screen.height);
+                var display = Screen.mainWindowDisplayInfo;
+                Screen.SetResolution(display.width, display.height, FullScreenMode.FullScreenWindow);
+            }
+            else if (Screen.fullScreen)
+            {
+                if (windowSize == Vector2Int.zero)
+                    windowSize = new Vector2Int(Mathf.RoundToInt(Screen.width * .8f), Mathf.RoundToInt(Screen.height * .8f));
+                Screen.SetResolution(windowSize.x, windowSize.y, FullScreenMode.Windowed);
+            }
+#else
+            Screen.fullScreen = enabled;
+#endif
+        }
 
         internal static void Apply(PanelSettings panel)
         {
+            MusicChanged?.Invoke(MusicVolume);
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
-            panel.referenceResolution = new Vector2Int(PlayerPrefs.GetInt(WideKey) == 1 ? 1920 : 1440, 1080);
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1440, 1080);
+            if (PlayerPrefs.HasKey(FullscreenKey)) SetFullscreen(PlayerPrefs.GetInt(FullscreenKey) == 1);
         }
 
-        private static void Add(VisualElement menu, Overlay overlay, string label, Action action, string name)
+        private static VisualElement VolumeRow(string icon, string name, string key, Action<float> apply)
         {
-            menu.Add(Control(label, () => { overlay.Close(); action(); }, "quiet", name));
-        }
-
-        public static void Home(VisualElement menu, Overlay overlay, Action start, Action resume, Action options,
-            Action title, Action quit)
-        {
-            Add(menu, overlay, "처음부터", start, "new-game");
-            Add(menu, overlay, "이어서", resume, "continue-game");
-            Add(menu, overlay, "설정", options, "game-settings");
-            Add(menu, overlay, "타이틀로", title, "to-title");
-            Add(menu, overlay, "게임 종료", quit, "quit-game");
-            CloseButton(menu, overlay);
-        }
-
-        public static void Show(VisualElement menu, Overlay overlay, PanelSettings panel, bool playing,
-            bool showGraph, Action toggleGraph, Action resetWindows, Action save)
-        {
-            var volume = new SliderInt("음량", 0, 100) { name = "volume", showInputField = true };
-            volume.SetValueWithoutNotify(Mathf.RoundToInt(PlayerPrefs.GetFloat(VolumeKey, 1f) * 100));
-            volume.RegisterValueChangedCallback(evt =>
+            var row = Box("option-row");
+            row.Add(Box("option-icon " + icon));
+            var slider = new SliderInt(0, 100) { name = name };
+            slider.AddToClassList("sound-slider");
+            var track = slider.Q("unity-tracker");
+            var fill = Box("volume-fill");
+            fill.pickingMode = PickingMode.Ignore;
+            track.Add(fill);
+            void Refresh(int value) => fill.style.width = Length.Percent(value);
+            slider.SetValueWithoutNotify(Mathf.RoundToInt(PlayerPrefs.GetFloat(key, 1f) * 100));
+            Refresh(slider.value);
+            slider.RegisterValueChangedCallback(evt =>
             {
-                AudioListener.volume = evt.newValue / 100f;
-                PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume);
+                Refresh(evt.newValue);
+                float value = evt.newValue / 100f;
+                PlayerPrefs.SetFloat(key, value);
+                apply(value);
             });
-            menu.Add(volume);
-            string Label() => panel.referenceResolution.x == 1920 ? "화면비  16:9 · 좌우 여백" : "화면비  4:3";
-            var aspect = Control(Label(), null, "quiet", "aspect");
-            aspect.clicked += () =>
-            {
-                PlayerPrefs.SetInt(WideKey, panel.referenceResolution.x == 1920 ? 0 : 1);
-                Apply(panel);
-                aspect.text = Label();
-            };
-            menu.Add(aspect);
-            menu.RegisterCallback<DetachFromPanelEvent>(_ => PlayerPrefs.Save());
-            if (playing)
-            {
-                Add(menu, overlay, showGraph ? "그래프 숨기기" : "그래프 보이기", toggleGraph, "toggle-graph");
-                Add(menu, overlay, "창 위치 초기화", resetWindows, "reset-windows");
-                Add(menu, overlay, "진행 저장", save, "save-game");
-            }
-            CloseButton(menu, overlay);
+            row.Add(slider);
+            return row;
         }
 
-        private static void CloseButton(VisualElement menu, Overlay overlay)
+        public static void Show(Overlay overlay, bool playing, Action title, Action quit)
         {
-            var close = Control("닫기", overlay.Close, "quiet", "menu-close");
+            var menu = Box("settings art-Options");
+            menu.Add(VolumeRow("art-BgmIcon", "music-volume", MusicKey, value => MusicChanged?.Invoke(value)));
+            menu.Add(VolumeRow("art-SfxIcon", "volume", VolumeKey, value => AudioListener.volume = value));
+            var row = Box("option-row");
+            row.Add(Box("option-icon art-FullscreenIcon"));
+            var toggle = Control("", null, "", "fullscreen");
+            toggle.tooltip = "전체화면";
+            var knob = Box("art-ToggleKnob");
+            knob.pickingMode = PickingMode.Ignore;
+            toggle.Add(knob);
+            bool fullscreen = PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) == 1;
+            void Refresh()
+            {
+                toggle.EnableInClassList("art-ToggleOn", fullscreen);
+                toggle.EnableInClassList("art-ToggleOff", !fullscreen);
+                knob.style.left = fullscreen ? 58 : 8;
+            }
+            Refresh();
+            toggle.clicked += () =>
+            {
+                fullscreen = !fullscreen;
+                SetFullscreen(fullscreen);
+                PlayerPrefs.SetInt(FullscreenKey, fullscreen ? 1 : 0);
+                Refresh();
+            };
+            row.Add(toggle);
+            menu.Add(row);
+            menu.Add(Box("stat-divider"));
+            var actions = Box("option-actions");
+            var home = Control("", title, "art-Home", "to-title");
+            home.tooltip = "타이틀로";
+            home.SetEnabled(playing);
+            actions.Add(home);
+            var exit = Control("", quit, "art-Exit", "quit-game");
+            exit.tooltip = "게임 종료";
+            actions.Add(exit);
+            menu.Add(actions);
+            var close = Control("", overlay.Close, "option-close", "menu-close");
+            close.tooltip = "닫기";
             menu.Add(close);
+            menu.RegisterCallback<DetachFromPanelEvent>(_ => PlayerPrefs.Save());
             overlay.Show(menu, close);
         }
     }

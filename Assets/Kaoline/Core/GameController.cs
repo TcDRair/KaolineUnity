@@ -7,6 +7,9 @@ namespace Kaoline
     {
         private const string ResourceRoot = "Kaoline/";
         private PanelSettings panelSettings;
+#if UNITY_EDITOR
+        [SerializeField] private ScenePreviewConfig preview = new();
+#endif
 
         private void Start()
         {
@@ -23,7 +26,13 @@ namespace Kaoline
             root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Social"));
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>(ResourceRoot + "GowunDodum-Regular"));
             root.AddToClassList("shell");
-            new DesktopController(root, panelSettings, catalog).Show();
+            var desktop = new DesktopController(root, panelSettings, catalog);
+            GameSession start = null;
+#if UNITY_EDITOR
+            try { start = preview.Start(catalog); }
+            catch (System.FormatException e) { Debug.LogWarning(e.Message, this); }
+#endif
+            desktop.Show(start);
         }
 
         private void OnDestroy()

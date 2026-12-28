@@ -1,0 +1,454 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace Kaoline.Tests
+{
+    public sealed partial class GameScreenTests
+    {
+        [Test]
+        public void DesktopLayersKeepIndependentFocusAndSuspicion()
+        {
+            var layout = SnsLayout.Find("twitter");
+            var frame = layout.Create(layout.desktop, "desktop-frame");
+            var windows = new DesktopWindows(frame, 2);
+            var back = frame.Q("layer-back-decor");
+            var mid = frame.Q("layer-mid-windows");
+            var front = frame.Q("layer-front-surveillance");
+            Assert.That(frame.IndexOf(back), Is.LessThan(frame.IndexOf(mid)));
+            Assert.That(frame.IndexOf(mid), Is.LessThan(frame.IndexOf(front)));
+            Assert.That(frame.IndexOf(front), Is.LessThan(frame.IndexOf(frame.Q("taskbar"))));
+            var app = mid.Q("app");
+            Assert.That(app.IndexOf(app.Q("desk-workspace")), Is.LessThan(app.IndexOf(app.Q(className: "frame-art"))));
+            DesktopWindows.Raise(app);
+            DesktopWindows.Raise(back.Q("note"));
+            DesktopWindows.Raise(front.Q("watch-eye-1"));
+            Assert.That(app.ClassListContains("front"), Is.True);
+            foreach (var (score, count) in new[] { (49, 0), (50, 2), (60, 3), (65, 4), (70, 5),
+                                                  (75, 6), (85, 7), (92, 8), (64, 3), (0, 0) })
+            {
+                windows.SetSuspicion(score);
+                Assert.That(front.Children().Count(x => x.style.display.value == DisplayStyle.Flex), Is.EqualTo(count));
+            }
+            windows.Show(true, false);
+            Assert.That(app.style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(mid.Q("puzzle").style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(mid.Q("editor").ClassListContains("front"), Is.True);
+            Assert.That(mid.Children().Count(x => x.ClassListContains("front")), Is.EqualTo(1));
+            windows.Show(false, false);
+            Assert.That(app.style.display.value, Is.EqualTo(DisplayStyle.Flex));
+        }
+
+        [UnityTest]
+        public IEnumerator DecorationsDragInsideTheirOwnLayers()
+        {
+            Press("start-run");
+            Press("play-day");
+            for (int i = 0; i < 6; i++) yield return null;
+            var frame = root.Q("desktop-frame");
+            var app = frame.Q("app");
+            var note = frame.Q("note");
+            var eye = frame.Q("watch-eye-1");
+            var puzzle = frame.Q("puzzle");
+            Assert.That(puzzle.ClassListContains("front"), Is.True);
+            yield return DragWindow(note, new Vector2(-53, -29));
+            Assert.That(note.layout.x, Is.LessThan(1216));
+            Assert.That(note.style.left.value.value % 2, Is.Zero);
+            Assert.That(puzzle.ClassListContains("front"), Is.True);
+            eye.style.display = DisplayStyle.Flex;
+            yield return null;
+            yield return DragWindow(eye, new Vector2(2500, 2500));
+            Assert.That(eye.layout.xMax, Is.EqualTo(1440).Within(2f));
+            Assert.That(eye.layout.yMax, Is.EqualTo(1008).Within(2f));
+            Assert.That(puzzle.ClassListContains("front"), Is.True);
+            DesktopWindows.Raise(app);
+            yield return null;
+            yield return DragWindow(frame.Q("resize"), new Vector2(-500, -500));
+            Assert.That(app.layout.width, Is.EqualTo(600).Within(2f));
+            Assert.That(app.layout.height, Is.EqualTo(540).Within(2f));
+            Assert.That(frame.Q("desk-workspace").layout.y, Is.EqualTo(48).Within(2f));
+            Assert.That(app.ClassListContains("front"), Is.True);
+        }
+
+        [Test]
+        public void SpriteNumbersFormatGroupedAndSignedCounts()
+        {
+            Assert.That(SpriteNumber.Format(9999), Is.EqualTo("9,999"));
+            Assert.That(SpriteNumber.Format(40, true), Is.EqualTo("+40"));
+            Assert.That(SpriteNumber.Format(-8), Is.EqualTo("-8"));
+            var digits = new SpriteNumber();
+            digits.Set(SpriteNumber.Format(1000000));
+            Assert.That(digits.ElementAt(3).ClassListContains("art-Digits-Man"), Is.True);
+            digits.Set(SpriteNumber.Format(8200000000L));
+            Assert.That(digits.ElementAt(2).ClassListContains("art-Digits-Eok"), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator ModalBackgroundDoesNotDismissSettings()
+        {
+            Press("title-settings");
+            yield return null;
+            var overlay = root.Q("dialog-overlay");
+            Assert.That(overlay.resolvedStyle.backgroundColor.a, Is.Zero);
+            Assert.That(root.Q("title-screen").ClassListContains("modal-dim"), Is.True);
+            using (var click = ClickEvent.GetPooled())
+            {
+                click.target = overlay;
+                overlay.SendEvent(click);
+            }
+            Assert.That(root.Q("dialog-overlay"), Is.SameAs(overlay));
+            Press("menu-close");
+            Assert.That(root.Q("title-screen").ClassListContains("modal-dim"), Is.False);
+            Assert.That(root.Q("title-screen").enabledSelf, Is.True);
+        }
+
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator SurveillanceStaysAboveWorkingWindows([ValueSource(nameof(CampaignWidths))] int width)
+        {
+            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var original = panel.targetTexture;
+            var target = new RenderTexture(width, width == 960 ? 720 : 1080, 24);
+            try
+            {
+                panel.targetTexture = target;
+                var catalog = StageCatalog.Load();
+                var preview = new ScenePreviewConfig
+                {
+                    screen = ScenePreviewConfig.StartScreen.Day, suspicion = 92, followers = 9999
+                };
+                root.Clear();
+                new DesktopController(root, panel, catalog).Show(preview.Start(catalog));
+                for (int i = 0; i < 6; i++) yield return null;
+                var front = root.Q("layer-front-surveillance");
+                Assert.That(front.Children().Count(x => x.resolvedStyle.display == DisplayStyle.Flex), Is.EqualTo(8));
+                Capture(target, "Surveillance-" + width);
+                DesktopWindows.Raise(root.Q("app"));
+                var watch = root.Q("watch-alert-1");
+                yield return DragWindow(watch, new Vector2(32, 164));
+                Assert.That(watch.layout.y, Is.GreaterThan(100));
+                Assert.That(root.Q("app").ClassListContains("front"), Is.True);
+                Assert.That(root.panel.Pick(watch.worldBound.center), Is.SameAs(watch));
+            }
+            finally
+            {
+                panel.targetTexture = original;
+                Object.Destroy(target);
+            }
+        }
+#endif
+
+        [Test]
+        public void WindowResetHonorsInlineBuilderOverrides()
+        {
+            var layout = SnsLayout.Find("twitter");
+            var frame = layout.Create(layout.desktop, "desktop-frame");
+            var window = frame.Q("app");
+            window.style.left = 624;
+            var windows = new DesktopWindows(frame, 2);
+            Assert.That(window.style.left.value.value, Is.EqualTo(624));
+            window.style.left = 36;
+            windows.Reset();
+            Assert.That(window.style.left.value.value, Is.EqualTo(624));
+        }
+
+        [Test]
+        public void RabbitRetainsDraftAndSelection()
+        {
+            var stage = StageDefinition.Load();
+            var game = new GameSession(stage);
+            foreach (string id in stage.trend.clueIds) game.Run.AddScrap(id);
+            game.Reader.Draft.AddRange(new[] { "HAPPY", "Emoji09_Berry" });
+            var saved = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(game));
+            Assert.That(saved.saveVersion, Is.EqualTo(SaveService.FormatVersion));
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(saved), stage, out var restored), Is.True);
+            Assert.That(restored.Reader.Draft, Is.EqualTo(new[] { "HAPPY", "Emoji09_Berry" }));
+            Assert.That(restored.Run.Scraps.Items.Select(piece => piece.id), Is.EqualTo(stage.trend.clueIds));
+        }
+
+        [Test]
+        public void ClueIdsAreUnambiguousAcrossSaveVersions()
+        {
+            var catalog = StageCatalog.Load();
+            var stage = catalog.Default;
+            var game = new GameSession(stage);
+            Assert.That(stage.faces.Count(face => !face.emoji && game.Run.Available(face)), Is.EqualTo(4));
+            Assert.That(stage.faces.Count(face => face.emoji && game.Run.Available(face)), Is.EqualTo(12));
+            game.Run.Witness(stage.FindPost("R3"));
+            Assert.That(game.Run.AddScrap("photo2"), Is.EqualTo(Connection.Partial));
+            var data = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(game));
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(data), stage, out var copy), Is.True);
+            Assert.That(copy.Run.Scraps.At(0).id, Is.EqualTo("photo2"));
+            Assert.That(copy.Run.Available(stage.FindFace("BUN")), Is.True);
+            data.saveVersion = 5;
+            data.scraps[0] = "R3";
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(data), stage, out _), Is.False);
+            data.scraps[0] = "R2";
+            Assert.That(SaveService.TryDecode(JsonUtility.ToJson(data), stage, out copy), Is.True);
+            Assert.That(copy.Run.Scraps.At(0).id, Is.EqualTo("photo1"));
+            Assert.That(copy.Run.AddScrap("photo3"), Is.EqualTo(Connection.Found));
+            Assert.That(copy.Run.PublishSymbols(new[] { "BUN" }), Is.True);
+            Assert.That(copy.Run.Upload.Media, Is.EqualTo("Prototype4"));
+            var second = new StageRun(catalog.OnDay(2), copy.Run);
+            Assert.That(second.AddScrap("photo5"), Is.EqualTo(Connection.Invalid));
+            Assert.That(second.AddScrap("berry"), Is.EqualTo(Connection.Found));
+            Assert.That(second.Available(second.Stage.FindFace("BUN")), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator ScissorsFinishWithoutSkippingAndReleaseOnExit()
+        {
+            Press("start-run");
+            Press("play-day");
+            for (int i = 0; i < 5; i++) yield return null;
+            var button = root.Q<Button>("connect-photo0");
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = button;
+                button.SendEvent(submit);
+            }
+            Assert.That(root.Q("cut-animation"), Is.Not.Null);
+            Assert.That(root.Q<Button>("skip-cut").text, Is.Empty);
+            yield return new WaitForSecondsRealtime(1.6f);
+            Assert.That(root.Q("cut-animation"), Is.Null);
+            Assert.That(button.enabledSelf, Is.False);
+            Assert.That(button.Q(className: "scissors").resolvedStyle.visibility, Is.EqualTo(Visibility.Hidden));
+            Assert.That(button.Q(className: "art-CutLine").resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+            Assert.That(button.resolvedStyle.opacity, Is.EqualTo(1f));
+            var paper = root.Q("remove-scrap-1").Q<Image>().image;
+            Assert.That(paper != null, Is.True);
+            Press("start-menu");
+            Press("to-title");
+            yield return null;
+            Assert.That(paper == null, Is.True);
+        }
+
+        private static void AssertLatestMarker(VisualElement chart)
+        {
+            var dots = chart.Query(className: "follower-dot").ToList();
+            Assert.That(dots.Count, Is.EqualTo(1));
+            var dot = dots[0];
+            Assert.That(dot.style.left.value, Is.EqualTo(Length.Percent(100)));
+            if (dot.layout.width > 0)
+                Assert.That(dot.resolvedStyle.backgroundColor.a, Is.GreaterThan(0f));
+        }
+
+        private static void VerifyMask(Texture original, Texture hole, Texture paper)
+        {
+            Color32 Pixel(Texture source, int x, int y)
+            {
+                var previous = RenderTexture.active;
+                var buffer = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.ARGB32);
+                var copy = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                try
+                {
+                    Graphics.Blit(source, buffer);
+                    RenderTexture.active = buffer;
+                    copy.ReadPixels(new Rect(x, y, 1, 1), 0, 0, false);
+                    return copy.GetPixels32()[0];
+                }
+                finally
+                {
+                    RenderTexture.active = previous;
+                    RenderTexture.ReleaseTemporary(buffer);
+                    Object.Destroy(copy);
+                }
+            }
+            Assert.That(Pixel(paper, 0, 0).a, Is.Zero);
+            Assert.That(Pixel(paper, 10, paper.height - 10).a, Is.Zero);
+            Assert.That(Pixel(paper, paper.width / 2, paper.height / 2).a, Is.EqualTo(255));
+            Assert.That(Pixel(hole, 12, 12), Is.EqualTo(Pixel(original, 12, 12)));
+            var center = Pixel(hole, hole.width / 2, hole.height / 2);
+            Assert.That(center, Is.Not.EqualTo(Pixel(original, original.width / 2, original.height / 2)));
+            Assert.That(center.r, Is.GreaterThan(230));
+            Assert.That(center.b, Is.GreaterThan(230));
+        }
+
+        private static readonly int[] CampaignWidths = { 960, 1440, 1920 };
+
+        [UnityTest]
+        public IEnumerator RabbitAndBerryFinishInOrder([ValueSource(nameof(CampaignWidths))] int width)
+        {
+            var catalog = StageCatalog.Load();
+#if UNITY_EDITOR
+            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var original = panel.targetTexture;
+            var target = new RenderTexture(width, width == 960 ? 720 : 1080, 24);
+            panel.targetTexture = target;
+#endif
+            IEnumerator Frame(string name)
+            {
+                for (int i = 0; i < 6; i++) yield return null;
+#if UNITY_EDITOR
+                Capture(target, $"Demo-{width}-{name}");
+#endif
+            }
+            try
+            {
+                Press("start-run");
+                Press("play-day");
+                yield return new WaitForSecondsRealtime(.12f);
+                yield return Frame("Rain");
+                Assert.That(root.Q(className: "guide-card").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                var firstCut = root.Q<Button>("connect-photo0");
+                Assert.That(root.Q(className: "tutorial-outline").worldBound.Contains(firstCut.Q(className: "scissors").worldBound.center), Is.True);
+                Assert.That(firstCut.worldBound.yMax, Is.LessThanOrEqualTo(root.Q("piece-photo0").worldBound.yMin));
+                Assert.That(root.Q("connect-photo3").enabledSelf, Is.False);
+                Assert.That(root.Q("app-bar").tooltip, Is.Null.Or.Empty);
+                using (var hover = PointerEnterEvent.GetPooled())
+                {
+                    hover.target = firstCut;
+                    firstCut.SendEvent(hover);
+                }
+                yield return Frame("CutPreview");
+                Assert.That(root.Q("piece-photo0").Q("cut-preview").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                var originalPhoto = root.Q<Image>("piece-photo0").image;
+                Assert.That(root.Q("write-scraps").enabledSelf, Is.False);
+                Press("connect-photo0");
+                var hole = root.Q<Image>("piece-photo0").image;
+                Assert.That(hole, Is.Not.SameAs(originalPhoto));
+                Assert.That(hole.width, Is.EqualTo(originalPhoto.width));
+                var paper = root.Q("remove-scrap-1").Q<Image>().image;
+                Assert.That(paper.width, Is.LessThan(originalPhoto.width));
+                Assert.That(paper.filterMode, Is.EqualTo(FilterMode.Point));
+                VerifyMask(originalPhoto, hole, paper);
+                yield return new WaitForSecondsRealtime(.08f);
+                yield return Frame("FirstPiece");
+                Press("remove-scrap-1");
+                Assert.That(root.Q<Image>("piece-photo0").image, Is.SameAs(originalPhoto));
+                Press("connect-photo1");
+                Press("connect-photo0");
+                Assert.That(root.Q<Image>("piece-photo0").image, Is.SameAs(hole));
+                Assert.That(root.Q("judgment"), Is.Null);
+                yield return new WaitForSecondsRealtime(.75f);
+                Assert.That(root.Q("remove-scrap-2"), Is.Not.Null);
+                Press("write-scraps");
+                yield return Frame("Miss");
+                var judged = root.Q(className: "judgment-board");
+                Assert.That(judged.ElementAt(1).ClassListContains("falling"), Is.True);
+                Assert.That(judged.ElementAt(0).ClassListContains("falling"), Is.False);
+                Press("retry-now");
+                Assert.That(root.Q("remove-scrap-2"), Is.Not.Null);
+                Assert.That(root.Q("remove-scrap-1"), Is.Not.Null);
+                Press("remove-scrap-2");
+                Assert.That(root.Q("write-scraps").enabledSelf, Is.False);
+                var timeline = root.Q<ScrollView>("timeline");
+                timeline.ScrollTo(root.Q("connect-photo3"));
+                yield return null;
+                Assert.That(firstCut.enabledSelf, Is.False);
+                Assert.That(root.Q("connect-photo3").enabledSelf, Is.False);
+                timeline.ScrollTo(root.Q("piece-photo3"));
+                yield return null;
+                Assert.That(root.Q("connect-photo3").enabledSelf, Is.True);
+                yield return Frame("Rabbit");
+                yield return DragWindow(root.Q("puzzle-bar"), new Vector2(-264, 130));
+                yield return new WaitForSecondsRealtime(.08f);
+                yield return Frame("Moved");
+                Assert.That(root.Q(className: "tutorial-outline"), Is.Null);
+                Assert.That(root.Q("puzzle").parent.name, Is.EqualTo("layer-mid-windows"));
+                Press("connect-photo3");
+                Assert.That(root.Q("judgment"), Is.Null);
+                Press("write-scraps");
+                yield return Frame("Match");
+                Assert.That(root.Q(className: "judgment-board").layout.width, Is.EqualTo(404).Within(1));
+                Assert.That(root.Q(className: "art-JudgeHeart").layout.height, Is.EqualTo(82).Within(1));
+                Press("judge-next");
+                Press("face-BUN");
+                yield return Frame("Draft");
+                Press("submit-face");
+                yield return new WaitForSecondsRealtime(1.1f);
+                yield return Frame("Upload");
+                Assert.That(root.Q("letter-L10"), Is.Null);
+                Press("open-evening");
+                Press("face-HAPPY");
+                Press("submit-face");
+                Assert.That(root.Q("today"), Is.Not.Null);
+                Press("today");
+                Assert.That(root.Q(className: "art-TearFront"), Is.Not.Null);
+                yield return Frame("SummaryDay1");
+                AssertLatestMarker(root.Q(className: "art-ChartGrid"));
+                Assert.That(root.Q(className: "art-ChartGrid").Q(className: "follower-dot").layout.width, Is.GreaterThan(0));
+                yield return new WaitForSecondsRealtime(2.2f);
+                Assert.That(root.Q("summary-next"), Is.Not.Null);
+                Assert.That(root.Q(className: "art-TearFront"), Is.Null);
+                Assert.That(root.Q("stage-screen").enabledInHierarchy, Is.False);
+                Press("summary-next");
+                Assert.That(root.Q("play-date").Q(className: "art-Digits-2"), Is.Not.Null);
+                Assert.That(root.Q(className: "art-StatArrow"), Is.Null);
+                Press("play-day");
+                yield return Frame("Cafe");
+                AssertLatestMarker(root.Q("history"));
+                var cafe = root.Q("post-S1");
+                Assert.That(cafe.Q("links").worldBound.yMax, Is.LessThanOrEqualTo(cafe.Q(className: "feed-replies").worldBound.yMin));
+                Assert.That(cafe.Q(className: "feed-replies").Q("piece-berry"), Is.Not.Null);
+                Assert.That(root.Q("puzzle").layout.height, Is.EqualTo(316).Within(2));
+                var slotArea = root.Q("scrap-slots").worldBound;
+                Assert.That(root.Q("scrap-1").worldBound.center.y, Is.EqualTo(slotArea.center.y).Within(1));
+                Assert.That(root.Q("connect-photo5").enabledSelf, Is.False);
+                timeline = root.Q<ScrollView>("timeline");
+                timeline.ScrollTo(root.Q("connect-berry"));
+                yield return Frame("Berry");
+                Press("connect-berry");
+                Press("write-scraps");
+                Press("judge-next");
+                Press("submit-face");
+                yield return new WaitForSecondsRealtime(1.1f);
+                Press("open-evening");
+                Assert.That(root.Q("face-Emoji09_Berry"), Is.Null);
+                Press("face-HAPPY");
+                Press("letter-L21");
+                Assert.That(root.Q("submit-face").enabledSelf, Is.False);
+                Press("letter-L20");
+                Assert.That(root.Q("submit-face").enabledSelf, Is.True);
+                Assert.That(root.Q("reply-input").childCount, Is.EqualTo(1));
+                int index = 0;
+                foreach (var face in new[] { "HAPPY", "SOB", "ADORING" })
+                {
+                    Press("letter-L2" + index);
+                    Press("face-" + face);
+                    Press("submit-face");
+                    Assert.That(root.Q("today") != null, Is.EqualTo(++index == 3));
+                    AssertLatestMarker(root.Q("history"));
+                    Assert.That(root.Query(className: "thread-exchange").ToList().Count, Is.EqualTo(index));
+                    if (index == 1) yield return Frame("PartialReplies");
+                }
+                Assert.That(root.Q("submit-face"), Is.Null);
+                Assert.That(root.Query(className: "score-heart").ToList().Count, Is.EqualTo(3));
+                yield return Frame("Replies");
+                Press("today");
+                yield return Frame("SummaryDay2");
+                AssertLatestMarker(root.Q(className: "art-ChartGrid"));
+                Assert.That(root.Q(className: "art-ChartGrid").Q(className: "follower-dot").layout.width, Is.GreaterThan(0));
+                yield return new WaitForSecondsRealtime(2.2f);
+                Assert.That(root.Q("summary-next"), Is.Not.Null);
+                Assert.That(root.Q(className: "art-TearFront"), Is.Null);
+                Assert.That(root.Q("stage-screen").enabledInHierarchy, Is.False);
+                Assert.That(root.Q(className: "art-TearBack").Q(className: "art-Digits-3"), Is.Not.Null);
+                yield return Frame("AfterTear");
+                Press("summary-next");
+                yield return Frame("Calendar");
+                Assert.That(root.Q("day-3"), Is.Null);
+                Press("day-1");
+                Assert.That(root.Q("play-day").enabledSelf, Is.False);
+                Assert.That(root.Q("day-1").Q(className: "art-DateCircle"), Is.Not.Null);
+                Assert.That(root.Query(className: "day-thumb").ToList().Count, Is.EqualTo(2));
+                Assert.That(root.Q(className: "day-art"), Is.Not.Null);
+                Assert.That(SaveService.TryReadCalendar(catalog, out var days, out var current), Is.True);
+                Assert.That(current, Is.Null);
+                Assert.That(days.Count, Is.EqualTo(2));
+                Assert.That(days[1].ReplyOrder.All(id => days[1].Result(id).grade == Judgment.Super), Is.True);
+            }
+            finally
+            {
+                SaveService.ResetProgress(catalog);
+#if UNITY_EDITOR
+                panel.targetTexture = original;
+                Object.Destroy(target);
+#endif
+            }
+        }
+    }
+}

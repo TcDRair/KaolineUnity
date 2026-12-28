@@ -1,139 +1,214 @@
 {
   "entries": [
     {
-      "key": "T101",
-      "body": "■■… 🍮 (˶ᵔ ᵕ ᵔ˶)",
-      "sha256": "d3f4be59d58b4c0a13533e454149ab6ca3ea5e54778b0cafd396c0bc340fb77c"
+      "key": "DemoHAPPY",
+      "body": "(^o^)",
+      "sha256": "13e5fbc3c65f0469c8ccfdd5fe4c4d190a17eb6c43e8c6484364fc9fbaa80277"
     },
     {
-      "key": "T102",
-      "body": "■■■ (╥﹏╥) …",
-      "sha256": "a75223b7f3cde84fb8eeb9b2dd8b3eb6843f3cb00df6ce889f82b9f7321626d0"
+      "key": "DemoTEAR",
+      "body": "(ToT)",
+      "sha256": "02cffefd85c5044d01ee7b84e0e62cf7dc5426ac4c43ee158cbc8e2268131913"
     },
     {
-      "key": "T103",
-      "body": "■■!!! 🛒 (ﾉ◕ヮ◕)ﾉ✧",
-      "sha256": "738b9e7f99c938bd8142b1cececf7e9a0c1a75d0edfc288c1b1930ecb1522fdb"
+      "key": "DemoSWEAT",
+      "body": "(^^;",
+      "sha256": "3e697e50ff2ff14cc3e55080d77930a6cd78b8d7dd44ea13bd3aa014e799f027"
     },
     {
-      "key": "T104",
-      "body": "🍮 … ♡",
-      "sha256": "2c7e94d8f8915f90359bd1408c7ac7df73f9572fbd66123ef1949ccbfc907632"
+      "key": "DemoRAGE",
+      "body": "( ;｀Д´)",
+      "sha256": "2329741c5f6df84f634a8e394cdec901fb842fa11b668d87714f261122cdbd4f"
     },
     {
-      "key": "T105",
-      "body": "🥔 !!! (≧▽≦)",
-      "sha256": "ae5b7dfae3f5b58b2f9b6daa7f7b8347248752cb367186ff1d0c8cf140d12348"
+      "key": "DemoBUN",
+      "body": "₍ᐢ.ˬ.ᐢ₎ᐟ~",
+      "sha256": "4911ad0766a52de4bb7b847e22f28a466810804a1a98e13ec353bf0d9a9623b4"
     },
     {
-      "key": "T106",
-      "body": "■■… 🥄 ♡ ?",
-      "sha256": "9c60aa35ff590c47ddabc6853590cc0ab546400268635168ef4382be950fde31"
+      "key": "DemoGASP",
+      "body": "ﾟ ﾟ ( Д  )",
+      "sha256": "c14fdea8eb80c778d6ce7632a7778634f12b5d216a7577b53954da62b242d990"
     },
     {
-      "key": "T107",
-      "body": "… 🛒 → 🏠 (ง •̀ᴗ•́)ง",
-      "sha256": "5cf1179d2dd220476c1022bd62252344649a33a1382a8e2ac17ecaeef62c5709"
+      "key": "DemoSOB",
+      "body": "。・゚ ・(ノД')・゚ ・。",
+      "sha256": "fb9c7a925f5e303278acffa39eca3d154ebb441e9bde83c85a392ba53968a05c"
     },
     {
-      "key": "C101",
-      "body": "■■… 👽 ? 03:14",
-      "sha256": "e0ca2db5de163cc5744be93cab68438173ad33034c95feea4828fdd3639b1d58"
+      "key": "DemoYUM",
+      "body": "( ˃ ̵ ᗜ˂̵ )ペロ",
+      "sha256": "9d882d235fadd923a978e375b22a3d0c0fab0789c7c01d50994b8a6607a3398f"
     },
     {
-      "key": "N101",
-      "body": "(=^･ω･^=) zZ",
-      "sha256": "5dbd96251dbfda3757fe6fa942bb7888bf221b96356f4e09987cd9c24ff19be6"
+      "key": "DemoSHOCK",
+      "body": "！！(゜ロ゜ノ)ノ",
+      "sha256": "ac43b1946da89a169e1045cf9211e745a245c85f1eb5dcca487067a152b089db"
     },
     {
-      "key": "N102",
-      "body": "■■… Σ(°△°)",
-      "sha256": "c51f6265d27ebefe8d6d7d87bd8cd5d3904b3b388c3ab5d6cb3764a8f6d96670"
+      "key": "DemoADORING",
+      "body": "(˶♡‿♡˶)",
+      "sha256": "528650ba52964080b3feb586d0f053b2f714666719c4d9875e1e1a030f78ca9b"
     },
     {
-      "key": "R1",
-      "body": "🍮 ♡ (ง •̀ᴗ•́)ง",
-      "sha256": "ab4478b502a049d3c2ff06064e5162fdfa18b517500cc78482cfdd44ead0e0f6"
+      "key": "DemoJOY",
+      "body": "(°▽°)",
+      "sha256": "866eb2fd2c1551f9b63d4121f2be83e44b5317f5e6eb5301e3088c71d863b648"
     },
     {
-      "key": "F101",
-      "body": "@kao_kao (╥﹏╥) …",
-      "sha256": "5cad0e8f059d473dc27bf98128246ed356e4935999c82846fafe0d97937b00e3"
+      "key": "DemoSPARK",
+      "body": "˚✧₊⁎❝ᴗ̂ ੭*ˊᵕˋ)੭*°⁎⁺˳✧༚",
+      "sha256": "96f8915d3b4ca81fba0494bfd806c24c203c93262a093f93d0303621935fc6bd"
     },
     {
-      "key": "SMILE",
-      "body": "(^_^)",
-      "sha256": "4a47dcb4717e7f12a76ede7b221ae863d7f36414c4e117a95b5a49761f4cdcec"
+      "key": "DemoBerry",
+      "body": "🍓",
+      "sha256": "e83a63c958f3959021a77445a1db79facc0253b8238efe08e73bc5a7a1400228"
     },
     {
-      "key": "CHEER",
-      "body": "(ﾉ◕ヮ◕)ﾉ✧",
-      "sha256": "ccf137f599dcc87db78ae01d5e45f4b2bac15f621e30b24d24fec9445da99356"
+      "key": "DemoR1",
+      "body": "(###) ( ;｀Д´)",
+      "sha256": "4db7bf6dcf72ce161d3c1e83fb18a755b5e3ac0903747954950cbde12271dd20"
     },
     {
-      "key": "JOIN",
-      "body": "(ง •̀ᴗ•́)ง",
-      "sha256": "befaca39e8163dd9b999a18a171dddaa5c722eccbcef6224323243ffa3a80cd8"
+      "key": "DemoR2",
+      "body": "(###) (^o^) ☀️",
+      "sha256": "b7e0e75be2e7e5937b0c4ad603e6960e7c72b283bf091c321462a8d2f11d2f62"
     },
     {
-      "key": "COMFORT",
-      "body": "(っ´ω｀)ﾉ",
-      "sha256": "9c6a77285a9f3c7344aee9769e113fcc5e8ff56f393b8ce159d44432a726b477"
+      "key": "DemoR3",
+      "body": "(###) 🍬 (###)",
+      "sha256": "72ef6b2fb112130afb4f124dc4faae200a9dd9422013c2a44965d43f8998a4c4"
     },
     {
-      "key": "SAD",
-      "body": "(｡•́︿•̀｡)",
-      "sha256": "ee7b2b2785d370196df5713f6dd78c0d55577cab7aa0936d96e73aa3a09252fa"
+      "key": "DemoL10",
+      "body": "(###) (°▽°) 💡!",
+      "sha256": "fa5a3a1786c21f17d234b1c5f12d142fd67bec7b01595153698bb0d6df304285"
     },
     {
-      "key": "LAUGH",
-      "body": "(≧▽≦)",
-      "sha256": "239ef75f142e08d1ef76067a9755d68f369cb108265936f6170b552ef16cd178"
+      "key": "DemoS1",
+      "body": "(###)",
+      "sha256": "e122bdee7aac65539323fc121a2b1f0de7b01fdd237ea82caa2d8df12963aad6"
     },
     {
-      "key": "SURPRISE",
-      "body": "Σ(°△°)",
-      "sha256": "1d206b75d8eb0b3be4f81eacffc98b8ccbef01d46437198afcb552025c8fa3b1"
+      "key": "DemoS2",
+      "body": "(###) (ToT)",
+      "sha256": "71803b9fa6aa2ae5f38bbcce5f9251ccad248f357e5a755f1792cde281a0bc99"
     },
     {
-      "key": "LOVE",
-      "body": "(♡˙︶˙♡)",
-      "sha256": "38c4a64ff60f70b938aaac6c04936ff2ff5b15f4676a0afa7959449bdd2cbddd"
+      "key": "DemoS3",
+      "body": "(###)",
+      "sha256": "6d0fc2e512f0cb9ff40f6a4341b5ba59d3891fca138cfcc571a0c6faa54c67be"
     },
     {
-      "key": "COLD",
-      "body": "(¬_¬)",
-      "sha256": "8c1359c35adc681b0fc98d39c7ecd8053a489375a37eb9c3613558ad6f70bf17"
+      "key": "DemoL20",
+      "body": "(###) (˶♡‿♡˶)",
+      "sha256": "5edf613f38a5ba509b0aebb3bc6cafe5135f5b33152b2e9c16433134fc3efa9e"
     },
     {
-      "key": "ANGRY",
-      "body": "(＃｀д´)ﾉ",
-      "sha256": "e020a0fe257942759c5dc4fc6fcf158064dfd1659e0b7a10c6cad7675ac99c27"
+      "key": "DemoL21",
+      "body": "(ToT) (ToT) (ToT) (ToT) (ToT)",
+      "sha256": "d397ef0e10cb19015a6ff7543f61ecb7ab5fe58d196e7d324f917ec4bd41c84b"
     },
     {
-      "key": "F102",
-      "body": "@kao_kao (ง •̀ᴗ•́)ง ?",
-      "sha256": "559eb96d5c31e6a73feadb7a75eb8b59ef8abdeb7d82d72e40b7e00187dfdd97"
+      "key": "DemoL22",
+      "body": "(###) ˚✧₊⁎❝ᴗ̂ ੭*ˊᵕˋ)੭*°⁎⁺˳✧༚ 🍓🍓🍓",
+      "sha256": "7c3afedbcc0d6bd3df17ba74a0088fc0be818276c570d15afa34ddc7e3a60ca4"
     },
     {
-      "key": "F103",
-      "body": "@kao_kao Σ(°△°) !!! (≧▽≦)",
-      "sha256": "06f03721dac6f5f4daab7f48a4cf99b9affbb100b946e101b020c429010ec183"
+      "key": "DemoR2Reply0",
+      "body": "☀️🙏",
+      "sha256": "486cb633f1c5e5acf40be06808a67f15f1796733a3b7c45e0ec1dfe385286170"
     },
     {
-      "key": "F104",
-      "body": "@kao_kao ♡♡ (ﾉ◕ヮ◕)ﾉ✧",
-      "sha256": "46d006c248b25da79fb2cf9456903fc7f0b86d4118225d5e5019b1c8a014012e"
+      "key": "DemoR2Reply1",
+      "body": "☀️🙏🙏🙏",
+      "sha256": "02abba95626e98a5d508e23a3d77577d9b57802919c8ecbb4e45b8024ac26264"
     },
     {
-      "key": "F105",
-      "body": "@kao_kao ( ˘͈ ᵕ ˘͈ ) ♡",
-      "sha256": "c94d79c299d98f352a9368f223406ffd5100548d424b6e7478ad5651d80c6ada"
+      "key": "DemoR3Reply0",
+      "body": "₍ᐢ.ˬ.ᐢ₎ᐟ~",
+      "sha256": "e023918d2d3f75b3857450e1f3a14ceffe2d14fb69816847f56c763ecaaf120f"
     },
     {
-      "key": "PUDDING",
+      "key": "DemoS1Reply0",
+      "body": "?????????????? ﾟ ﾟ ( Д )",
+      "sha256": "aad142f2b9da0895df2a8c7df49985a1e1fbf7fb408bb06fdffdc1b5b994b8e0"
+    },
+    {
+      "key": "DemoS2Reply0",
+      "body": "(###) 。・゚ ・(ノД`)・゚ ・。",
+      "sha256": "6711beb375fbfaf4f7314b7b50eae2ce684d34e2cbdabb8a3025db7a0c8359c4"
+    },
+    {
+      "key": "DemoS2Reply1",
+      "body": "( ˃ ̵ᗜ˂̵)ペロ (###)",
+      "sha256": "c12a434233f3093797756c05c91f93fc0c8875ead473b21262df226b7425d7eb"
+    },
+    {
+      "key": "DemoS3Reply0",
+      "body": "(###) ！！(゜ロ゜ノ)ノ (###)",
+      "sha256": "bf9d9feadd79c9f0328e7245792322e9e7b5cee8fbff388bd21c513a41dcd881"
+    },
+    {
+      "key": "Emoji01_Laugh",
+      "body": "😂",
+      "sha256": "acc3f562c27623eec470a7641878b98e9f730bec884d23ca517c8626058b1890"
+    },
+    {
+      "key": "Emoji02_Cry",
+      "body": "😭",
+      "sha256": "036a6c54bcf4713832a2c5beb7525f37d84c7f93090c6f88958b0af2b8320d10"
+    },
+    {
+      "key": "Emoji03_Heart",
+      "body": "💗",
+      "sha256": "b298aebef62adb4fec4e8d93b7087ed59ae8797bc093dcbd3096b64d151d3df7"
+    },
+    {
+      "key": "Emoji04_Fire",
+      "body": "🔥",
+      "sha256": "cebf588346ed10f5174910fcf3064c113abac7fd4eafa79cfb6849e22ab40149"
+    },
+    {
+      "key": "Emoji05_Star",
+      "body": "⭐",
+      "sha256": "48f2a0af5fef4b7085da097da39e6797b28be01da054c5834b93039d52fa4087"
+    },
+    {
+      "key": "Emoji06_Drop",
+      "body": "💧",
+      "sha256": "2ab259787d7bfb2d5b13640728b8a47f9eab1f9b7b6bef110b6b711837c15cf3"
+    },
+    {
+      "key": "Emoji07_Pudding",
       "body": "🍮",
-      "sha256": "54d0e5ca531663a722625111f1041388d65395f32af07e318d17d8e417da82fe"
+      "sha256": "7eda1b6557a48309b64f8c5e1559f05f4ce422fa80b55160a61c13ac0374b798"
+    },
+    {
+      "key": "Emoji08_Cake",
+      "body": "🍰",
+      "sha256": "12d7075b6fce2c3a74bd5c1252a2b001023555342067ea80b2b43753dfeff531"
+    },
+    {
+      "key": "Emoji09_Berry",
+      "body": "🍓",
+      "sha256": "8a0aa696d23a85c3210a57aac99fd3942a59301bb6049e9f404ad8f8d18e7227"
+    },
+    {
+      "key": "Emoji10_Cup",
+      "body": "☕",
+      "sha256": "14a43ae2707ba617266dce46d430007aee4c0c3edccb636cc0b52f0276ac2394"
+    },
+    {
+      "key": "Emoji11_Spoon",
+      "body": "🥄",
+      "sha256": "4ac8b45b18ac57ad4a2879d184ae595e3d1815310c3fd5590588b8943d58f8ed"
+    },
+    {
+      "key": "Emoji12_Moon",
+      "body": "🌙",
+      "sha256": "b687769eda8857b2b5fab9d2dbefd385acdee7ede8bc58afd06b11231cdbf30d"
     }
   ]
 }

@@ -1,8 +1,9 @@
 {
   "calendarDays": 20,
   "followerGoal": 0,
-  "primary": "pudding-pilot",
+  "primary": "rain-rabbit",
   "resources": [
-    "PuddingPilot"
+    "Demo1",
+    "Demo2"
   ]
 }

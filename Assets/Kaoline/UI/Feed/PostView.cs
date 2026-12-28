@@ -25,7 +25,7 @@ namespace Kaoline
             content.Add(Text(item.author, "detail-author"));
             content.Add(Text($"{item.time} · 좋아요 {item.likes}", "meta"));
             content.Add(art.Picture("Words/" + item.words, "words"));
-            content.Add(Photo(item.media));
+            if (!string.IsNullOrEmpty(item.media)) content.Add(Photo(item.media));
         }
 
         public void AddPublishedPreview(VisualElement content)
@@ -49,6 +49,26 @@ namespace Kaoline
             copy.Add(row);
             content.Add(copy);
             content.Add(Photo(run.Upload.Media));
+        }
+
+        public VisualElement ThreadReaction(Letter letter)
+        {
+            var (face, grade) = run.Result(letter.id);
+            var response = grade == Judgment.Super ? letter.superReaction :
+                grade == Judgment.Good ? letter.goodReaction : letter.wrongReaction;
+            var exchange = Box("thread-exchange");
+            var mine = Box("thread-line");
+            mine.Add(art.Picture("Media/" + stage.avatar, "thread-avatar"));
+            mine.Add(art.Picture("Words/" + face.words, "sent-face"));
+            exchange.Add(mine);
+            var fan = Box("thread-line");
+            fan.Add(art.Picture("Media/" + letter.avatar, "thread-avatar"));
+            fan.Add(Text(response.desktopText, "fan-response"));
+            fan.Add(Box("spacer"));
+            fan.Add(Box("thread-stamp " + (grade == Judgment.Super ? "art-Double" :
+                grade == Judgment.Good ? "art-Heart" : "art-Broken")));
+            exchange.Add(fan);
+            return exchange;
         }
 
         public VisualElement ReactionView(Letter letter)
@@ -85,6 +105,8 @@ namespace Kaoline
                 string Stamp(int minutes) => (latest + System.TimeSpan.FromMinutes(minutes)).ToString(@"hh\:mm");
                 mine.Add(Text(Stamp(1), "meta"));
                 fan.Add(Text(Stamp(2), "meta"));
+                var heart = grade == Judgment.Super ? "Super" : grade == Judgment.Good ? "Heart" : "Broken";
+                fan.Add(art.Picture("Art/Mockup/" + heart, "tiny-icon"));
                 reply.Add(fan);
                 reply.Add(Text(reaction.desktopText, "fan-response"));
                 if (!string.IsNullOrEmpty(reaction.media)) reply.Add(Photo(reaction.media));
@@ -112,16 +134,25 @@ namespace Kaoline
         {
             var button = Control(string.Empty, () => ShowPhoto(key), "photo", "photo-" + key);
             button.Add(art.Picture("Media/" + key, "photo-image"));
-            button.Add(Text("확대", "zoom-label"));
             return button;
         }
 
         private void ShowPhoto(string key)
         {
-            var dialog = Box("photo-dialog");
-            var close = Control("닫기", overlay.Close, "quiet close-photo", "close-photo");
-            dialog.Add(close);
+            var dialog = Box(desktop ? "photo-dialog art-Photo" : "photo-dialog");
+            var close = Control("×", overlay.Close, "close-photo", "close-photo");
+            close.tooltip = "닫기";
+            var post = System.Array.Find(stage.posts, p => p.media == key ||
+                (p.clues != null && System.Array.Exists(p.clues, clue => clue.media == key)));
+            var byline = Box("zoom-author");
+            byline.Add(art.Picture("Media/" + (post?.avatar ?? stage.avatar), "zoom-avatar"));
+            byline.Add(Text(post?.author ?? stage.account, "zoom-name"));
+            dialog.Add(byline);
             dialog.Add(art.Picture("Media/" + key, "zoom-image"));
+            var reactions = Box("zoom-reactions");
+            TimelineView.AddReactions(reactions, post?.likes ?? 0, post == null ? 0 : TimelineView.CommentCount(stage, post));
+            dialog.Add(reactions);
+            dialog.Add(close);
             overlay.Show(dialog, close);
         }
     }

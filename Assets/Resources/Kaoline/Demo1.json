@@ -1,0 +1,409 @@
+{
+  "id": "rain-rabbit",
+  "order": 1,
+  "title": "비 오는 날의 토끼",
+  "version": "demo-1",
+  "day": 1,
+  "theme": "twitter",
+  "account": "@kao_kao",
+  "uploadTime": "10:35",
+  "rules": "pilot-v1",
+  "commentCount": 1,
+  "rewards": {
+    "upload": {
+      "followers": 40,
+      "suspicion": 0
+    },
+    "bonus": 20,
+    "superReply": {
+      "followers": 15,
+      "suspicion": -5
+    },
+    "goodReply": {
+      "followers": 8,
+      "suspicion": -2
+    },
+    "wrongReply": {
+      "followers": -8,
+      "suspicion": 5
+    }
+  },
+  "posts": [
+    {
+      "id": "R1",
+      "time": "09:49",
+      "author": "@푸딩^&창",
+      "link": "",
+      "reply": false,
+      "body": "(###) ( ;｀Д´)",
+      "media": "",
+      "likes": 186,
+      "words": "DemoR1",
+      "avatar": "avatar_0",
+      "reveals": [],
+      "clues": [
+        {
+          "id": "photo0",
+          "polygon": [
+            0.44,
+            0.2,
+            0.56,
+            0.2,
+            0.61,
+            0.36,
+            0.6,
+            0.82,
+            0.4,
+            0.82,
+            0.39,
+            0.36
+          ],
+          "kind": 1,
+          "media": "Prototype0"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "time": "09:48",
+      "author": "@단□추",
+      "link": "R1",
+      "reply": true,
+      "body": "(###) (^o^) ☀️",
+      "media": "",
+      "likes": 47,
+      "words": "DemoR2",
+      "avatar": "avatar_1",
+      "reveals": [],
+      "clues": [
+        {
+          "id": "photo1",
+          "polygon": [
+            0.48,
+            0.1,
+            0.52,
+            0.1,
+            0.6,
+            0.24,
+            0.59,
+            0.52,
+            0.65,
+            0.93,
+            0.5,
+            0.96,
+            0.35,
+            0.93,
+            0.41,
+            0.52,
+            0.4,
+            0.24
+          ],
+          "kind": 1,
+          "media": "Prototype1"
+        }
+      ],
+      "comments": [
+        {
+          "body": "☀️🙏",
+          "words": "DemoR2Reply0"
+        },
+        {
+          "body": "☀️🙏🙏🙏",
+          "words": "DemoR2Reply1"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "time": "09:47",
+      "author": "@포%포",
+      "link": "",
+      "reply": false,
+      "body": "(###) 🍬 (###)",
+      "media": "",
+      "likes": 102,
+      "words": "DemoR3",
+      "avatar": "avatar_2",
+      "reveals": [
+        "BUN"
+      ],
+      "clues": [
+        {
+          "id": "photo2",
+          "polygon": [
+            0.43,
+            0.1,
+            0.57,
+            0.1,
+            0.61,
+            0.38,
+            0.62,
+            0.72,
+            0.63,
+            0.95,
+            0.37,
+            0.95,
+            0.38,
+            0.72,
+            0.39,
+            0.38
+          ],
+          "kind": 1,
+          "media": "Prototype2"
+        },
+        {
+          "id": "photo3",
+          "polygon": [
+            0.41,
+            0.06,
+            0.59,
+            0.06,
+            0.61,
+            0.36,
+            0.62,
+            0.72,
+            0.63,
+            0.95,
+            0.37,
+            0.95,
+            0.38,
+            0.72,
+            0.39,
+            0.36
+          ],
+          "kind": 1,
+          "media": "Prototype3"
+        }
+      ],
+      "comments": [
+        {
+          "body": "₍ᐢ.ˬ.ᐢ₎ᐟ~",
+          "words": "DemoR3Reply0"
+        }
+      ]
+    }
+  ],
+  "trend": {
+    "title": "비 오는 날의 토끼",
+    "clueIds": [
+      "photo1",
+      "photo3"
+    ],
+    "accepted": [
+      "BUN"
+    ],
+    "response": "₍ᐢ.ˬ.ᐢ₎ᐟ~",
+    "responseWords": "DemoBUN",
+    "slots": [
+      1,
+      1
+    ],
+    "resultMedia": "Prototype4"
+  },
+  "letters": [
+    {
+      "id": "L10",
+      "cropLeft": 0,
+      "author": "@단□추",
+      "link": "R1",
+      "body": "(###) (°▽°) 💡!",
+      "media": "Prototype4",
+      "best": [
+        "HAPPY"
+      ],
+      "good": [],
+      "words": "DemoL10",
+      "time": "19:10",
+      "superReaction": {
+        "text": "덕분에 조금 기운이 났어요.",
+        "desktopText": "(^_^)/",
+        "media": ""
+      },
+      "goodReaction": {
+        "text": "제 마음을 알아주셨네요.",
+        "desktopText": "(´▽`)",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "아직은 웃기 힘들어요…",
+        "desktopText": "(T_T)",
+        "media": ""
+      },
+      "avatar": "avatar_1",
+      "reveals": [
+        "JOY"
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "id": "HAPPY",
+      "body": "(^o^)",
+      "tone": "활짝 웃기",
+      "words": "DemoHAPPY",
+      "locked": false
+    },
+    {
+      "id": "TEAR",
+      "body": "(ToT)",
+      "tone": "엉엉 울기",
+      "words": "DemoTEAR",
+      "locked": false
+    },
+    {
+      "id": "SWEAT",
+      "body": "(^^;",
+      "tone": "멋쩍은 웃음",
+      "words": "DemoSWEAT",
+      "locked": false
+    },
+    {
+      "id": "RAGE",
+      "body": "( ;｀Д´)",
+      "tone": "화내기",
+      "words": "DemoRAGE",
+      "locked": false
+    },
+    {
+      "id": "BUN",
+      "body": "₍ᐢ.ˬ.ᐢ₎ᐟ~",
+      "tone": "토끼처럼 인사하기",
+      "words": "DemoBUN",
+      "locked": true
+    },
+    {
+      "id": "GASP",
+      "body": "ﾟ ﾟ ( Д  )",
+      "tone": "깜짝 놀라기",
+      "words": "DemoGASP",
+      "locked": true
+    },
+    {
+      "id": "SOB",
+      "body": "。・゚ ・(ノД')・゚ ・。",
+      "tone": "눈물을 쏟으며 위로하기",
+      "words": "DemoSOB",
+      "locked": true
+    },
+    {
+      "id": "YUM",
+      "body": "( ˃ ̵ ᗜ˂̵ )ペロ",
+      "tone": "달콤한 디저트를 한입 맛보고 행복해하는 표정",
+      "words": "DemoYUM",
+      "locked": true
+    },
+    {
+      "id": "SHOCK",
+      "body": "！！(゜ロ゜ノ)ノ",
+      "tone": "놀라서 두 손 들기",
+      "words": "DemoSHOCK",
+      "locked": true
+    },
+    {
+      "id": "ADORING",
+      "body": "(˶♡‿♡˶)",
+      "tone": "사랑에 빠지기",
+      "words": "DemoADORING",
+      "locked": true
+    },
+    {
+      "id": "JOY",
+      "body": "(°▽°)",
+      "tone": "반가움",
+      "words": "DemoJOY",
+      "locked": true
+    },
+    {
+      "id": "SPARK",
+      "body": "˚✧₊⁎❝ᴗ̂ ੭*ˊᵕˋ)੭*°⁎⁺˳✧༚",
+      "tone": "반짝이는 기쁨",
+      "words": "DemoSPARK",
+      "locked": true
+    },
+    {
+      "id": "Emoji01_Laugh",
+      "body": "😂",
+      "tone": "웃음",
+      "words": "Emoji01_Laugh",
+      "emoji": true
+    },
+    {
+      "id": "Emoji02_Cry",
+      "body": "😭",
+      "tone": "눈물",
+      "words": "Emoji02_Cry",
+      "emoji": true
+    },
+    {
+      "id": "Emoji03_Heart",
+      "body": "💗",
+      "tone": "하트",
+      "words": "Emoji03_Heart",
+      "emoji": true
+    },
+    {
+      "id": "Emoji04_Fire",
+      "body": "🔥",
+      "tone": "불꽃",
+      "words": "Emoji04_Fire",
+      "emoji": true
+    },
+    {
+      "id": "Emoji05_Star",
+      "body": "⭐",
+      "tone": "별",
+      "words": "Emoji05_Star",
+      "emoji": true
+    },
+    {
+      "id": "Emoji06_Drop",
+      "body": "💧",
+      "tone": "물방울",
+      "words": "Emoji06_Drop",
+      "emoji": true
+    },
+    {
+      "id": "Emoji07_Pudding",
+      "body": "🍮",
+      "tone": "푸딩",
+      "words": "Emoji07_Pudding",
+      "emoji": true
+    },
+    {
+      "id": "Emoji08_Cake",
+      "body": "🍰",
+      "tone": "케이크",
+      "words": "Emoji08_Cake",
+      "emoji": true
+    },
+    {
+      "id": "Emoji09_Berry",
+      "body": "🍓",
+      "tone": "딸기",
+      "words": "Emoji09_Berry",
+      "emoji": true
+    },
+    {
+      "id": "Emoji10_Cup",
+      "body": "☕",
+      "tone": "찻잔",
+      "words": "Emoji10_Cup",
+      "emoji": true
+    },
+    {
+      "id": "Emoji11_Spoon",
+      "body": "🥄",
+      "tone": "숟가락",
+      "words": "Emoji11_Spoon",
+      "emoji": true
+    },
+    {
+      "id": "Emoji12_Moon",
+      "body": "🌙",
+      "tone": "달",
+      "words": "Emoji12_Moon",
+      "emoji": true
+    }
+  ],
+  "avatar": "avatar_player"
+}

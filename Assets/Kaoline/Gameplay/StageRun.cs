@@ -16,12 +16,12 @@ namespace Kaoline
         public readonly IReadOnlyList<Post> Sources;
         public readonly IReadOnlyList<Letter> Comments;
 
-        internal Publication(StageDefinition stage, IReadOnlyList<Post> sources, Face[] symbols)
+        internal Publication(StageDefinition stage, Trend topic, IReadOnlyList<Post> sources, Face[] symbols)
         {
             Author = stage.account;
             Time = stage.uploadTime;
-            Body = stage.trend.title;
-            Media = stage.FindPost(stage.trend.clueIds[0]).media;
+            Body = topic.title;
+            Media = topic.Result(stage);
             Symbols = Array.AsReadOnly(symbols);
             Sources = Array.AsReadOnly(sources.ToArray());
             Comments = Array.AsReadOnly(stage.letters);
@@ -49,6 +49,29 @@ namespace Kaoline
         internal IReadOnlyList<string> ReplyOrder => replyOrder;
         internal ScoreChange UploadChange { get; private set; }
         internal ScoreChange ReplyChange(string id) => replies[id].change;
+        private readonly HashSet<string> witnessed = new();
+        internal IEnumerable<string> Witnessed => witnessed;
+        internal bool Available(Face face) => face != null && (!face.locked || witnessed.Contains(face.id));
+
+        internal void Witness(Message message)
+        {
+            if (message.reveals == null) return;
+            foreach (var id in message.reveals) witnessed.Add(id);
+        }
+
+        internal bool RestoreWitnesses(string[] ids, bool evening)
+        {
+            if (ids == null) return true;
+            foreach (var id in ids)
+            {
+                if (witnessed.Contains(id)) continue;
+                if (!Stage.posts.Any(p => p.reveals?.Contains(id) == true) &&
+                    !(evening && Stage.letters.Any(l => l.reveals?.Contains(id) == true))) return false;
+                witnessed.Add(id);
+            }
+            return true;
+        }
+
         public StageDefinition Stage { get; }
         public bool IsEvening { get; private set; }
         public ScrapSelection Scraps { get; private set; }
@@ -57,15 +80,16 @@ namespace Kaoline
         public int Followers { get; private set; }
         private long suspicion;
         public int Suspicion => (int)Math.Min(100, suspicion);
-        internal bool LegacyCompletedDay { get; }
         public int Answered => replies.Count;
         public bool Complete => IsEvening && Answered == Upload.Comments.Count;
         public bool CanConnect => !IsEvening && Upload == null;
         public bool CanOpenEvening => !IsEvening && Upload != null;
 
-        // The route is fixed for the whole day, even if an answer crosses a boundary.
+        public Trend Topic => Scraps.MatchedConspiracy ? Stage.conspiracy : Stage.trend;
+        private bool UseSpecialRewards => SpecialRoute && Stage.HasConspiracy;
+        private ScrapSelection NewSelection() => new(Stage.trend, UseSpecialRewards ? Stage.conspiracy : null);
         internal bool PreviouslySpecial { get; }
-        internal bool SpecialRoute => SpecialRouteFor(InitialSuspicion);
+        internal bool SpecialRoute { get; private set; }
         private static bool SpecialRouteFor(int suspicion) => suspicion >= 50 && suspicion < 100;
 
         internal NightOutcome ResolveNight(StageCatalog catalog)
@@ -84,22 +108,38 @@ namespace Kaoline
         public int InitialSuspicion { get; }
 
         public StageRun(StageDefinition stage, StageRun previous = null)
-            : this(stage, previous, false) { }
+            : this(stage, previous, null) { }
 
-        internal StageRun(StageDefinition stage, StageRun previous, bool legacyCompletedDay)
+        internal StageRun(StageDefinition stage, StageRun previous, ScenePreviewConfig preview)
         {
-            LegacyCompletedDay = legacyCompletedDay;
             PreviouslySpecial = previous != null && (SpecialRouteFor(previous.Suspicion) || previous.PreviouslySpecial);
-            InitialFollowers = Followers = previous?.Followers ?? 0;
-            InitialSuspicion = previous?.Suspicion ?? 0;
+            InitialFollowers = Followers = preview?.followers ?? previous?.Followers ?? 0;
+            InitialSuspicion = preview?.suspicion ?? previous?.Suspicion ?? 0;
             suspicion = InitialSuspicion;
             UploadChange = new ScoreChange(Followers, Followers, Suspicion, Suspicion, 0);
             Stage = stage;
-            Scraps = new ScrapSelection(stage.trend);
+            if (previous != null) witnessed.UnionWith(previous.witnessed);
+            SpecialRoute = SpecialRouteFor(InitialSuspicion);
+            IsPreview = preview != null;
+            ShowGuide = preview?.showGuide ?? stage.day == 1;
+            if (IsPreview) SetPreviewStats(preview);
+            Scraps = NewSelection();
+        }
+
+        internal bool IsPreview { get; }
+        internal bool ShowGuide { get; }
+
+        internal void SetPreviewStats(ScenePreviewConfig preview)
+        {
+            if (!IsPreview) throw new InvalidOperationException();
+            Followers = Math.Max(0, preview.followers);
+            suspicion = Math.Clamp(preview.suspicion, 0, 100);
+            SpecialRoute = preview.special;
+            UploadChange = new ScoreChange(Followers, Followers, Suspicion, Suspicion, 0);
         }
 
         public Connection AddScrap(string id) =>
-            CanConnect ? Scraps.Add(Stage.FindPost(id)) : Connection.Invalid;
+            CanConnect ? Scraps.Add(Stage.FindPiece(id)) : Connection.Invalid;
 
         public bool RemoveScrap(int slot) => CanConnect && Scraps.Remove(slot);
 
@@ -109,7 +149,7 @@ namespace Kaoline
             if (!CanConnect || Scraps.Required != 2 ||
                 Scraps.State == ScrapState.Miss || Scraps.State == ScrapState.Partial)
                 return Connection.Invalid;
-            var pair = new ScrapSelection(Stage.trend);
+            var pair = NewSelection();
             if (pair.Add(Stage.FindPost(baseId)) != Connection.Partial) return Connection.Invalid;
             var result = pair.Add(Stage.FindPost(attachedId));
             if (result == Connection.Found) Scraps = pair;
@@ -120,11 +160,14 @@ namespace Kaoline
         {
             if (!HasDraft || ids == null || ids.Count > StageDefinition.UploadLimit) return false;
             var symbols = ids.Select(Stage.FindFace).ToArray();
-            if (symbols.Any(face => face == null)) return false;
+            if (symbols.Any(face => !Available(face))) return false;
 
-            Upload = new Publication(Stage, Scraps.Items, symbols);
-            var matches = ids.Any(id => Stage.trend.accepted.Contains(id));
-            UploadChange = Apply(Stage.rewards.upload, matches ? Stage.rewards.bonus : 0);
+            Upload = new Publication(Stage, Topic, Scraps.Items.Select(item => item.post).ToArray(), symbols);
+            var matches = ids.Any(id => Topic.accepted.Contains(id));
+            var special = UseSpecialRewards ? Stage.Special : null;
+            var delta = special == null ? Stage.rewards.upload :
+                Scraps.MatchedConspiracy ? special.conspiracyUpload : special.trendUpload;
+            UploadChange = Apply(delta, matches ? special?.bonus ?? Stage.rewards.bonus : 0);
             return true;
         }
 
@@ -143,13 +186,13 @@ namespace Kaoline
             if (!IsEvening) return Judgment.None;
             var letter = Upload.Comments.FirstOrDefault(item => item.id == letterId);
             var face = Stage.FindFace(faceId);
-            if (letter == null || replies.ContainsKey(letterId) || face == null || face.emoji)
+            if (letter == null || replies.ContainsKey(letterId) || !Available(face) || face.emoji)
                 return Judgment.None;
 
             var rewards = Stage.rewards;
             var (grade, delta) = letter.best.Contains(faceId) ? (Judgment.Super, rewards.superReply)
                 : letter.good.Contains(faceId) ? (Judgment.Good, rewards.goodReply)
-                : (Judgment.Wrong, rewards.wrongReply);
+                : (Judgment.Wrong, UseSpecialRewards ? Stage.Special.wrongReply : rewards.wrongReply);
             replyOrder.Add(letterId);
             replies.Add(letterId, (face, grade, Apply(delta)));
             return grade;
@@ -160,7 +203,9 @@ namespace Kaoline
             int oldFollowers = Followers, oldSuspicion = Suspicion;
             Followers = Math.Max(0, Followers + delta.followers + bonus);
             // Only previously completed v2/v3 records need the historical overflow for replay.
-            suspicion = Math.Clamp(suspicion + delta.suspicion, 0L, LegacyCompletedDay ? long.MaxValue : 100L);
+            suspicion = Math.Clamp(suspicion + delta.suspicion, 0L, 100L);
+            // Crossing upwards only affects the next day. A return to normal is immediate.
+            if (Suspicion < 50) SpecialRoute = false;
             return new ScoreChange(oldFollowers, Followers, oldSuspicion, Suspicion, bonus);
         }
     }

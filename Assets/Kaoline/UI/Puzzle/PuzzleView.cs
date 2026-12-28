@@ -6,51 +6,43 @@ namespace Kaoline
     internal static class PuzzleView
     {
         public static void Refresh(VisualElement puzzle, StageArt art, ScrapSelection scraps,
-            System.Action hide, System.Action<int> remove)
+            System.Action<int> remove, System.Action write)
         {
             puzzle.Clear();
-            var bar = Box("window-bar");
-            bar.Add(Text("트렌드 파악", "bar-title"));
-            var tools = Box("window-tools");
-            void Tool(string glyph, string label, System.Action action, string name)
-            {
-                var button = Control(glyph, action, "window-tool", name);
-                button.tooltip = label;
-                tools.Add(button);
-            }
-            Tool("─", "최소화", hide, "puzzle-minimize");
-            Tool("×", "창 닫기", hide, "puzzle-close");
-            bar.Add(tools);
-            puzzle.Add(bar);
-            puzzle.Add(Text($"단서 {scraps.Required}개를 스크랩하세요", "puzzle-guide"));
-            var slots = new ScrollView(ScrollViewMode.Vertical) { name = "scrap-slots" };
-            slots.AddToClassList("scrap-slots");
+            var slots = Box("scrap-slots");
+            slots.name = "scrap-slots";
             puzzle.Add(slots);
-            int count = scraps.Items.Count;
             for (int i = 0; i < scraps.Required; i++)
-                Slot(i + 1, i < count ? scraps.Items[i] : null);
-            if (count > 0)
-                slots.schedule.Execute(() => slots.ScrollTo(slots.ElementAt(count - 1)));
-            string progress = $"{count} / {scraps.Required}";
-            if (scraps.State == ScrapState.Matched) progress = "트렌드 발견!";
-            if (scraps.State == ScrapState.Miss) progress += " · 취소 후 재선택";
-            puzzle.Add(Text(progress, "puzzle-result", "puzzle-result"));
-
-            void Slot(int number, Post post)
             {
-                var slot = Box("scrap-slot");
-                slot.name = "scrap-" + number;
-                slot.Add(Text("스크랩 " + number, "meta"));
-                if (post == null)
-                    slot.Add(Text("＋", "slot-empty"));
-                else
-                {
-                    slot.Add(Text(post.author + "  ·  " + post.time, "author"));
-                    slot.Add(art.Picture("Words/" + post.words, "slot-words"));
-                    slot.Add(Control("스크랩 취소", () => remove(number), "quiet", "remove-scrap-" + number));
-                }
-                slots.Add(slot);
+                int number = i + 1;
+                if (i > 0) slots.Add(Box("art-Plus"));
+                var item = scraps.At(i);
+                bool text = scraps.KindAt(i) == ScrapKind.Text;
+                VisualElement slot = item == null
+                    ? Box(text ? "art-SlotTextEmpty" : "art-SlotImageEmpty")
+                    : Control("", () => remove(number), "attached-piece", "remove-scrap-" + number);
+                if (item != null) AddPiece(slot, art, item);
+                var holder = Box("piece-holder");
+                holder.name = "scrap-" + number;
+                slot.AddToClassList("paper-slot");
+                slot.EnableInClassList("text-slot", text);
+                holder.Add(slot);
+                slots.Add(holder);
             }
+            var writeButton = Control("", write, "write-scraps art-Write", "write-scraps");
+            writeButton.SetEnabled(scraps.Items.Count == scraps.Required);
+            puzzle.Add(writeButton);
+        }
+
+        internal static void AddPiece(VisualElement parent, StageArt art, ScrapPiece piece)
+        {
+            var image = art.Picture(piece.Kind == ScrapKind.Image ? "Media/" + piece.media : "Words/" + piece.words, "paper-image");
+            var cut = art.Cut(piece);
+            if (cut?.piece) image.image = cut.piece;
+            parent.Add(image);
+            var tape = Box("paper-tape art-Tape");
+            tape.pickingMode = PickingMode.Ignore;
+            parent.Add(tape);
         }
     }
 }

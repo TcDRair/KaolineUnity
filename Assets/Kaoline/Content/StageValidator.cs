@@ -42,7 +42,9 @@ namespace Kaoline
             Required(stage.version, "version");
             Required(stage.account, "account");
             Require(stage.day > 0 && stage.order > 0, "day/order", "1 이상의 번호를 입력하세요.");
-            Require(stage.theme == "twitter", "theme", "지원하는 값은 twitter입니다.");
+            var layout = SnsLayout.Find(stage.theme);
+            Require(layout != null, "theme", $"등록되지 않은 SNS: {stage.theme}");
+            layout.Validate();
             Require(stage.rules == "pilot-v1", "rules", "pilot-v1을 지정하세요.");
             Picture(stage.avatar, "avatar");
             Time(stage.uploadTime, "uploadTime");
@@ -72,9 +74,13 @@ namespace Kaoline
             void MessageFields(Message row, string path, bool needsLink)
             {
                 Time(row.time, path + ".time");
+                if (row.reveals != null)
+                    foreach (string key in row.reveals)
+                        Require(stage.faces.Any(face => face?.id == key && face != null), path + ".reveals", $"미등록 기호 {key}");
                 Required(row.author, path + ".author");
                 Picture(row.avatar, path + ".avatar");
-                Picture(row.media, path + ".media");
+                if (row is not Post post || post.clues?.Length is not > 0 || !string.IsNullOrEmpty(row.media))
+                    Picture(row.media, path + ".media");
                 Words(row.words, row.body, path + ".words");
                 if (needsLink || !string.IsNullOrEmpty(row.link))
                     Require(row.link != row.id && postIds.Contains(row.link), path + ".link",
@@ -82,7 +88,24 @@ namespace Kaoline
             }
 
             for (int i = 0; i < stage.posts.Length; i++)
-                MessageFields(stage.posts[i], $"posts[{i}]", stage.posts[i].reply);
+            {
+                var post = stage.posts[i];
+                MessageFields(post, $"posts[{i}]", post.reply);
+                Require(CuttableScrap.ValidPolygon(post.polygon), $"posts[{i}].polygon", "서로 다른 정점 3개 이상, 좌표 범위 0~1");
+                if (post.comments != null)
+                    foreach (var comment in post.comments)
+                        Words(comment?.words, comment?.body, $"posts[{i}].comments");
+                if (post.clues == null) continue;
+                foreach (var clue in post.clues)
+                {
+                    string path = $"posts[{i}].clues";
+                    Id(clue?.id, path);
+                    Require(CuttableScrap.ValidPolygon(clue.polygon), path + "." + clue.id + ".polygon", "정점 좌표를 확인하세요.");
+                    Require(clue.kind == ScrapKind.Image || clue.kind == ScrapKind.Text, path, "사진 또는 글자 유형을 지정하세요.");
+                    if (clue.kind == ScrapKind.Image) Picture(clue.media, path + ".media");
+                    else Require(!string.IsNullOrEmpty(clue.words) && hasArt("Words/" + clue.words), path, "글자 그림 누락");
+                }
+            }
             for (int i = 0; i < stage.faces.Length; i++)
             {
                 var face = stage.faces[i];
@@ -103,19 +126,41 @@ namespace Kaoline
                 }
             }
 
-            var trend = stage.trend;
-            Require(trend != null, "trend", "정답 조합을 하나 지정하세요.");
-            Required(trend.title, "trend.title");
-            Require(trend.clueIds?.Length > 0, "trend.clueIds", "단서 게시물 ID를 하나 이상 지정하세요.");
-            var clues = new HashSet<string>();
-            for (int i = 0; i < trend.clueIds.Length; i++)
+            HashSet<string> CheckTrend(Trend trend, string path)
             {
-                var id = trend.clueIds[i];
-                Require(postIds.Contains(id) && clues.Add(id), $"trend.clueIds[{i}]",
-                    $"등록된 게시물 ID를 중복 없이 지정하세요. 입력값 {id}");
+                Require(trend != null, path, "정답 조합을 하나 지정하세요.");
+                Required(trend.title, path + ".title");
+                Require(trend.clueIds?.Length > 0, path + ".clueIds", "단서 게시물 ID를 하나 이상 지정하세요.");
+                var clues = new HashSet<string>();
+                for (int i = 0; i < trend.clueIds.Length; i++)
+                {
+                    var id = trend.clueIds[i];
+                    Require(stage.FindPiece(id) != null && clues.Add(id), $"{path}.clueIds[{i}]",
+                        $"등록된 게시물 ID를 중복 없이 지정하세요. 입력값 {id}");
+                }
+                if (!string.IsNullOrEmpty(trend.resultMedia)) Picture(trend.resultMedia, path + ".resultMedia");
+                else Picture(trend.Result(stage), path + ".resultMedia");
+                if (trend.slots?.Length > 0)
+                    Require(trend.slots.OrderBy(x => x).SequenceEqual(trend.clueIds.Select(id => stage.FindPiece(id).Kind).OrderBy(x => x)),
+                        path + ".slots", "정답 단서와 칸의 유형 및 개수가 다릅니다.");
+                Words(trend.responseWords, trend.response, path + ".responseWords");
+                Candidates(trend.accepted, path + ".accepted", true, new HashSet<string>());
+                return clues;
             }
-            Words(trend.responseWords, trend.response, "trend.responseWords");
-            Candidates(trend.accepted, "trend.accepted", true, new HashSet<string>());
+
+            var primary = CheckTrend(stage.trend, "trend");
+            if (stage.HasConspiracy)
+            {
+                var alternate = CheckTrend(stage.conspiracy, "conspiracy");
+                if (stage.trend.slots?.Length > 0)
+                    Require(stage.trend.slots.OrderBy(x => x).SequenceEqual(alternate.Select(id => stage.FindPiece(id).Kind).OrderBy(x => x)),
+                        "conspiracy.slots", "특수 조합도 기본 칸에 들어가야 합니다.");
+                Require(primary.Count == alternate.Count && !primary.SetEquals(alternate),
+                    "conspiracy.clueIds", "기본 조합과 단서 수가 같고 구성이 달라야 합니다.");
+            }
+            if (stage.overrideSpecialRewards)
+                Require(stage.specialRewards?.trendUpload != null && stage.specialRewards.conspiracyUpload != null &&
+                    stage.specialRewards.wrongReply != null, "specialRewards", "특수 보상표를 완성하세요.");
 
             void ReactionFields(Reaction reaction, string path)
             {
@@ -133,8 +178,8 @@ namespace Kaoline
                 MessageFields(letter, path, true);
                 Require(letter.cropLeft >= 0, path + ".cropLeft", "왼쪽 여백은 0 이상이어야 합니다.");
                 int n = letter.best?.Length ?? 0;
-                Require(n == 2 || n == 3, path + ".best",
-                    "슈퍼 정답 2~3개를 지정하세요.");
+                Require(n >= 1 && n <= 3, path + ".best",
+                    "슈퍼 정답 1~3개를 지정하세요.");
                 var seen = new HashSet<string>();
                 Candidates(letter.best, path + ".best", false, seen);
                 Candidates(letter.good, path + ".good", false, seen);

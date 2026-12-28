@@ -7,17 +7,12 @@ namespace Kaoline
 {
     internal static class SaveService
     {
-        private const int BoundedSuspicionVersion = 4;
-        internal const int FormatVersion = BoundedSuspicionVersion;
-
-        [Serializable]
-        private sealed class PairSave
-        {
-            public string first = "", second = "", missed = "";
-        }
+        private const int MinimumVersion = 5;
+        internal const int FormatVersion = 6;
 
         // v2 introduced separate stage keys. Keep using them across compatible schema changes.
         internal static string SlotPrefix { get; set; } = "Kaoline.v2.stage.";
+        internal static string LegacyThumbnailKey => SlotPrefix + "demo.thumbnail.jpeg";
         internal static string SlotFor(StageDefinition stage) => SlotPrefix + stage.id;
         internal static string CompletedSlot(StageDefinition stage) => SlotFor(stage) + ".completed";
         public static bool HasSave(StageDefinition stage) =>
@@ -47,6 +42,7 @@ namespace Kaoline
 
         public static void ResetProgress(StageCatalog catalog)
         {
+            PlayerPrefs.DeleteKey(LegacyThumbnailKey);
             foreach (var stage in catalog.Stages)
             {
                 PlayerPrefs.DeleteKey(SlotFor(stage));
@@ -99,10 +95,12 @@ namespace Kaoline
 
         public static bool TrySave(GameSession session)
         {
+            if (session.Run.IsPreview) return false;
             var json = Encode(session);
             try
             {
                 PlayerPrefs.SetString(SlotFor(session.Run.Stage), json);
+                PlayerPrefs.DeleteKey(LegacyThumbnailKey);
                 if (session.Run.Complete) PlayerPrefs.SetString(CompletedSlot(session.Run.Stage), json);
                 PlayerPrefs.Save();
                 return true;
@@ -117,9 +115,10 @@ namespace Kaoline
             var nav = session.Reader;
             return JsonUtility.ToJson(new StageSaveData
             {
-                saveVersion = run.LegacyCompletedDay ? 3 : FormatVersion,
+                saveVersion = FormatVersion,
                 stageId = run.Stage.id,
                 version = run.Stage.version,
+                witnessed = run.Witnessed.OrderBy(id => id, StringComparer.Ordinal).ToArray(),
                 scraps = run.Scraps.Items.Select(post => post.id).ToArray(),
                 published = run.Upload != null,
                 evening = run.IsEvening,
@@ -139,7 +138,7 @@ namespace Kaoline
             StageSaveData save;
             try { save = JsonUtility.FromJson<StageSaveData>(data); }
             catch (ArgumentException) { return false; }
-            if (save == null || save.saveVersion < 2 || save.saveVersion > FormatVersion ||
+            if (save == null || save.saveVersion < MinimumVersion || save.saveVersion > FormatVersion ||
                 save.stageId != stage.id || save.version != stage.version ||
                 save.symbols == null || save.symbols.Length > StageDefinition.UploadLimit ||
                 save.symbols.Any(id => stage.FindFace(id) == null) ||
@@ -148,22 +147,15 @@ namespace Kaoline
 
             var letter = stage.FindLetter(save.selectedLetter);
             if (letter == null) return false;
-            bool legacyCompletedDay = save.saveVersion < BoundedSuspicionVersion && save.evening && save.comments.Length == stage.letters.Length;
-            var restored = new StageRun(stage, previous, legacyCompletedDay);
+            var restored = new StageRun(stage, previous);
+            if (!restored.RestoreWitnesses(save.witnessed, save.evening)) return false;
+            if (save.symbols.Any(id => !restored.Available(stage.FindFace(id)))) return false;
             var reader = new ReaderNavigation(letter);
-            if (save.saveVersion == 2)
+            if (save.scraps == null || save.scraps.Length > restored.Scraps.Required) return false;
+            foreach (var id in save.scraps)
             {
-                var pair = JsonUtility.FromJson<PairSave>(data);
-                if (restored.Scraps.Required != 2) return false;
-                if (!string.IsNullOrEmpty(pair.first) && restored.AddScrap(pair.first) != Connection.Partial) return false;
-                if (!string.IsNullOrEmpty(pair.second) && restored.AddScrap(pair.second) != Connection.Found) return false;
-                if (!string.IsNullOrEmpty(pair.missed) && restored.AddScrap(pair.missed) != Connection.Miss) return false;
-            }
-            else
-            {
-                if (save.scraps == null || save.scraps.Length > restored.Scraps.Required) return false;
-                foreach (var id in save.scraps)
-                    if (restored.AddScrap(id) == Connection.Invalid) return false;
+                var piece = stage.FindPiece(id, save.saveVersion < 6);
+                if (piece == null || restored.AddScrap(piece.id) == Connection.Invalid) return false;
             }
             if (save.published)
             {

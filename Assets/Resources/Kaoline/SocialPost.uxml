@@ -8,7 +8,7 @@
                 <ui:Label name="author" text="@포%포" class="author" />
                 <ui:Label name="time" text="10:07" class="meta" />
             </ui:VisualElement>
-            <ui:VisualElement name="body" />
+            <ui:VisualElement name="body"><ui:VisualElement name="copy"/><ui:VisualElement name="photos"/></ui:VisualElement>
             <ui:VisualElement name="links" class="post-actions" />
         </ui:VisualElement>
     </ui:VisualElement>

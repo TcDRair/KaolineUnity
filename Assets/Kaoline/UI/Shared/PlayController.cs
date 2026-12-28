@@ -23,6 +23,7 @@ namespace Kaoline
         protected PlayController(VisualElement root, StageDefinition stage)
         {
             this.root = root;
+            root.RegisterCallback<DetachFromPanelEvent>(_ => art.ReleaseCuts());
             this.stage = stage;
             picker = new FacePicker(art);
             overlay = new Overlay(root);
@@ -32,6 +33,7 @@ namespace Kaoline
         {
             session = restored ?? new GameSession(stage);
             stage = session.Run.Stage;
+            art.Bind(stage);
             record = new PlayRecord(BuildId, stage.id);
             record.Add(restored == null ? "start" : "load", stage.rules);
         }
@@ -55,10 +57,6 @@ namespace Kaoline
             nav.ClearReply(letter);
             return true;
         }
-
-        protected VisualElement BuildReplyPicker(Letter letter, System.Action submit, bool editable) =>
-            picker.Build(stage, false, nav.ReplyTo(letter), submit,
-                id => record.Add("select", letter.id + " " + id), editable);
 
         protected string ProgressText() => $"팬 댓글 {run.Upload.Comments.Count}개 · 답장 {run.Answered}/{run.Upload.Comments.Count}";
     }

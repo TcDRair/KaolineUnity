@@ -1,0 +1,20 @@
+{
+  "layouts": [
+    {
+      "id": "twitter",
+      "desktop": "Desktop",
+      "post": "SocialPost",
+      "picker": "FacePicker",
+      "card": "PostCard",
+      "style": "Desktop"
+    },
+    {
+      "id": "layout-test",
+      "desktop": "DesktopTest",
+      "post": "SocialPostTest",
+      "picker": "FacePicker",
+      "card": "PostCard",
+      "style": "Desktop"
+    }
+  ]
+}

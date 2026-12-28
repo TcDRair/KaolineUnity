@@ -152,7 +152,7 @@
     bottom: 0;
     align-items: center;
     justify-content: center;
-    background-color: rgba(35, 20, 52, 0.68);
+    background-color: transparent;
 }
 .dialog { width: 420px; max-width: 90%; padding: 18px; }
 .dialog .description { margin: 7px 0; }

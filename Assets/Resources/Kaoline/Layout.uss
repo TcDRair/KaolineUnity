@@ -1,0 +1,236 @@
+/* 1440 × 1080, top left origin. Reset removes inline drag overrides. */
+.desktop-frame { width: 1440px; height: 1080px; }
+#profile { left: 36px; top: 88px; width: 516px; height: 624px; }
+#status { left: 32px; top: 720px; width: 518px; height: 254px; }
+#app { left: 574px; top: 116px; width: 630px; height: 856px; }
+#puzzle { left: 1046px; top: 196px; width: 342px; height: 436px; }
+#puzzle.triple { top: 164px; }
+#puzzle .art-Trend { background-size: 100% 100%; -unity-slice-top: 52; -unity-slice-bottom: 12; -unity-slice-left: 12; -unity-slice-right: 76; -unity-slice-scale: 1px; }
+#note { position: absolute; left: 1216px; top: 788px; width: 204px; height: 186px; }
+#editor { left: 574px; top: 112px; width: 832px; height: 862px; display: none; }
+#editor.replies { top: 114px; width: 834px; }
+.alternative #app { left: 780px; top: 88px; }
+.alternative #puzzle { left: 466px; top: 318px; }
+.alternative #note { left: 566px; }
+.alternative #cuts { flex-direction: row; justify-content: flex-end; }
+.desktop-body > .pixel-window { border-width: 0; background-color: transparent; border-radius: 0; }
+.front .title-fill { background-color: #ffadd3; }
+.frame-art { position: absolute; top: 0; bottom: 0; right: 0; left: 0; }
+.desktop-body .pixel-window .window-bar { height: 48px; padding: 0 12px; background-color: transparent; border-width: 0; justify-content: flex-end; }
+.desktop-body .bar-title { display: none; }
+.desktop-body .window-tools .window-tool { background-color: transparent; border-width: 0; width: 34px; height: 36px; margin: 0; padding: 0; }
+.desktop-body .window-tools .window-tool:hover { background-color: rgba(255,255,255,0.45); }
+#desk-stats { position: absolute; left: 18px; top: 16px; width: 444px; height: 164px; padding: 0; }
+#desk-stats .meter { position: absolute; height: 164px; padding: 0; margin: 0; background-color: transparent; border-width: 0; align-items: flex-start; }
+#desk-stats .meter .meta { display: none; }
+#followers-meter { width: 228px; }
+#suspicion-meter { left: 274px; width: 170px; }
+#followers-icon { width: 44px; height: 32px; margin: 8px 8px 0 4px; }
+#followers { font-size: 32px; -unity-font-style: bold; }
+#suspicion-icon { position: absolute; width: 98px; height: 72px; top: 20px; left: 36px; }
+#suspicion-ratio { position: absolute; top: 94px; align-self: center; left: 64px; }
+.gauge { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; border-width: 2px; border-color: #392952; }
+#suspicion-meter .gauge { height: 38px; }
+#followers-fill { height: 100%; background-color: #9779ed; }
+#suspicion-fill { height: 100%; background-color: #ff62a6; }
+#graph { position: absolute; top: 58px; left: 12px; width: 244px; height: 96px; }
+#graph .legend, #graph .graph-phases { display: none; }
+#history { height: 96px; padding: 24px 0 12px; }
+#history .history-tip { font-size: 14px; }
+#pieces { flex-grow: 1; min-height: 0; padding: 0 12px 14px; }
+#pieces .puzzle-guide { margin: 1px 0; height: 24px; }
+#pieces .scrap-slot { margin: 6px 28px; padding: 3px 10px; height: 124px; align-items: center; background-color: #fff9fc; }
+#pieces .slot-empty { flex-grow: 0; }
+#pieces .scrap-tape { width: 52px; height: 20px; background-color: transparent; top: -8px; rotate: 0; }
+#pieces .quiet { min-height: 26px; font-size: 15px; padding: 1px 8px; }
+#pieces .puzzle-result { margin: 0; height: 60px; background-color: transparent; }
+#taskbar { position: absolute; left: 0; top: 1008px; width: 1440px; height: 72px; padding: 0; border-width: 0; }
+#taskbar .task-key { position: absolute; width: 100px; height: 52px; margin: 0; padding: 0; top: 8px; border-width: 0; background-color: transparent; -unity-background-scale-mode: scale-to-fit; }
+#taskbar .task-key:hover { background-color: #ffd3ed; }
+#taskbar #start-menu { left: 32px; top: 18px; width: 36px; height: 36px; }
+#taskbar #sns { left: 106px; top: 22px; width: 34px; height: 30px; }
+#show-profile { left: 206px; }
+#show-status { left: 318px; }
+#show-puzzle { left: 430px; }
+#taskbar #show-editor { left: 562px; top: 16px; width: 40px; height: 40px; }
+#clock { position: absolute; left: 1280px; top: 16px; width: 42px; height: 42px; }
+#dday { position: absolute; top: 29px; left: 1338px; width: 90px; margin: 0; -unity-text-align: middle-center; }
+#preview-badge { left: 660px; }
+#icon-tip { display: none; position: absolute; padding: 4px 12px; border-width: 2px; border-color: #392952; background-color: #fff9fc; font-size: 18px; }
+#app .dense-row { padding: 8px 6px; border-color: #b2e5f5; }
+#app .dense-row .avatar { width: 46px; height: 48px; }
+#app .dense-row .photo { width: 100%; height: 228px; }
+#app .dense-row .photo-image { height: 224px; }
+#app .byline { height: 48px; }
+
+.piece-group { flex-shrink: 0; align-items: center; }
+.piece-group .words { height: 58px; width: 96px; }
+.scrap-post { flex-shrink: 0; }
+#app .scrap-post .social-post { border-bottom-width: 0; }
+#app .scrap-post > .piece-cut { padding-left: 8px; }
+#pieces .text-slot { height: 100px; }
+#pieces .text-slot .author { display: none; }
+#option-scroll { flex-grow: 1; min-height: 0; flex-shrink: 1; }
+#option-scroll .face-grid { flex-shrink: 0; flex-grow: 0; }
+#preview-tone { white-space: normal; height: auto; min-height: 32px; }
+#editor .message-row .comment-words { flex-shrink: 1; min-width: 0; }
+#editor .message-row .photo { width: 128px; }
+#editor .reply-line { flex-wrap: wrap; }
+
+#editor .writing #submit-face { width: 168px; height: 88px; align-self: center; padding: 0; background-color: transparent; border-width: 0; }
+#editor .desk-columns > .compose, #editor .answer-tools { width: 388px; }
+#editor .face { height: 66px; }
+#editor .reply-preview { width: 132px; }
+#editor .reply-input .selection-meaning { min-width: 0; flex-shrink: 1; }
+#editor .reply-line .verdict { white-space: normal; }
+#editor .answer-tools .compose { flex-shrink: 1; min-height: 0; }
+#editor #option-scroll { max-height: 378px; }
+.tutorial-outline, .art-TutorialHand { position: absolute; }
+.art-TutorialHand { width: 26px; height: 30px; }
+.guide-card #guide-next { position: absolute; left: 428px; top: 34px; width: 84px; min-width: 84px; height: 84px; margin: 0; padding: 0; border-width: 0; background-color: transparent; }
+.guide-card #guide-next:active { translate: 0 3px; }
+
+.piece-group .piece-cut.scissors { background-position: left 8px center; background-size: 36px 26px; padding-left: 50px; }
+
+.desktop-layer { position: absolute; left: 0; top: 0; width: 1440px; height: 1008px; overflow: hidden; }
+.watch { position: absolute; display: none; }
+.window-body-fill, .title-paper, .title-fill { position: absolute; background-color: #fffafc; }
+.title-paper, .title-fill { height: 40px; }
+.title-fill { background-color: #c4b3fb; }
+#profile .window-body-fill, #editor .window-body-fill, #puzzle .window-body-fill { background-color: #fbe3f8; }
+.desktop-body .pixel-window .window-bar { position: absolute; top: 0; left: 0; right: 0; }
+#profile .art-ProfileSpotlight { position: absolute; left: 28px; top: 48px; width: 430px; height: 532px; }
+#resize { position: absolute; bottom: 4px; right: 8px; width: 26px; height: 26px; }
+#profile .window-body-fill { left: 2px; top: 2px; right: 6px; bottom: 6px; }
+#profile .title-paper { left: 4px; top: 4px; right: 8px; }
+#profile .title-fill { left: 8px; top: 4px; right: 8px; }
+#status .window-body-fill { left: 6px; top: 6px; right: 4px; bottom: 4px; }
+#status .title-paper { left: 8px; top: 8px; right: 6px; }
+#status .title-fill { left: 12px; top: 8px; right: 6px; }
+#status .status-clip { position: absolute; overflow: hidden; left: 8px; top: 52px; right: 6px; bottom: 6px; }
+#app .window-body-fill { left: 4px; top: 2px; right: 6px; bottom: 2px; }
+#app .title-paper { left: 6px; top: 4px; right: 8px; }
+#app .title-fill { left: 10px; top: 4px; right: 8px; }
+#app #desk-workspace { position: absolute; overflow: hidden; left: 8px; top: 48px; right: 8px; bottom: 4px; }
+#puzzle .window-body-fill { left: 4px; top: 2px; right: 6px; bottom: 6px; }
+#puzzle .title-paper { left: 6px; top: 4px; right: 8px; }
+#puzzle .title-fill { left: 10px; top: 4px; right: 8px; }
+#puzzle #pieces { position: absolute; overflow: hidden; left: 6px; top: 48px; right: 10px; bottom: 8px; }
+#editor .window-body-fill { left: 4px; top: 6px; right: 4px; bottom: 4px; }
+#editor .title-paper { left: 6px; top: 8px; right: 6px; }
+#editor .title-fill { left: 10px; top: 8px; right: 6px; }
+#editor #editor-workspace { position: absolute; overflow: hidden; left: 6px; top: 52px; right: 6px; bottom: 6px; }
+#editor.replies .window-body-fill { left: 4px; top: 4px; right: 6px; bottom: 6px; }
+#editor.replies .title-paper { left: 6px; top: 6px; right: 8px; }
+#editor.replies .title-fill { left: 10px; top: 6px; right: 8px; }
+#editor.replies #editor-workspace { position: absolute; overflow: hidden; left: 4px; top: 50px; right: 10px; bottom: 6px; }
+
+#app .piece-cut { flex-direction: row; align-items: center; width: 100%; height: 36px; margin: 0; padding: 0; background-color: transparent; border-width: 0; }
+.piece-cut.scrapped:disabled { opacity: 1; }
+.piece-cut .scissors { width: 44px; height: 30px; }
+.piece-cut .art-CutLine { flex-grow: 1; height: 10px; }
+#pieces { padding: 0; }
+#pieces .scrap-slots { justify-content: center; padding: 6px 0; }
+#pieces .piece-holder { align-items: center; flex-shrink: 1; min-height: 0; }
+#pieces .paper-slot { width: 196px; height: 156px; flex-shrink: 1; min-height: 0; padding: 0; margin: 0; background-color: transparent; border-width: 0; align-items: center; }
+#pieces .paper-slot.text-slot { width: 136px; height: 42px; }
+#pieces .art-Plus { align-self: center; width: 22px; height: 20px; flex-shrink: 0; }
+#pieces .write-scraps { align-self: center; margin: 4px 0 16px; width: 156px; height: 76px; padding: 0; background-color: transparent; border-width: 0; }
+.guide-card { position: absolute; left: 568px; top: 6px; width: 534px; height: 184px; align-items: center; justify-content: center; }
+
+
+#goal-flag { position: absolute; right: -26px; bottom: 0; width: 28px; height: 44px; }
+#followers-meter .art-FollowerUnderline { position: absolute; left: 52px; top: 42px; width: 136px; height: 8px; }
+#history .history-plot { margin: 4px 12px 8px; }
+#timeline .art-ScrollThumb { background-color: transparent; border-width: 0; background-size: 100% 100%; }
+#timeline .thread-reply { margin-left: 24px; border-left-width: 3px; border-left-color: #b29ada; }
+.feed-replies { margin: 8px 0 4px 12px; padding: 2px 8px; border-left-width: 3px; border-left-color: #b29ada; background-color: #f5efff; flex-shrink: 0; }
+.feed-comment { flex-shrink: 0; height: 32px; margin: 6px 0 6px 24px; align-self: flex-start; max-width: 90%; }
+.text-reply { flex-direction: row; align-items: center; }
+.masked-text { font-size: 20px; color: #392952; }
+#app #links { justify-content: flex-start; }
+#app #links .reaction-count { flex-grow: 0; width: auto; min-width: 20px; }
+#followers-meter .art-FollowerUnderline { left: 52px; width: 80px; background-size: 100% 100%; }
+
+#draft-panel { width: 100%; height: 100%; }
+#draft-panel .control { margin: 0; padding: 0; border-width: 0; min-width: 0; min-height: 0; background-color: transparent; }
+#draft-panel .art-InputCard { position: absolute; left: 16px; top: 20px; width: 368px; height: 760px; }
+.draft-avatar { position: absolute; left: 16px; top: 20px; width: 48px; height: 48px; }
+#draft-entry { position: absolute; left: 72px; top: 24px; width: 282px; height: 310px; }
+#draft-panel .draft-symbols { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; }
+#draft-panel .draft-token { height: 36px; }
+#draft-panel .draft-token:hover { background-color: #ffadd3; }
+.token-image { width: 100%; height: 32px; }
+.draft-cursor { width: 3px; height: 28px; background-color: #ff4996; margin-left: 4px; }
+#draft-panel .photo { position: absolute; left: 52px; top: 346px; width: 264px; height: 204px; }
+#draft-panel .photo-image { width: 100%; height: 100%; }
+.draft-tools { position: absolute; left: 20px; top: 568px; width: 328px; height: 66px; flex-direction: row; align-items: center; border-top-width: 2px; border-color: #c4b3fb; }
+.draft-tools .art-PhotoIcon, .draft-tools .art-SmileIcon { width: 34px; height: 34px; margin-right: 14px; }
+.draft-tools .art-CountRing { width: 34px; height: 34px; margin-left: 10px; }
+#draft-count { font-size: 20px; color: #392952; }
+#draft-panel #submit-face { position: absolute; right: 18px; bottom: 20px; width: 168px; height: 88px; }
+#draft-panel .art-BigPreview { position: absolute; top: 20px; left: 410px; width: 384px; height: 144px; align-items: center; justify-content: center; }
+#draft-panel .art-BigPreview Image { width: 320px; height: 80px; }
+#draft-panel #option-scroll { position: absolute; top: 178px; left: 406px; width: 394px; height: 378px; background-color: #fffafc; border-width: 2px; border-color: #392952; }
+#draft-panel .art-ScrollThumb { background-size: 100% 100%; background-color: transparent; border-width: 0; }
+#draft-panel #options, .emoji-grid { flex-direction: row; flex-wrap: wrap; width: 100%; }
+#draft-panel .draft-cell { width: 50%; height: 74px; align-items: center; justify-content: center; border-width: 1px; border-color: #dfd4fc; }
+.draft-cell .cell-image { width: 160px; height: 40px; }
+#draft-panel .art-EmojiPad { position: absolute; left: 410px; top: 588px; width: 384px; height: 192px; padding: 8px 12px; }
+#draft-panel .emoji-cell { width: 60px; height: 60px; align-items: center; justify-content: center; }
+.emoji-cell .cell-image { width: 40px; height: 40px; }
+.emoji-tabs { flex-direction: row; align-items: center; justify-content: space-between; height: 52px; border-top-width: 2px; border-color: #c4b3fb; }
+.emoji-grid { height: 120px; }
+#draft-panel .emoji-tab { width: 42px; height: 36px; }
+#draft-panel #undo-symbol { width: 50px; height: 30px; }
+#draft-panel .chosen, #draft-panel .selected-tab { background-color: #ffadd3; }
+#draft-panel .draft-cell:hover, #draft-panel .emoji-cell:hover { background-color: #aee6f5; }
+.draft-caption { position: absolute; height: 42px; background-color: #fffafc; border-width: 2px; border-radius: 12px; border-color: #392952; color: #392952; font-size: 20px; -unity-text-align: middle-center; }
+
+#reply-panel { width: 100%; height: 100%; }
+#reply-panel .control { margin: 0; padding: 0; min-height: 0; min-width: 0; background-color: transparent; border-width: 0; }
+#night-thread { position: absolute; left: 0; top: 0; width: 394px; bottom: 0; background-color: #fffafc; }
+#reply-panel .art-ScrollThumb { background-size: 100% 100%; background-color: transparent; border-width: 0; }
+.thread-post, .thread-card { flex-shrink: 0; padding: 12px 14px; border-bottom-width: 2px; border-color: #dfd4fc; }
+.thread-post > .thread-avatar { position: absolute; left: 12px; top: 14px; }
+.thread-avatar { width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; }
+.thread-symbols { flex-direction: row; flex-wrap: wrap; margin-left: 48px; min-height: 44px; align-items: center; }
+.thread-symbol { width: 92px; height: 36px; }
+.thread-emoji { width: 34px; height: 34px; }
+#reply-panel .thread-post .photo { width: 296px; height: 84px; align-self: flex-end; }
+#reply-panel .photo-image { width: 100%; height: 100%; }
+.thread-reactions, .thread-heading, .thread-line { flex-direction: row; align-items: center; }
+.thread-reactions { height: 38px; margin-left: 48px; }
+.thread-card.active-letter { background-color: #eee6ff; }
+#reply-panel .thread-target { width: 100%; height: 94px; align-items: stretch; justify-content: flex-start; }
+.thread-name, .thread-likes { font-size: 18px; color: #392952; }
+.thread-heading .art-CommentHeart { width: 22px; height: 22px; margin-right: 6px; }
+.thread-words { height: 44px; width: 294px; align-self: flex-end; }
+.thread-detail { margin-left: 18px; padding-left: 24px; }
+.thread-detail > .connector { position: absolute; left: 0; top: 0; width: 20px; height: 26px; border-left-width: 2px; border-bottom-width: 2px; border-color: #c4b3fb; }
+
+.thread-line { height: 56px; }
+.thread-line .sent-face { width: 152px; height: 42px; }
+#reply-panel .fan-response { font-size: 16px; margin: 0; color: #392952; flex-shrink: 1; white-space: normal; }
+.thread-stamp { width: 46px; height: 44px; flex-shrink: 0; }
+#reply-input { width: 248px; height: 52px; align-items: center; justify-content: center; }
+.inline-face { width: 210px; height: 40px; }
+.reply-side { position: absolute; left: 412px; top: 0; width: 390px; bottom: 0; justify-content: center; align-items: center; }
+.reply-pad { width: 100%; height: 100%; align-items: center; justify-content: space-around; }
+.reply-pad .art-BigPreview { width: 348px; height: 164px; justify-content: center; align-items: center; }
+.reply-pad .art-BigPreview Image { width: 316px; height: 94px; }
+#reply-panel #option-scroll { width: 358px; height: 380px; background-color: #fffafc; border-width: 2px; border-color: #392952; }
+#reply-panel #options { flex-direction: row; flex-wrap: wrap; width: 100%; }
+#reply-panel .reply-cell { width: 50%; height: 74px; align-items: center; justify-content: center; border-width: 1px; border-color: #dfd4fc; }
+.reply-cell .cell-image { width: 150px; height: 40px; }
+#reply-panel .chosen { background-color: #ffadd3; }
+#reply-panel .reply-cell:hover { background-color: #aee6f5; }
+.reply-progress { flex-direction: row; height: 52px; justify-content: center; }
+.reply-progress > * { width: 44px; height: 44px; margin: 4px; }
+#reply-panel #submit-face { width: 168px; height: 88px; }
+#reply-panel .art-ScoreBox { width: 344px; height: 124px; justify-content: center; }
+#reply-panel .score-heart { background-color: transparent; }
+#reply-panel #today { width: 280px; height: 120px; margin-top: 56px; }
+#today > * { position: absolute; left: 18px; top: 44px; width: 88px; justify-content: center; }
+#today:hover { background-image: url("Art/Figma/EndDayHover.png"); }
+#today:active { background-image: url("Art/Figma/EndDayDown.png"); }

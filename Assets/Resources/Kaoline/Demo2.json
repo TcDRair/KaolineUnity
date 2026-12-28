@@ -1,0 +1,457 @@
+{
+  "id": "berry-cafe",
+  "order": 2,
+  "title": "딸기 디저트",
+  "version": "demo-1",
+  "day": 2,
+  "theme": "twitter",
+  "account": "@kao_kao",
+  "uploadTime": "10:35",
+  "rules": "pilot-v1",
+  "commentCount": 3,
+  "rewards": {
+    "upload": {
+      "followers": 40,
+      "suspicion": 0
+    },
+    "bonus": 20,
+    "superReply": {
+      "followers": 15,
+      "suspicion": -5
+    },
+    "goodReply": {
+      "followers": 8,
+      "suspicion": -2
+    },
+    "wrongReply": {
+      "followers": -8,
+      "suspicion": 5
+    }
+  },
+  "posts": [
+    {
+      "id": "S1",
+      "time": "09:49",
+      "author": "@푸딩^&창",
+      "link": "",
+      "reply": false,
+      "body": "(###)",
+      "media": "",
+      "likes": 186,
+      "words": "DemoS1",
+      "avatar": "avatar_0",
+      "reveals": [
+        "GASP"
+      ],
+      "clues": [
+        {
+          "id": "photo5",
+          "polygon": [
+            0.36,
+            0.22,
+            0.5,
+            0.18,
+            0.64,
+            0.22,
+            0.66,
+            0.82,
+            0.5,
+            0.85,
+            0.34,
+            0.82
+          ],
+          "kind": 1,
+          "media": "Prototype5"
+        },
+        {
+          "id": "berry",
+          "kind": 2,
+          "words": "DemoBerry"
+        }
+      ],
+      "comments": [
+        {
+          "body": "?????????????? ﾟ ﾟ ( Д )",
+          "words": "DemoS1Reply0"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "time": "09:48",
+      "author": "@단□추",
+      "link": "",
+      "reply": false,
+      "body": "(###) (ToT)",
+      "media": "",
+      "likes": 47,
+      "words": "DemoS2",
+      "avatar": "avatar_1",
+      "reveals": [
+        "SOB",
+        "YUM"
+      ],
+      "clues": [
+        {
+          "id": "photo6",
+          "polygon": [
+            0.44,
+            0.16,
+            0.56,
+            0.16,
+            0.65,
+            0.39,
+            0.65,
+            0.87,
+            0.35,
+            0.87,
+            0.35,
+            0.39
+          ],
+          "kind": 1,
+          "media": "Prototype6"
+        }
+      ],
+      "comments": [
+        {
+          "body": "(###) 。・゚ ・(ノД`)・゚ ・。",
+          "words": "DemoS2Reply0"
+        },
+        {
+          "body": "( ˃ ̵ᗜ˂̵)ペロ (###)",
+          "words": "DemoS2Reply1"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "time": "09:47",
+      "author": "@포%포",
+      "link": "",
+      "reply": false,
+      "body": "(###)",
+      "media": "",
+      "likes": 102,
+      "words": "DemoS3",
+      "avatar": "avatar_2",
+      "reveals": [
+        "SHOCK"
+      ],
+      "clues": [
+        {
+          "id": "photo7",
+          "polygon": [
+            0.7,
+            0.28,
+            0.87,
+            0.28,
+            0.92,
+            0.47,
+            0.91,
+            0.85,
+            0.67,
+            0.85,
+            0.66,
+            0.47
+          ],
+          "kind": 1,
+          "media": "Prototype7"
+        }
+      ],
+      "comments": [
+        {
+          "body": "(###) ！！(゜ロ゜ノ)ノ (###)",
+          "words": "DemoS3Reply0"
+        }
+      ]
+    }
+  ],
+  "trend": {
+    "title": "딸기 디저트",
+    "clueIds": [
+      "berry"
+    ],
+    "accepted": [
+      "YUM"
+    ],
+    "response": "( ˃ ̵ ᗜ˂̵ )ペロ",
+    "responseWords": "DemoYUM",
+    "slots": [
+      2
+    ],
+    "resultMedia": "Prototype8"
+  },
+  "letters": [
+    {
+      "id": "L20",
+      "cropLeft": 0,
+      "author": "@단□추",
+      "link": "S1",
+      "body": "(###) (˶♡‿♡˶)",
+      "media": "Prototype5",
+      "best": [
+        "HAPPY"
+      ],
+      "good": [],
+      "words": "DemoL20",
+      "time": "19:10",
+      "superReaction": {
+        "text": "덕분에 조금 기운이 났어요.",
+        "desktopText": "(^_^)/",
+        "media": ""
+      },
+      "goodReaction": {
+        "text": "제 마음을 알아주셨네요.",
+        "desktopText": "(´▽`)",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "아직은 웃기 힘들어요…",
+        "desktopText": "(T_T)",
+        "media": ""
+      },
+      "avatar": "avatar_1",
+      "reveals": [
+        "ADORING"
+      ]
+    },
+    {
+      "id": "L21",
+      "cropLeft": 0,
+      "author": "@모^모!",
+      "link": "S2",
+      "body": "(ToT) (ToT) (ToT) (ToT) (ToT)",
+      "media": "Prototype6",
+      "best": [
+        "SOB"
+      ],
+      "good": [],
+      "words": "DemoL21",
+      "time": "19:17",
+      "superReaction": {
+        "text": "같이 꾸며 봐요!",
+        "desktopText": "(≧▽≦)",
+        "media": ""
+      },
+      "goodReaction": {
+        "text": "응원 고마워요.",
+        "desktopText": "(^_^)",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "같이 해 보고 싶었는데…",
+        "desktopText": "(·_·)",
+        "media": ""
+      },
+      "avatar": "avatar_3",
+      "reveals": []
+    },
+    {
+      "id": "L22",
+      "cropLeft": 0,
+      "author": "@포%포",
+      "link": "S3",
+      "body": "(###) ˚✧₊⁎❝ᴗ̂ ੭*ˊᵕˋ)੭*°⁎⁺˳✧༚ 🍓🍓🍓",
+      "media": "Prototype7",
+      "best": [
+        "ADORING",
+        "YUM"
+      ],
+      "good": [
+        "HAPPY"
+      ],
+      "words": "DemoL22",
+      "time": "19:24",
+      "superReaction": {
+        "text": "이 가격이라니, 놀랍죠!",
+        "desktopText": "(°▽°)",
+        "media": ""
+      },
+      "goodReaction": {
+        "text": "같이 기뻐해 줘서 고마워요.",
+        "desktopText": "(^o^)",
+        "media": ""
+      },
+      "wrongReaction": {
+        "text": "별로 재미없었나요?",
+        "desktopText": "(._.)",
+        "media": ""
+      },
+      "avatar": "avatar_2",
+      "reveals": [
+        "SPARK"
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "id": "HAPPY",
+      "body": "(^o^)",
+      "tone": "활짝 웃기",
+      "words": "DemoHAPPY",
+      "locked": false
+    },
+    {
+      "id": "TEAR",
+      "body": "(ToT)",
+      "tone": "엉엉 울기",
+      "words": "DemoTEAR",
+      "locked": false
+    },
+    {
+      "id": "SWEAT",
+      "body": "(^^;",
+      "tone": "멋쩍은 웃음",
+      "words": "DemoSWEAT",
+      "locked": false
+    },
+    {
+      "id": "RAGE",
+      "body": "( ;｀Д´)",
+      "tone": "화내기",
+      "words": "DemoRAGE",
+      "locked": false
+    },
+    {
+      "id": "BUN",
+      "body": "₍ᐢ.ˬ.ᐢ₎ᐟ~",
+      "tone": "토끼처럼 인사하기",
+      "words": "DemoBUN",
+      "locked": true
+    },
+    {
+      "id": "GASP",
+      "body": "ﾟ ﾟ ( Д  )",
+      "tone": "깜짝 놀라기",
+      "words": "DemoGASP",
+      "locked": true
+    },
+    {
+      "id": "SOB",
+      "body": "。・゚ ・(ノД')・゚ ・。",
+      "tone": "눈물을 쏟으며 위로하기",
+      "words": "DemoSOB",
+      "locked": true
+    },
+    {
+      "id": "YUM",
+      "body": "( ˃ ̵ ᗜ˂̵ )ペロ",
+      "tone": "달콤한 디저트를 한입 맛보고 행복해하는 표정",
+      "words": "DemoYUM",
+      "locked": true
+    },
+    {
+      "id": "SHOCK",
+      "body": "！！(゜ロ゜ノ)ノ",
+      "tone": "놀라서 두 손 들기",
+      "words": "DemoSHOCK",
+      "locked": true
+    },
+    {
+      "id": "ADORING",
+      "body": "(˶♡‿♡˶)",
+      "tone": "사랑에 빠지기",
+      "words": "DemoADORING",
+      "locked": true
+    },
+    {
+      "id": "JOY",
+      "body": "(°▽°)",
+      "tone": "반가움",
+      "words": "DemoJOY",
+      "locked": true
+    },
+    {
+      "id": "SPARK",
+      "body": "˚✧₊⁎❝ᴗ̂ ੭*ˊᵕˋ)੭*°⁎⁺˳✧༚",
+      "tone": "반짝이는 기쁨",
+      "words": "DemoSPARK",
+      "locked": true
+    },
+    {
+      "id": "Emoji01_Laugh",
+      "body": "😂",
+      "tone": "웃음",
+      "words": "Emoji01_Laugh",
+      "emoji": true
+    },
+    {
+      "id": "Emoji02_Cry",
+      "body": "😭",
+      "tone": "눈물",
+      "words": "Emoji02_Cry",
+      "emoji": true
+    },
+    {
+      "id": "Emoji03_Heart",
+      "body": "💗",
+      "tone": "하트",
+      "words": "Emoji03_Heart",
+      "emoji": true
+    },
+    {
+      "id": "Emoji04_Fire",
+      "body": "🔥",
+      "tone": "불꽃",
+      "words": "Emoji04_Fire",
+      "emoji": true
+    },
+    {
+      "id": "Emoji05_Star",
+      "body": "⭐",
+      "tone": "별",
+      "words": "Emoji05_Star",
+      "emoji": true
+    },
+    {
+      "id": "Emoji06_Drop",
+      "body": "💧",
+      "tone": "물방울",
+      "words": "Emoji06_Drop",
+      "emoji": true
+    },
+    {
+      "id": "Emoji07_Pudding",
+      "body": "🍮",
+      "tone": "푸딩",
+      "words": "Emoji07_Pudding",
+      "emoji": true
+    },
+    {
+      "id": "Emoji08_Cake",
+      "body": "🍰",
+      "tone": "케이크",
+      "words": "Emoji08_Cake",
+      "emoji": true
+    },
+    {
+      "id": "Emoji09_Berry",
+      "body": "🍓",
+      "tone": "딸기",
+      "words": "Emoji09_Berry",
+      "emoji": true
+    },
+    {
+      "id": "Emoji10_Cup",
+      "body": "☕",
+      "tone": "찻잔",
+      "words": "Emoji10_Cup",
+      "emoji": true
+    },
+    {
+      "id": "Emoji11_Spoon",
+      "body": "🥄",
+      "tone": "숟가락",
+      "words": "Emoji11_Spoon",
+      "emoji": true
+    },
+    {
+      "id": "Emoji12_Moon",
+      "body": "🌙",
+      "tone": "달",
+      "words": "Emoji12_Moon",
+      "emoji": true
+    }
+  ],
+  "avatar": "avatar_player"
+}

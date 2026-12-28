@@ -21,7 +21,13 @@ def git(*args):
 
 
 def check_source(commit):
-    changes = git("status", "--porcelain", "--untracked-files=all", "--", *INPUTS)
+    # Unity rewrites some Windows checkout files with LF. Compare actual Git
+    # content, including staged changes, and still reject new build inputs.
+    changes = "\n".join(filter(None, (
+        git("diff", "--name-only", "HEAD", "--", *INPUTS),
+        git("diff", "--cached", "--name-only", "--", *INPUTS),
+        git("ls-files", "--others", "--exclude-standard", "--", *INPUTS),
+    )))
     if changes or git("rev-parse", "HEAD") != commit:
         raise RuntimeError("Commit build inputs before sharing, and keep HEAD fixed.\n" + changes)
 

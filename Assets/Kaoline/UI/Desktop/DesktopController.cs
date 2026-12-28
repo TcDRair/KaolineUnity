@@ -15,6 +15,10 @@ namespace Kaoline
         private readonly Action quit;
         protected override string BuildId => $"P3 · {stage.version}";
         private DesktopWindows windows;
+        private readonly Dictionary<string, (VisualElement frame, DesktopWindows windows)> bound = new();
+        internal VisualElement sceneFrame;
+        internal VisualElement sceneAlternate;
+        internal VisualElement Host => root;
         private SnsLayout layout;
         private bool puzzleHidden;
         private IReadOnlyList<StageRun> completedDays;
@@ -34,8 +38,8 @@ namespace Kaoline
             layout = SnsLayout.Find(catalog.Default.theme);
             screen.styleSheets.Add(layout.Load<StyleSheet>(layout.style));
             screen.styleSheets.Add(layout.Load<StyleSheet>("Parts"));
-            SettingsView.Apply(panelSettings);
-            panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
+            if (Application.isPlaying) SettingsView.Apply(panelSettings);
+            if (Application.isPlaying) panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
             root.name = "desktop";
             screen.Add(root);
             if (preview == null) DesktopTitle();
@@ -62,38 +66,29 @@ namespace Kaoline
             return panel;
         }
 
+        internal void SetPanels(PanelBank bank) => art.Panels = overlay.Panels = bank;
+        private VisualElement title;
+
         private void DesktopTitle()
         {
             root.Clear();
             Wallpaper(false);
-            var title = Box("title-window art-Dark");
-            title.Add(Box("art-Light"));
-            title.Add(Box("art-Floor"));
-            title.name = "title-screen";
-            var cover = Box("cover");
-            var copy = Box("cover-text");
-            copy.Add(Box("art-Title"));
-            cover.Add(copy);
-            title.Add(cover);
-            var actions = Box("title-keys");
-            var start = Control("", NewCalendar, "art-Start", "start-run");
-            start.tooltip = "처음부터";
-            var load = Control("", ContinueCalendar, "art-Continue", "load-game");
-            load.SetEnabled(SaveService.HasProgress(catalog));
+            if (title == null)
+            {
+                title = art.Panels.Get("TitleScreen");
+                title.Q<Button>("start-run").clicked += NewCalendar;
+                title.Q<Button>("load-game").clicked += ContinueCalendar;
+                title.Q<Button>("title-settings").clicked += () => Options(false);
+                title.Q<Button>("quit-game").clicked += quit;
+                BindTips(title, title.Q<Label>("icon-tip"));
+            }
+            title.SetEnabled(true);
+            title.RemoveFromClassList("modal-dim");
+            var load = title.Q<Button>("load-game");
+            load.SetEnabled(Application.isPlaying && SaveService.HasProgress(catalog));
             load.EnableInClassList("art-ContinueDisabled", !load.enabledSelf);
-            actions.Add(start);
-            actions.Add(load);
-            var settings = Control("", () => Options(false), "art-TitleSettings", "title-settings");
-            settings.tooltip = "설정";
-            actions.Add(settings);
-            actions.Add(Control("", quit, "art-Exit", "quit-game"));
-            actions.Q("quit-game").tooltip = "게임 종료";
-            title.Add(actions);
             root.Add(title);
-            var tip = new Label { name = "icon-tip", pickingMode = PickingMode.Ignore };
-            title.Add(tip);
-            BindTips(title, tip);
-            start.Focus();
+            title.Q<Button>("start-run").Focus();
         }
 
         private static void BindTips(VisualElement frame, Label tip)
@@ -213,6 +208,63 @@ namespace Kaoline
             if (run.ShowGuide && run.CanConnect) FollowGuide();
         }
 
+#if UNITY_EDITOR
+        internal void Preview(GameSession sample, string view)
+        {
+            if (Application.isPlaying) throw new InvalidOperationException();
+            overlay.Close(false);
+            if (sample == null) { DesktopTitle(); return; }
+            var data = sample.Run;
+            var definition = data.Stage;
+            if (view == "Calendar")
+            {
+                Wallpaper(false);
+                CalendarView.Show(root, art, catalog, Array.Empty<StageRun>(), data, () => {}, () => {});
+                return;
+            }
+            if (view == "Filled" || view == "Match" || view == "Draft" || view == "Upload")
+                foreach (var id in definition.trend.clueIds) data.AddScrap(id);
+            if (view == "Miss")
+            {
+                foreach (var post in definition.posts)
+                    for (int i = 0; i < post.PieceCount; i++)
+                        if (!definition.trend.clueIds.Contains(post.Piece(i).id)) data.AddScrap(post.Piece(i).id);
+                foreach (var id in definition.trend.clueIds) data.AddScrap(id);
+                if (data.Scraps.State != ScrapState.Miss) throw new FormatException("이 스테이지에는 오답 조합이 없습니다.");
+            }
+            if (view == "Draft") sample.Reader.Navigate(Page.Draft);
+            if (view == "Replies" || view == "Summary" || view == "Ending" || view == "Special")
+            {
+                foreach (var letter in data.Upload.Comments)
+                {
+                    var face = definition.faces.First(f => !f.emoji && data.Available(f));
+                    data.Reply(letter.id, face.id);
+                }
+            }
+            Play(sample);
+            switch (view)
+            {
+                case "Match": case "Miss": ShowJudgment(view == "Match"); break;
+                case "Settings": Options(true); break;
+                case "Upload": Publish(); break;
+                case "Photo":
+                    var pic = definition.posts.SelectMany(p => Enumerable.Range(0,p.PieceCount).Select(i => p.Piece(i)))
+                        .FirstOrDefault(p => p.Kind == ScrapKind.Image);
+                    if (pic != null) posts.ShowPhoto(pic.media);
+                    break;
+                case "Summary":
+                    var history = new List<StageRun> {data};
+                    Wallpaper(false);
+                    CalendarView.Show(root, art, catalog, history, null, () => {}, () => {});
+                    ShowSummary(history, data, data.Stage.day + 1);
+                    break;
+                case "Special": case "Ending":
+                    NightScene.Show(root, art, overlay, data, view == "Special" ? NightOutcome.Special : NightOutcome.Good, () => {});
+                    break;
+            }
+        }
+#endif
+
         private void FollowGuide()
         {
             var frame = root.Q("desktop-frame");
@@ -313,7 +365,29 @@ namespace Kaoline
             posts = new PostView(run, art, true, overlay);
             timeline = new TimelineView(art, run, true, true, desktop: true, layout: layout);
             reader = null;
-            var frame = layout.Create(layout.desktop, "desktop-frame");
+            if (bound.TryGetValue(layout.id, out var cached))
+            {
+                var existing = cached.frame;
+                root.Add(existing);
+                existing.SetEnabled(true);
+                existing.RemoveFromClassList("modal-dim");
+                workspace = existing.Q("desk-workspace");
+                workspace.Clear();
+                existing.Q("editor-workspace").Clear();
+                existing.Q("pieces").Clear();
+                existing.Q("open-evening")?.RemoveFromHierarchy();
+                foreach (var name in new[] { "tutorial-outline", "guide-card", "art-TutorialHand" })
+                    existing.Q(className: name)?.RemoveFromHierarchy();
+                header = existing.Q("taskbar");
+                header.Q("preview-badge")?.RemoveFromHierarchy();
+                puzzleHidden = false;
+                windows = cached.windows;
+                windows.Configure(run.Scraps.Required);
+                RefreshDesktop(default);
+                return;
+            }
+            var frame = (layout.id == "twitter" ? sceneFrame : sceneAlternate)
+                ?? layout.Create(layout.desktop, "desktop-frame");
             frame.RegisterCallback<DetachFromPanelEvent>(_ => art.ReleaseCuts());
             frame.styleSheets.Add(layout.Load<StyleSheet>("Layout"));
             if (layout.style != "Desktop") frame.styleSheets.Add(layout.Load<StyleSheet>(layout.style));
@@ -355,6 +429,7 @@ namespace Kaoline
             BindTips(frame, tip);
             puzzleHidden = false;
             windows = new DesktopWindows(frame, run.Scraps.Required);
+            bound.Add(layout.id, (frame, windows));
 
             RefreshDesktop(default);
         }
@@ -497,9 +572,9 @@ namespace Kaoline
 
         private void ShowSummary(System.Collections.Generic.List<StageRun> history, StageRun day, int nextDay)
         {
-            var summary = Box("summary art-Summary");
+            var summary = art.Panels.Content("SummaryScreen");
             summary.name = "day-summary";
-            var pages = Box("tear-pages");
+            var pages = summary.Q(className: "tear-pages");
             summary.Add(pages);
             VisualElement PageSheet(string style, int number)
             {
@@ -520,12 +595,12 @@ namespace Kaoline
                 front.style.translate = new Translate(-48 * t, 238 * t * t);
                 if (t >= 1) front.RemoveFromHierarchy();
             }).Every(16);
-            var stats = Box("summary-stats");
+            var stats = summary.Q(className: "summary-stats");
             stats.Add(CalendarView.Stat("art-People", day.InitialFollowers, day.Followers, 46));
             string eye = day.Suspicion >= 70 ? "art-Alert" : day.Suspicion >= 30 ? "art-Watching" : "art-Closed";
             stats.Add(CalendarView.Stat(eye, day.InitialSuspicion, day.Suspicion, 46));
             summary.Add(stats);
-            var graph = Box("art-ChartGrid");
+            var graph = summary.Q(className: "art-ChartGrid");
             summary.Add(graph);
             StatusView.DrawFollowers(graph, history, null, 0);
             var next = Control("", () =>
@@ -585,9 +660,9 @@ namespace Kaoline
 
         private void ShowJudgment(bool matched)
         {
-            var panel = Box("judgment art-Judge");
+            var panel = art.Panels.Content("ResultScreen");
             panel.name = "judgment";
-            var board = Box("judgment-board art-JudgeBoard");
+            var board = panel.Q(className: "judgment-board");
             foreach (var piece in run.Scraps.Items)
             {
                 var slot = Box("judged-paper");
@@ -636,12 +711,12 @@ namespace Kaoline
                 return;
             }
 
-            var dialog = Box("post-result art-Upload");
+            var dialog = art.Panels.Content("UploadScreen");
             dialog.name = "upload-result";
             var change = run.UploadChange;
             dialog.Add(art.Picture("Media/" + run.Upload.Media, "upload-picture"));
             dialog.Add(Box("upload-tape art-Tape"));
-            var slip = Box("art-KaomojiSlip");
+            var slip = dialog.Q(className: "art-KaomojiSlip");
             if (run.Upload.Symbols.Count > 0)
             {
                 var symbol = run.Upload.Symbols.FirstOrDefault(face => run.Topic.accepted.Contains(face.id))

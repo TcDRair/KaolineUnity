@@ -16,14 +16,11 @@ namespace Kaoline
         // Preserve inline UI Builder overrides as well as stylesheet-driven defaults.
         private readonly System.Collections.Generic.Dictionary<VisualElement, System.Action> restore = new();
         private int mode;
+        private float puzzleHeight;
         private readonly VisualElement editor;
 
         public DesktopWindows(VisualElement frame, int slotCount)
         {
-            var puzzle = frame.Q("puzzle");
-            puzzle.EnableInClassList("triple", slotCount >= 3);
-            // Keep the two- and three-slot artwork sizes. Leave room above the taskbar.
-            puzzle.style.height = slotCount == 1 ? 316 : Mathf.Min(800, 436 + 152 * (slotCount - 2));
             area = frame.Q("layer-mid-windows");
             surveillance = frame.Q("layer-front-surveillance");
             Register(frame.Q("note"), true);
@@ -34,7 +31,20 @@ namespace Kaoline
             grip.tooltip = "드래그하여 창 크기 조절";
             foreach (var window in area.Children())
                 if (window.ClassListContains("pixel-window")) Register(window);
+            Configure(slotCount);
+        }
+
+        internal void Configure(int slotCount)
+        {
+            mode = 0;
+            editor.RemoveFromClassList("replies");
+            var puzzle = area.Q("puzzle");
+            puzzle.EnableInClassList("triple", slotCount >= 3);
+            puzzleHeight = slotCount == 1 ? 316 : Mathf.Min(800, 436 + 152 * (slotCount - 2));
+
+            // Restore the initial position without losing the size of the current stage.
             Reset();
+
         }
 
         public void Reset()
@@ -44,6 +54,7 @@ namespace Kaoline
                 if (restore.TryGetValue(window, out var reset)) reset();
                 window.style.display = DisplayStyle.Flex;
             }
+            area.Q("puzzle").style.height = puzzleHeight;
             Restore(area.Q("puzzle"));
             foreach (var entry in restore)
                 if (entry.Key.parent != area) entry.Value();

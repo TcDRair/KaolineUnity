@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="judgment art-Judge" name="judgment">
+        <ui:VisualElement class="judgment-board art-JudgeBoard"/>
+    </ui:VisualElement>
+</ui:UXML>

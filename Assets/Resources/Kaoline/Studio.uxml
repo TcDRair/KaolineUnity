@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="Main" src="Desktop.uxml"/>
+    <ui:Template name="Alternate" src="DesktopTest.uxml"/>
+    <ui:Instance template="Main" name="primary-layout"/>
+    <ui:Instance template="Alternate" name="test-layout" style="display: none;"/>
+</ui:UXML>

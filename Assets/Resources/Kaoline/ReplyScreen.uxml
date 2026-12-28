@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="reply-panel" name="reply-panel">
+        <ui:VisualElement class="reply-side"/>
+    </ui:VisualElement>
+</ui:UXML>

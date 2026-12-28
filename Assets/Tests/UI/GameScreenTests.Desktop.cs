@@ -42,7 +42,7 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator TitleOptionsApplyAndReopen()
         {
-            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var panel = Object.FindAnyObjectByType<GameController>().Document.panelSettings;
             var original = Screen.fullScreen;
             var music = PlayerPrefs.GetFloat(SettingsView.MusicKey, -1f);
             var source = new GameObject("Music test", typeof(MusicChannel));
@@ -162,7 +162,7 @@ namespace Kaoline.Tests
         private void OpenSavedCalendar(StageCatalog catalog)
         {
             root.Clear();
-            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show();
+            new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
             Press("load-game");
         }
 
@@ -323,7 +323,7 @@ namespace Kaoline.Tests
                 var key = SaveService.SlotFor(second);
                 var before = PlayerPrefs.GetString(key);
                 root.Clear();
-                new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show();
+                new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
                 Press("load-game");
                 Press("day-1");
                 Assert.That(root.Q("play-day").enabledSelf, Is.False);
@@ -370,7 +370,7 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator ThreeImageSlotsFitWithoutScrolling([ValueSource(nameof(CampaignWidths))] int width)
         {
-            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var panel = Object.FindAnyObjectByType<GameController>().Document.panelSettings;
             var original = panel.targetTexture;
             var target = new RenderTexture(width, width == 960 ? 720 : 1080, 24);
             try
@@ -406,7 +406,7 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator CalendarAndFeedGeometry([ValueSource(nameof(WireflowWidths))] int width)
         {
-            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var panel = Object.FindAnyObjectByType<GameController>().Document.panelSettings;
             var original = panel.targetTexture;
             var target = new RenderTexture(width, width == 1920 ? 1080 : width * 3 / 4, 24);
             IEnumerator Frame(string name)
@@ -622,7 +622,7 @@ namespace Kaoline.Tests
             stage.trend.clueIds = stage.posts.Take(count).Select(p => p.id).ToArray();
             catalog.Initialize(new[] { stage });
             root.Clear();
-            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show();
+            new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
             Assert.That(root.Q("comparison-mode"), Is.Null);
             Press("start-run");
             Press("play-day");
@@ -676,7 +676,7 @@ namespace Kaoline.Tests
             var session = preview.Start(catalog);
             PlayerPrefs.SetString(slot, "original");
             root.Clear();
-            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show(session);
+            new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show(session);
             yield return null;
             Assert.That(root.Q("preview-badge"), Is.Not.Null);
             Assert.That(root.Q("desktop").ClassListContains("special-route"), Is.True);
@@ -695,7 +695,7 @@ namespace Kaoline.Tests
             var catalog = StageCatalog.Load();
             var session = new GameSession(catalog.Default);
             Assert.That(SaveService.TrySave(session), Is.True);
-            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var panel = Object.FindAnyObjectByType<GameController>().Document.panelSettings;
             var original = panel.targetTexture;
             var target = new RenderTexture(960, 720, 24);
             try

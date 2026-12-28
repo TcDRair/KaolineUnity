@@ -12,16 +12,16 @@ namespace Kaoline
             IReadOnlyList<StageRun> history, StageRun current, Action playDay, Action back)
         {
             root.Clear();
-            var calendar = Box("calendar");
+            var calendar = art.Panels.Content("CalendarScreen");
             calendar.name = "stage-screen";
             var home = Control("", back, "art-Back", "back-calendar");
             home.tooltip = "타이틀로";
-            var left = Box("dates art-Calendar");
+            var left = calendar.Q(className: "dates");
             var grid = Box("calendar-grid");
             left.Add(grid);
-            var info = Box("day-info art-Memory");
+            var info = calendar.Q(className: "day-info");
             info.name = "calendar-memory";
-            var stats = Box("day-stats art-Totals");
+            var stats = calendar.Q(className: "day-stats");
             var play = Control("", playDay, "art-StartDay", "play-day");
             var sheet = new SpriteNumber { name = "play-date", pickingMode = PickingMode.Ignore };
             play.Add(sheet);

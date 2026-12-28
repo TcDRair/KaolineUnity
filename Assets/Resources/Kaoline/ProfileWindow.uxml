@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="pixel-window desk-side" name="profile">
+        <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+        <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+        <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+        <ui:VisualElement class="art-ProfileSpotlight" picking-mode="Ignore"/>
+        <ui:VisualElement class="frame-art art-Profile" picking-mode="Ignore"/>
+        <ui:VisualElement class="window-bar" name="profile-bar">
+            <ui:Label class="bar-title" name="profile-title" text="프로필"/>
+            <ui:VisualElement class="window-tools"><ui:Button name="profile-minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="profile-close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

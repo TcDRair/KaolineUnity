@@ -22,9 +22,9 @@ namespace Kaoline
         {
             root.Clear();
             bool special = outcome == NightOutcome.Special;
-            var screen = Box("night-scene");
+            var screen = art.Panels.Content("EndingScreen");
             screen.name = special ? "route-intro" : "ending-screen";
-            var card = Box("night-card");
+            var card = screen.Q(className: "night-card");
             card.Add(Text($"{day.Stage.day}일차  ·  {day.Stage.account}", "night-date"));
             var icon = outcome switch
             {

@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="summary art-Summary" name="day-summary">
+        <ui:VisualElement class="tear-pages"/>
+        <ui:VisualElement class="summary-stats"/>
+        <ui:VisualElement class="art-ChartGrid"/>
+    </ui:VisualElement>
+</ui:UXML>

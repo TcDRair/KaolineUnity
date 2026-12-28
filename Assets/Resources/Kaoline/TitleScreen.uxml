@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="title-window art-Dark" name="title-screen">
+        <ui:VisualElement class="art-Light"/>
+        <ui:VisualElement class="art-Floor"/>
+        <ui:VisualElement class="cover"><ui:VisualElement class="cover-text"><ui:VisualElement class="art-Title"/></ui:VisualElement></ui:VisualElement>
+        <ui:VisualElement class="title-keys">
+            <ui:Button name="start-run" class="control art-Start" tooltip="처음부터"/>
+            <ui:Button name="load-game" class="control art-Continue"/>
+            <ui:Button name="title-settings" class="control art-TitleSettings" tooltip="설정"/>
+            <ui:Button name="quit-game" class="control art-Exit" tooltip="게임 종료"/>
+        </ui:VisualElement>
+        <ui:Label name="icon-tip" picking-mode="Ignore"/>
+    </ui:VisualElement>
+</ui:UXML>

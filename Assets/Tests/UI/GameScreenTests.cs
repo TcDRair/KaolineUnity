@@ -34,7 +34,7 @@ namespace Kaoline.Tests
             // The standalone test runner inserts its own scene at index zero.
             yield return SceneManager.LoadSceneAsync("SampleScene");
             yield return null;
-            root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            root = Object.FindAnyObjectByType<GameController>().Document.rootVisualElement;
         }
 
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
@@ -210,7 +210,7 @@ namespace Kaoline.Tests
             Assert.That(SaveService.TryReadCalendar(catalog, out _, out var saved), Is.True);
             Assert.That(saved.Run.Followers, Is.EqualTo(40));
             root.Clear();
-            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog).Show();
+            new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
             Press("load-game");
             Press("play-day");
             Assert.That(root.Q("submit-face"), Is.Null);
@@ -226,7 +226,7 @@ namespace Kaoline.Tests
         {
             PlayerPrefs.SetString(slot, "{");
             root.Clear();
-            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, StageCatalog.Load()).Show();
+            new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, StageCatalog.Load()).Show();
             Press("load-game");
             Assert.That(root.Q("stage-screen"), Is.Null);
             Assert.That(root.Q<Label>(className: "notice-copy").text, Does.Contain("기록"));
@@ -244,7 +244,7 @@ namespace Kaoline.Tests
             bool quit = false;
             var catalog = StageCatalog.Load();
             root.Clear();
-            new DesktopController(root, Object.FindAnyObjectByType<UIDocument>().panelSettings, catalog, () =>
+            new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog, () =>
             {
                 Assert.That(SaveService.TryReadCalendar(catalog, out _, out var saved), Is.True);
                 Assert.That(saved.Run.Scraps.At(0).id, Is.EqualTo("photo1"));

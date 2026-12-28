@@ -20,6 +20,7 @@ namespace Kaoline
         public void Add(string action, string value)
         {
 #if DEBUG || UNITY_EDITOR
+            if (!Application.isPlaying) return;
             UnityEngine.Debug.Log($"{prefix} {clock.ElapsedMilliseconds}ms {action} {value}");
 #endif
         }

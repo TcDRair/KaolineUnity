@@ -6,6 +6,7 @@ namespace Kaoline
 {
     internal sealed class Overlay
     {
+        internal PanelBank Panels = new();
         private readonly VisualElement root;
         private VisualElement overlay;
         private VisualElement previousFocus;

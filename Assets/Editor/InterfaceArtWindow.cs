@@ -16,7 +16,7 @@ internal sealed class InterfaceArtWindow : EditorWindow
     private string source;
 
     [MenuItem("Kaoline/UI 부품과 배치")]
-    private static void Open() => GetWindow<InterfaceArtWindow>("UI 부품과 배치");
+    internal static void Open() => GetWindow<InterfaceArtWindow>("UI 부품과 배치");
 
     private void OnFocus() => source = File.ReadAllText(Sheet);
 

@@ -13,7 +13,7 @@ namespace Kaoline
             var run = session.Run;
             var stage = run.Stage;
             var nav = session.Reader;
-            var panel = Box("reply-panel");
+            var panel = art.Panels.Content("ReplyScreen");
             panel.name = "reply-panel";
             var list = new ScrollView(ScrollViewMode.Vertical) { name = "night-thread" };
             DraftView.StyleScroll(list);
@@ -29,7 +29,7 @@ namespace Kaoline
             TimelineView.AddReactions(reactions, 24, run.Upload.Comments.Count);
             post.Add(reactions);
             list.Add(post);
-            var side = Box("reply-side");
+            var side = panel.Q(className: "reply-side");
             panel.Add(side);
             foreach (var letter in run.Upload.Comments)
             {

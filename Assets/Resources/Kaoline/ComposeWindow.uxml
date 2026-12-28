@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="pixel-window desk-app" name="editor">
+        <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+        <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+        <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+        <ui:VisualElement class="workspace" name="editor-workspace"/>
+        <ui:VisualElement class="frame-art art-Draft" picking-mode="Ignore"/>
+        <ui:VisualElement class="window-bar" name="editor-bar">
+            <ui:Label class="bar-title" name="editor-title" text="글쓰기"/>
+            <ui:VisualElement class="window-tools"><ui:Button name="editor-minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="editor-close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

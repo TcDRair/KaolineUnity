@@ -5,7 +5,8 @@ namespace Kaoline
 {
     public sealed class GameController : MonoBehaviour
     {
-        private const string ResourceRoot = "Kaoline/";
+        [SerializeField] private StudioManager studio;
+        public UIDocument Document => studio.document;
         private PanelSettings panelSettings;
 #if UNITY_EDITOR
         [SerializeField] private ScenePreviewConfig preview = new();
@@ -14,22 +15,17 @@ namespace Kaoline
         private void Start()
         {
             var catalog = StageCatalog.Load();
-            panelSettings = Instantiate(Resources.Load<PanelSettings>(ResourceRoot + "GamePanelSettings"));
-            var ui = new GameObject("Kaoline UI");
-            ui.transform.SetParent(transform, false);
-            ui.SetActive(false);
-            var document = ui.AddComponent<UIDocument>();
-            document.panelSettings = panelSettings;
-            ui.SetActive(true);
-            var root = document.rootVisualElement;
-            root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Common"));
-            root.styleSheets.Add(Resources.Load<StyleSheet>(ResourceRoot + "Social"));
-            root.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>(ResourceRoot + "GowunDodum-Regular"));
-            root.AddToClassList("shell");
-            var desktop = new DesktopController(root, panelSettings, catalog);
+            panelSettings = Instantiate(Document.panelSettings);
+            Document.panelSettings = panelSettings;
+            var desktop = studio.Connect(catalog);
             GameSession start = null;
 #if UNITY_EDITOR
-            try { start = preview.Start(catalog); }
+            try
+            {
+                var request = UnityEditor.SessionState.GetString("Kaoline.PlayOnce", "");
+                UnityEditor.SessionState.EraseString("Kaoline.PlayOnce");
+                start = (request == "" ? preview : JsonUtility.FromJson<ScenePreviewConfig>(request)).Start(catalog);
+            }
             catch (System.FormatException e) { Debug.LogWarning(e.Message, this); }
 #endif
             desktop.Show(start);

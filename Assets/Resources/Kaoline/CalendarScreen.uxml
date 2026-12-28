@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="calendar" name="stage-screen">
+        <ui:VisualElement class="dates art-Calendar"/>
+        <ui:VisualElement class="day-info art-Memory"/>
+        <ui:VisualElement class="day-stats art-Totals"/>
+    </ui:VisualElement>
+</ui:UXML>

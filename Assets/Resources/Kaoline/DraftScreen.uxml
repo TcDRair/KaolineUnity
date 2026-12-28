@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="draft-panel" name="draft-panel">
+        <ui:VisualElement class="art-InputCard"/>
+        <ui:VisualElement class="art-BigPreview"/>
+        <ui:VisualElement class="art-EmojiPad"/>
+    </ui:VisualElement>
+</ui:UXML>

@@ -19,9 +19,9 @@ namespace Kaoline
             Button photo, Action submit, Action<string> onPick)
         {
             var stage = run.Stage;
-            var panel = Box("draft-panel");
+            var panel = art.Panels.Content("DraftScreen");
             panel.name = "draft-panel";
-            var card = Box("art-InputCard");
+            var card = panel.Q(className: "art-InputCard");
             panel.Add(card);
             card.Add(art.Picture("Media/" + stage.avatar, "draft-avatar"));
             var entry = new ScrollView(ScrollViewMode.Vertical) { name = "draft-entry" };
@@ -41,7 +41,7 @@ namespace Kaoline
             card.Add(tools);
             card.Add(Control("", submit, "art-Send", "submit-face"));
 
-            var preview = Box("art-BigPreview");
+            var preview = panel.Q(className: "art-BigPreview");
             panel.Add(preview);
             var big = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             preview.Add(big);
@@ -51,7 +51,7 @@ namespace Kaoline
             grid.name = "options";
             scroll.Add(grid);
             panel.Add(scroll);
-            var pad = Box("art-EmojiPad");
+            var pad = panel.Q(className: "art-EmojiPad");
             panel.Add(pad);
             var emojis = Box("emoji-grid");
             pad.Add(emojis);

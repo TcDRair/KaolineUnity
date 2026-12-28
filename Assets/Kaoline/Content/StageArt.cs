@@ -6,6 +6,7 @@ namespace Kaoline
 {
     internal sealed class StageArt
     {
+        internal PanelBank Panels = new();
         private readonly Dictionary<string, Texture2D> artwork = new();
 
         private readonly Dictionary<string, CuttableScrap> cuts = new();
@@ -13,7 +14,9 @@ namespace Kaoline
 
         public void ReleaseCuts()
         {
-            foreach (var texture in generated) Object.Destroy(texture);
+            foreach (var texture in generated)
+                if (Application.isPlaying) Object.Destroy(texture);
+                else Object.DestroyImmediate(texture);
             generated.Clear();
             cuts.Clear();
         }

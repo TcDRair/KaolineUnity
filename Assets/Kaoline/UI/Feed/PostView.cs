@@ -137,19 +137,19 @@ namespace Kaoline
             return button;
         }
 
-        private void ShowPhoto(string key)
+        internal void ShowPhoto(string key)
         {
-            var dialog = Box(desktop ? "photo-dialog art-Photo" : "photo-dialog");
+            var dialog = desktop ? art.Panels.Content("PhotoScreen") : Box("photo-dialog");
             var close = Control("×", overlay.Close, "close-photo", "close-photo");
             close.tooltip = "닫기";
             var post = System.Array.Find(stage.posts, p => p.media == key ||
                 (p.clues != null && System.Array.Exists(p.clues, clue => clue.media == key)));
-            var byline = Box("zoom-author");
+            var byline = desktop ? dialog.Q(className: "zoom-author") : Box("zoom-author");
             byline.Add(art.Picture("Media/" + (post?.avatar ?? stage.avatar), "zoom-avatar"));
             byline.Add(Text(post?.author ?? stage.account, "zoom-name"));
             dialog.Add(byline);
             dialog.Add(art.Picture("Media/" + key, "zoom-image"));
-            var reactions = Box("zoom-reactions");
+            var reactions = desktop ? dialog.Q(className: "zoom-reactions") : Box("zoom-reactions");
             TimelineView.AddReactions(reactions, post?.likes ?? 0, post == null ? 0 : TimelineView.CommentCount(stage, post));
             dialog.Add(reactions);
             dialog.Add(close);

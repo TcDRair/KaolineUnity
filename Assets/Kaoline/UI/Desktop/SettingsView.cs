@@ -73,7 +73,7 @@ namespace Kaoline
 
         public static void Show(Overlay overlay, bool playing, Action title, Action quit)
         {
-            var menu = Box("settings art-Options");
+            var menu = overlay.Panels.Content("OptionsScreen");
             menu.Add(VolumeRow("art-BgmIcon", "music-volume", MusicKey, value => MusicChanged?.Invoke(value)));
             menu.Add(VolumeRow("art-SfxIcon", "volume", VolumeKey, value => AudioListener.volume = value));
             var row = Box("option-row");
@@ -101,7 +101,7 @@ namespace Kaoline
             row.Add(toggle);
             menu.Add(row);
             menu.Add(Box("stat-divider"));
-            var actions = Box("option-actions");
+            var actions = menu.Q(className: "option-actions");
             var home = Control("", title, "art-Home", "to-title");
             home.tooltip = "타이틀로";
             home.SetEnabled(playing);
@@ -113,7 +113,11 @@ namespace Kaoline
             var close = Control("", overlay.Close, "option-close", "menu-close");
             close.tooltip = "닫기";
             menu.Add(close);
-            menu.RegisterCallback<DetachFromPanelEvent>(_ => PlayerPrefs.Save());
+            if (Application.isPlaying && menu.userData == null)
+            {
+                menu.userData = true;
+                menu.RegisterCallback<DetachFromPanelEvent>(_ => PlayerPrefs.Save());
+            }
             overlay.Show(menu, close);
         }
     }

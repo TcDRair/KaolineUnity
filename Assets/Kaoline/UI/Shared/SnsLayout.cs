@@ -23,6 +23,7 @@ namespace Kaoline
         {
             var root = Load<VisualTreeAsset>(path).Instantiate().Q(name)
                 ?? throw new FormatException($"[{id}] {path} #{name} 누락");
+            if (root.Q("anchor-app") != null) new PanelBank().Mount(root);
             return root;
         }
 

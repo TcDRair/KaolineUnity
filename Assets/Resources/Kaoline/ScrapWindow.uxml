@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="pixel-window puzzle" name="puzzle">
+        <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+        <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+        <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+        <ui:VisualElement name="pieces"/>
+        <ui:VisualElement class="frame-art art-Trend" picking-mode="Ignore"/>
+        <ui:VisualElement class="window-bar" name="puzzle-bar">
+            <ui:Label class="bar-title" text="트렌드"/>
+            <ui:VisualElement class="window-tools">
+                <ui:Button class="control window-tool" name="puzzle-minimize" tooltip="최소화"/>
+                <ui:Button class="control window-tool" name="puzzle-close" tooltip="창 닫기"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

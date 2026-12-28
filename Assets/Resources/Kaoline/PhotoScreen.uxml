@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="photo-dialog art-Photo" name="photo-panel">
+        <ui:VisualElement class="zoom-author"/>
+        <ui:VisualElement class="zoom-reactions"/>
+    </ui:VisualElement>
+</ui:UXML>

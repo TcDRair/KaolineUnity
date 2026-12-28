@@ -105,7 +105,8 @@ namespace Kaoline
             {
                 RenderTexture.active = previous;
                 RenderTexture.ReleaseTemporary(target);
-                Object.Destroy(copy);
+                if (Application.isPlaying) Object.Destroy(copy);
+                else Object.DestroyImmediate(copy);
             }
         }
     }

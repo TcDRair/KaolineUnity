@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="night-scene" name="ending-screen">
+        <ui:VisualElement class="night-card"/>
+    </ui:VisualElement>
+</ui:UXML>

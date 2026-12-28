@@ -109,7 +109,7 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator SurveillanceStaysAboveWorkingWindows([ValueSource(nameof(CampaignWidths))] int width)
         {
-            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var panel = Object.FindAnyObjectByType<GameController>().Document.panelSettings;
             var original = panel.targetTexture;
             var target = new RenderTexture(width, width == 960 ? 720 : 1080, 24);
             try
@@ -274,7 +274,7 @@ namespace Kaoline.Tests
         {
             var catalog = StageCatalog.Load();
 #if UNITY_EDITOR
-            var panel = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var panel = Object.FindAnyObjectByType<GameController>().Document.panelSettings;
             var original = panel.targetTexture;
             var target = new RenderTexture(width, width == 960 ? 720 : 1080, 24);
             panel.targetTexture = target;

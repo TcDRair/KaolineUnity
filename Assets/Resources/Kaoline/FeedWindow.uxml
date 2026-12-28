@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Desktop.uss" />
+    <Style src="Layout.uss" />
+    <Style src="Parts.uss" />
+    <ui:VisualElement class="pixel-window desk-app" name="app">
+        <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
+        <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
+        <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+        <ui:VisualElement class="workspace" name="desk-workspace"/>
+        <ui:VisualElement name="resize" class="art-ResizeGrip"/>
+        <ui:VisualElement class="frame-art art-App" picking-mode="Ignore"/>
+        <ui:VisualElement class="window-bar" name="app-bar">
+            <ui:Label class="bar-title" name="app-title" text="SNS"/>
+            <ui:VisualElement class="window-tools"><ui:Button name="minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

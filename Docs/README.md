@@ -4,13 +4,13 @@
 
 ## 프로젝트 열기
 
-Unity 6000.7.1f1에서 [SampleScene](../Assets/Scenes/SampleScene.unity)을 연다. Play로 타이틀에서 시작하거나 [작업실 안내](Studio-20261228.md)에 따라 화면별 예시를 확인한다. [UI 인계 문서](UI-20261228.md)에는 단서 정답, 저장 호환 범위와 그림 제작 기준이 있다.
+Unity 6000.7.1f1에서 [SampleScene](../Assets/Scenes/SampleScene.unity)을 연다. Play로 타이틀에서 시작하거나 [작업실 안내](Studio-20261228.md)에 따라 화면별 예시를 확인한다.
 
 | 대상 | 원본과 관리 방법 |
 |---|---|
 | 화면 | PanelRenderer 하나에 [루트 UXML](../Assets/Resources/Kaoline/Studio.uxml)과 각 패널을 조립한다. 원본은 UI Builder에서 수정한다. |
-| 스테이지 | [캠페인](../Assets/Resources/Kaoline/Campaign.asset)이 [두 스테이지](../Assets/Resources/Kaoline/Stages)를 참조한다. 등록과 해제는 StageAsset 인스펙터에서 한다. |
-| 게시물·작성자·기호 | [공용 콘텐츠](../Assets/StageContent)를 참조한다. 한 스테이지만 바꿀 게시물은 먼저 개별 복사본으로 교체한다. |
+| 스테이지 | [캠페인](../Assets/Resources/Kaoline/Campaign.asset)이 [첫날](../Assets/Resources/Kaoline/Stages/Demo1.asset)과 [둘째 날](../Assets/Resources/Kaoline/Stages/Demo2.asset)을 참조한다. 등록과 해제는 StageAsset 인스펙터에서 한다. |
+| 게시물·작성자·기호 | [공용 콘텐츠](https://github.com/TcDRair/KaolineUnity/tree/main/Assets/StageContent)를 참조한다. 한 스테이지만 바꿀 게시물은 먼저 개별 복사본으로 교체한다. |
 | 문장 그림 | [그림 참조](../Assets/Resources/Kaoline/WordArtLibrary.asset)와 [원문·해시](../Assets/Resources/Kaoline/WordIndex.json)를 문장 그림 관리 창에서 함께 갱신한다. |
 
 ## 검증과 배포

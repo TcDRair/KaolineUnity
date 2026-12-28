@@ -20,6 +20,6 @@ if (!(Test-Path -LiteralPath $results)) { throw "No test report. Check $log" }
 [xml]$report = Get-Content -LiteralPath $results -Raw -Encoding UTF8
 $run = $report.'test-run'
 Write-Output "$($run.passed) passed, $($run.failed) failed, $($run.skipped) skipped. $results"
-if ($editor.ExitCode -ne 0 -or $run.result -ne 'Passed' -or !$report.SelectSingleNode("//test-case[@methodname='WindowsPointerAndKeyboardCompleteAllLayouts' and @result='Passed']")) {
+if ($editor.ExitCode -ne 0 -or $run.result -ne 'Passed' -or !$report.SelectSingleNode("//test-case[@methodname='WindowsPointerAndKeyboardCompleteRabbitDay' and @result='Passed']")) {
     throw "Meeting checks incomplete. See $results"
 }

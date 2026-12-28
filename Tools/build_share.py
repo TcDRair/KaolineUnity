@@ -51,26 +51,29 @@ def test(editor, job):
     root = ET.parse(report).getroot()
     cases = root.findall(".//test-case")
     required = Counter({
-        "CalendarAndFeedGeometry": 2,
-        "LeavingDuringCountUpRestoresPublishedDay": 3,
+        "CalendarAndFeedGeometry": 3,
+        "PublishedDayResumesWithoutDoubleScoring": 1,
         "MissingEarlierDayDoesNotOfferABlankRun": 1,
         "SuspicionIsBoundedAfterEveryDecision": 3,
-        "CompletedLegacyDayKeepsItsEndingButNewProgressClampsBeforeLastReply": 1,
-        "FanResponsesFollowStageDataInBothLayouts": 1,
-        "CancellingExitPreservesUnsavedScraps": 1,
+        "UnsupportedLegacyDaysAreRejectedAndCurrentProgressClampsBeforeLastReply": 1,
+        "UploadedPostOwnsConversationAndRetainsItsContent": 1,
+        "SettingsExitSavesBeforeQuit": 1,
+        "AssetCopyPreservesCampaignAndBindsMediaWithoutLeaking": 1,
+        "DraftPreviewValidatesCustomCutPaths": 1,
+        "DelayedMotionCanSeekAndFinishWithoutChangingTheSource": 4,
         "RejectsR0Save": 5,
         "PreviousManualEveningSaveKeepsItsPair": 1,
-        "DesktopResumesDetailAndWaitsForManualEvening": 1,
+        "RabbitAndBerryFinishInOrder": 3,
         "DesktopUsesStageClues": 3,
         "VariableScrapsSurviveEveryPhase": 3,
         "MenuResumesThroughCalendarAndResetCanBeCancelled": 1,
         "SpecialRouteStartsNextDayAndOnlyIntroducesItselfOnce": 1,
         "BadEndingStopsTheCalendarAndKeepsTheLastRecord": 1,
         "TwentyDaysReplayToFinalRecord": 2,
-        "WindowsPointerAndKeyboardCompleteAllLayouts": 1,
+        "WindowsPointerAndKeyboardCompleteRabbitDay": 1,
     })
     missing = required - Counter(case.get("methodname") for case in cases)
-    if (root.get("result") != "Passed" or len(cases) < 88 or missing
+    if (root.get("result") != "Passed" or len(cases) < 106 or missing
             or any(case.get("result") != "Passed" for case in cases)):
         raise RuntimeError(f"Incomplete PlayMode checks. Missing: {dict(missing)}. See {report}")
     return {"passed": len(cases), "failed": 0, "skipped": 0, "report_sha256": digest(report)}

@@ -81,6 +81,7 @@ internal static class StudioPreview
                 screen.RegisterCallback<KeyDownEvent>(Block, TrickleDown.TrickleDown);
                 screen.RegisterCallback<NavigationSubmitEvent>(Block, TrickleDown.TrickleDown);
             }
+            catalog = StageCatalog.Load();
             desktop.Preview(Config().Start(catalog), View);
             if (Solo != null && screen.Q(Solo) is VisualElement selected)
             {
@@ -160,8 +161,7 @@ public class StudioInspector : Editor
             foreach (var tool in ((StudioManager)target).GetComponentsInChildren<StudioTools>())
                 if (GUILayout.Button(tool.name)) Selection.activeGameObject = tool.gameObject;
             if (GUILayout.Button("UI 부품과 배치")) InterfaceArtWindow.Open();
-            if (GUILayout.Button("스테이지 복사")) StageAssetEditor.CreateStage();
-            if (GUILayout.Button("전체 검증")) StageBuildCheck.Validate();
+            StageLibrary.Draw();
             if (StudioPreview.error != null) EditorGUILayout.HelpBox(StudioPreview.error,MessageType.Error);
         }
         DrawDefaultInspector();
@@ -202,8 +202,7 @@ public class StudioToolsInspector : Editor
         }
         if (tool.section == StudioTools.Section.Stages)
         {
-            if (GUILayout.Button("스테이지 복사")) StageAssetEditor.CreateStage();
-            if (GUILayout.Button("전체 검증")) StageBuildCheck.Validate();
+            StageLibrary.Draw();
         }
     }
 }

@@ -1,0 +1,408 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f975d66cae88cc545ab8278e1e36d7c3, type: 3}
+  m_Name: Demo2
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.StageAsset
+  cuts: []
+  stage:
+    id: berry-cafe
+    title: "\uB538\uAE30 \uB514\uC800\uD2B8"
+    version: demo-1
+    theme: twitter
+    account: '@kao_kao'
+    avatar: avatar_player
+    uploadTime: 10:35
+    rules: pilot-v1
+    order: 2
+    day: 2
+    commentCount: 3
+    rewards:
+      upload:
+        followers: 40
+        suspicion: 0
+      superReply:
+        followers: 15
+        suspicion: -5
+      goodReply:
+        followers: 8
+        suspicion: -2
+      wrongReply:
+        followers: -8
+        suspicion: 5
+      bonus: 20
+    posts:
+    - id: S1
+      time: 09:49
+      author: "@\uD478\uB529^&\uCC3D"
+      avatar: avatar_0
+      link: 
+      body: (###)
+      words: DemoS1
+      media: 
+      reveals:
+      - GASP
+      polygon: []
+      reply: 0
+      likes: 186
+      clues:
+      - id: photo5
+        media: Prototype5
+        words: 
+        kind: 1
+        polygon:
+        - 0.36
+        - 0.22
+        - 0.5
+        - 0.18
+        - 0.64
+        - 0.22
+        - 0.66
+        - 0.82
+        - 0.5
+        - 0.85
+        - 0.34
+        - 0.82
+      - id: berry
+        media: 
+        words: DemoBerry
+        kind: 2
+        polygon: []
+      comments:
+      - body: "?????????????? \uFF9F \uFF9F ( \u0414 )"
+        words: DemoS1Reply0
+    - id: S2
+      time: 09:48
+      author: "@\uB2E8\u25A1\uCD94"
+      avatar: avatar_1
+      link: 
+      body: (###) (ToT)
+      words: DemoS2
+      media: 
+      reveals:
+      - SOB
+      - YUM
+      polygon: []
+      reply: 0
+      likes: 47
+      clues:
+      - id: photo6
+        media: Prototype6
+        words: 
+        kind: 1
+        polygon:
+        - 0.44
+        - 0.16
+        - 0.56
+        - 0.16
+        - 0.65
+        - 0.39
+        - 0.65
+        - 0.87
+        - 0.35
+        - 0.87
+        - 0.35
+        - 0.39
+      comments:
+      - body: "(###) \u3002\u30FB\u309A \u30FB(\u30CE\u0414`)\u30FB\u309A \u30FB\u3002"
+        words: DemoS2Reply0
+      - body: "( \u02C3 \u0335\u15DC\u02C2\u0335)\u30DA\u30ED (###)"
+        words: DemoS2Reply1
+    - id: S3
+      time: 09:47
+      author: "@\uD3EC%\uD3EC"
+      avatar: avatar_2
+      link: 
+      body: (###)
+      words: DemoS3
+      media: 
+      reveals:
+      - SHOCK
+      polygon: []
+      reply: 0
+      likes: 102
+      clues:
+      - id: photo7
+        media: Prototype7
+        words: 
+        kind: 1
+        polygon:
+        - 0.7
+        - 0.28
+        - 0.87
+        - 0.28
+        - 0.92
+        - 0.47
+        - 0.91
+        - 0.85
+        - 0.67
+        - 0.85
+        - 0.66
+        - 0.47
+      comments:
+      - body: "(###) \uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE (###)"
+        words: DemoS3Reply0
+    letters:
+    - id: L20
+      time: 19:10
+      author: "@\uB2E8\u25A1\uCD94"
+      avatar: avatar_1
+      link: S1
+      body: "(###) (\u02F6\u2661\u203F\u2661\u02F6)"
+      words: DemoL20
+      media: Prototype5
+      reveals:
+      - ADORING
+      cropLeft: 0
+      best:
+      - HAPPY
+      good: []
+      superReaction:
+        text: "\uB355\uBD84\uC5D0 \uC870\uAE08 \uAE30\uC6B4\uC774 \uB0AC\uC5B4\uC694."
+        desktopText: (^_^)/
+        media: 
+      goodReaction:
+        text: "\uC81C \uB9C8\uC74C\uC744 \uC54C\uC544\uC8FC\uC168\uB124\uC694."
+        desktopText: "(\xB4\u25BD`)"
+        media: 
+      wrongReaction:
+        text: "\uC544\uC9C1\uC740 \uC6C3\uAE30 \uD798\uB4E4\uC5B4\uC694\u2026"
+        desktopText: (T_T)
+        media: 
+    - id: L21
+      time: 19:17
+      author: "@\uBAA8^\uBAA8!"
+      avatar: avatar_3
+      link: S2
+      body: (ToT) (ToT) (ToT) (ToT) (ToT)
+      words: DemoL21
+      media: Prototype6
+      reveals: []
+      cropLeft: 0
+      best:
+      - SOB
+      good: []
+      superReaction:
+        text: "\uAC19\uC774 \uAFB8\uBA70 \uBD10\uC694!"
+        desktopText: "(\u2267\u25BD\u2266)"
+        media: 
+      goodReaction:
+        text: "\uC751\uC6D0 \uACE0\uB9C8\uC6CC\uC694."
+        desktopText: (^_^)
+        media: 
+      wrongReaction:
+        text: "\uAC19\uC774 \uD574 \uBCF4\uACE0 \uC2F6\uC5C8\uB294\uB370\u2026"
+        desktopText: "(\xB7_\xB7)"
+        media: 
+    - id: L22
+      time: 19:24
+      author: "@\uD3EC%\uD3EC"
+      avatar: avatar_2
+      link: S3
+      body: "(###) \u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A \U0001F353\U0001F353\U0001F353"
+      words: DemoL22
+      media: Prototype7
+      reveals:
+      - SPARK
+      cropLeft: 0
+      best:
+      - ADORING
+      - YUM
+      good:
+      - HAPPY
+      superReaction:
+        text: "\uC774 \uAC00\uACA9\uC774\uB77C\uB2C8, \uB180\uB78D\uC8E0!"
+        desktopText: "(\xB0\u25BD\xB0)"
+        media: 
+      goodReaction:
+        text: "\uAC19\uC774 \uAE30\uBED0\uD574 \uC918\uC11C \uACE0\uB9C8\uC6CC\uC694."
+        desktopText: (^o^)
+        media: 
+      wrongReaction:
+        text: "\uBCC4\uB85C \uC7AC\uBBF8\uC5C6\uC5C8\uB098\uC694?"
+        desktopText: (._.)
+        media: 
+    trend:
+      title: "\uB538\uAE30 \uB514\uC800\uD2B8"
+      response: "( \u02C3 \u0335 \u15DC\u02C2\u0335 )\u30DA\u30ED"
+      responseWords: DemoYUM
+      resultMedia: Prototype8
+      slots: 02000000i
+      clueIds:
+      - berry
+      accepted:
+      - YUM
+    conspiracy:
+      title: 
+      response: 
+      responseWords: 
+      resultMedia: 
+      slots: 
+      clueIds: []
+      accepted: []
+    overrideSpecialRewards: 0
+    specialRewards:
+      trendUpload:
+        followers: 40
+        suspicion: -20
+      conspiracyUpload:
+        followers: 100
+        suspicion: 20
+      wrongReply:
+        followers: 17
+        suspicion: 10
+      bonus: 20
+    faces:
+    - id: HAPPY
+      body: (^o^)
+      words: DemoHAPPY
+      tone: "\uD65C\uC9DD \uC6C3\uAE30"
+      emoji: 0
+      locked: 0
+    - id: TEAR
+      body: (ToT)
+      words: DemoTEAR
+      tone: "\uC5C9\uC5C9 \uC6B8\uAE30"
+      emoji: 0
+      locked: 0
+    - id: SWEAT
+      body: (^^;
+      words: DemoSWEAT
+      tone: "\uBA4B\uCA4D\uC740 \uC6C3\uC74C"
+      emoji: 0
+      locked: 0
+    - id: RAGE
+      body: "( ;\uFF40\u0414\xB4)"
+      words: DemoRAGE
+      tone: "\uD654\uB0B4\uAE30"
+      emoji: 0
+      locked: 0
+    - id: BUN
+      body: "\u208D\u1422.\u02EC.\u1422\u208E\u141F~"
+      words: DemoBUN
+      tone: "\uD1A0\uB07C\uCC98\uB7FC \uC778\uC0AC\uD558\uAE30"
+      emoji: 0
+      locked: 1
+    - id: GASP
+      body: "\uFF9F \uFF9F ( \u0414  )"
+      words: DemoGASP
+      tone: "\uAE5C\uC9DD \uB180\uB77C\uAE30"
+      emoji: 0
+      locked: 1
+    - id: SOB
+      body: "\u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
+      words: DemoSOB
+      tone: "\uB208\uBB3C\uC744 \uC3DF\uC73C\uBA70 \uC704\uB85C\uD558\uAE30"
+      emoji: 0
+      locked: 1
+    - id: YUM
+      body: "( \u02C3 \u0335 \u15DC\u02C2\u0335 )\u30DA\u30ED"
+      words: DemoYUM
+      tone: "\uB2EC\uCF64\uD55C \uB514\uC800\uD2B8\uB97C \uD55C\uC785 \uB9DB\uBCF4\uACE0 \uD589\uBCF5\uD574\uD558\uB294 \uD45C\uC815"
+      emoji: 0
+      locked: 1
+    - id: SHOCK
+      body: "\uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE"
+      words: DemoSHOCK
+      tone: "\uB180\uB77C\uC11C \uB450 \uC190 \uB4E4\uAE30"
+      emoji: 0
+      locked: 1
+    - id: ADORING
+      body: "(\u02F6\u2661\u203F\u2661\u02F6)"
+      words: DemoADORING
+      tone: "\uC0AC\uB791\uC5D0 \uBE60\uC9C0\uAE30"
+      emoji: 0
+      locked: 1
+    - id: JOY
+      body: "(\xB0\u25BD\xB0)"
+      words: DemoJOY
+      tone: "\uBC18\uAC00\uC6C0"
+      emoji: 0
+      locked: 1
+    - id: SPARK
+      body: "\u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A"
+      words: DemoSPARK
+      tone: "\uBC18\uC9DD\uC774\uB294 \uAE30\uC068"
+      emoji: 0
+      locked: 1
+    - id: Emoji01_Laugh
+      body: "\U0001F602"
+      words: Emoji01_Laugh
+      tone: "\uC6C3\uC74C"
+      emoji: 1
+      locked: 0
+    - id: Emoji02_Cry
+      body: "\U0001F62D"
+      words: Emoji02_Cry
+      tone: "\uB208\uBB3C"
+      emoji: 1
+      locked: 0
+    - id: Emoji03_Heart
+      body: "\U0001F497"
+      words: Emoji03_Heart
+      tone: "\uD558\uD2B8"
+      emoji: 1
+      locked: 0
+    - id: Emoji04_Fire
+      body: "\U0001F525"
+      words: Emoji04_Fire
+      tone: "\uBD88\uAF43"
+      emoji: 1
+      locked: 0
+    - id: Emoji05_Star
+      body: "\u2B50"
+      words: Emoji05_Star
+      tone: "\uBCC4"
+      emoji: 1
+      locked: 0
+    - id: Emoji06_Drop
+      body: "\U0001F4A7"
+      words: Emoji06_Drop
+      tone: "\uBB3C\uBC29\uC6B8"
+      emoji: 1
+      locked: 0
+    - id: Emoji07_Pudding
+      body: "\U0001F36E"
+      words: Emoji07_Pudding
+      tone: "\uD478\uB529"
+      emoji: 1
+      locked: 0
+    - id: Emoji08_Cake
+      body: "\U0001F370"
+      words: Emoji08_Cake
+      tone: "\uCF00\uC774\uD06C"
+      emoji: 1
+      locked: 0
+    - id: Emoji09_Berry
+      body: "\U0001F353"
+      words: Emoji09_Berry
+      tone: "\uB538\uAE30"
+      emoji: 1
+      locked: 0
+    - id: Emoji10_Cup
+      body: "\u2615"
+      words: Emoji10_Cup
+      tone: "\uCC3B\uC794"
+      emoji: 1
+      locked: 0
+    - id: Emoji11_Spoon
+      body: "\U0001F944"
+      words: Emoji11_Spoon
+      tone: "\uC21F\uAC00\uB77D"
+      emoji: 1
+      locked: 0
+    - id: Emoji12_Moon
+      body: "\U0001F319"
+      words: Emoji12_Moon
+      tone: "\uB2EC"
+      emoji: 1
+      locked: 0
+  media: []

@@ -13,7 +13,7 @@ internal sealed class InterfaceArtWindow : EditorWindow
     private Vector2 scroll;
     private string filter = "";
     private bool missing;
-    private string source;
+    private string source, backup, applied;
 
     [MenuItem("Kaoline/UI 부품과 배치")]
     internal static void Open() => GetWindow<InterfaceArtWindow>("UI 부품과 배치");
@@ -26,6 +26,15 @@ internal sealed class InterfaceArtWindow : EditorWindow
         foreach (var name in new[] { "Desktop", "DesktopTest", "SocialPost", "SocialPostTest", "FacePicker" })
             if (GUILayout.Button(name)) AssetDatabase.OpenAsset(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Folder + name + ".uxml"));
         EditorGUILayout.LabelField("공통 부품 · 사용처 및 상태", EditorStyles.boldLabel);
+        using (new EditorGUI.DisabledScope(backup == null || File.ReadAllText(Sheet) != applied))
+        if (GUILayout.Button("마지막 그림 교체 되돌리기"))
+        {
+            File.WriteAllText(Sheet,backup);
+            source = backup;
+            backup = applied = null;
+            AssetDatabase.ImportAsset(Sheet);
+            StudioPreview.Queue();
+        }
         filter = EditorGUILayout.TextField("검색", filter);
         missing = EditorGUILayout.Toggle("누락 / 임시만", missing);
         scroll = EditorGUILayout.BeginScrollView(scroll);
@@ -52,7 +61,12 @@ internal sealed class InterfaceArtWindow : EditorWindow
                 continue;
             }
             if (source != File.ReadAllText(Sheet)) { OnFocus(); break; }
+            var size = image && (image.width != replacement.width || image.height != replacement.height)
+                ? $"크기 변경 {image.width}×{image.height} → {replacement.width}×{replacement.height}\n" : "";
+            if (!EditorUtility.DisplayDialog("공통 그림 교체", size + use + "\n이 스타일의 모든 사용처에 적용합니다.", "교체", "취소")) continue;
+            backup = source;
             source = source.Remove(path.Index, path.Length).Insert(path.Index, asset.Substring(Folder.Length));
+            applied = source;
             File.WriteAllText(Sheet, source);
             AssetDatabase.ImportAsset(Sheet);
             break;

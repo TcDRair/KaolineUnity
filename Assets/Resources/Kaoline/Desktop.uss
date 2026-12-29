@@ -322,6 +322,10 @@
 .judged-paper .art-DetachedSlot { position: absolute; width: 100%; height: 100%; }
 #judgment .art-JudgeHeart { position: absolute; top: 346px; left: 230px; width: 90px; height: 82px; }
 #judgment .art-JudgeBroken { position: absolute; top: 346px; left: 224px; width: 102px; height: 88px; }
+#judgment.has-result .judgment-board { height: 236px; padding-right: 100px; background-size: 100% 100%; }
+#judgment .judgment-result { position: absolute; left: 14px; top: 13px; width: 376px; height: 210px; }
+#judgment.has-result .judged-paper { top: 190px; width: 136px; height: 108px; min-width: 0; }
+#judgment.has-result .art-JudgeHeart { left: 382px; top: 324px; }
 #judgment .control { position: absolute; top: 434px; left: 219px; width: 112px; height: 80px; margin: 0; padding: 0; }
 #dialog-overlay .art-Photo .close-photo { position: absolute; top: 2px; right: 6px; width: 44px; height: 42px; background-color: transparent; border-width: 0; margin: 0; padding: 0; }
 .zoom-author, .zoom-reactions { flex-direction: row; align-items: center; height: 54px; }

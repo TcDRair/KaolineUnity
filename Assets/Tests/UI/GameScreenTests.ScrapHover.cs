@@ -8,6 +8,23 @@ namespace Kaoline.Tests
 {
     public sealed partial class GameScreenTests
     {
+        [TestCase("photo0", "Forecast", 250, 85)]
+        [TestCase("photo1", "Doll", 266, 118)]
+        [TestCase("photo2", "Wash", 276, 150)]
+        [TestCase("photo3", "Rabbit", 260, 120)]
+        public void RainCluesUseTheMatchingArtworkAndCut(string id, string subject, int x, int y)
+        {
+            var day = StageCatalog.Load().OnDay(1);
+            var piece = day.FindPiece(id);
+            var image = day.ResolveArt("Media/" + piece.media);
+            Assert.That(image.name, Is.EqualTo("Draft_S01_" + subject));
+            Assert.That(image.filterMode, Is.EqualTo(FilterMode.Point));
+            var path = CuttableScrap.Decode(piece.Polygon);
+            Assert.That(PolygonScrapMasker.Inside(path, (float)x / image.width, (float)y / image.height), Is.True);
+            Assert.That(PolygonScrapMasker.Inside(path, .1f, .1f), Is.False);
+            Assert.That(day.ResolveArt("Media/" + day.trend.resultMedia).name, Is.EqualTo("Draft_S01_Result"));
+        }
+
         [UnityTest]
         public IEnumerator ImageHoverTracksCutPolygonWithoutShrinkingClickTarget()
         {
@@ -23,9 +40,11 @@ namespace Kaoline.Tests
             Assert.That(photo.ClassListContains("cut-highlight"), Is.True);
             Assert.That(photo.resolvedStyle.backgroundColor.a, Is.Zero);
 
-            // photo0's cut spans x = 39–61% of the image at mid-height.
-            var center = source.worldBound.center;
-            var outside = Rect.NormalizedToPoint(source.worldBound, new Vector2(.25f, .5f));
+            // The large rain cloud sits above the forecast icons. Account for letterboxing.
+            var bounds = source.worldBound;
+            float height = Mathf.Min(bounds.height, bounds.width * source.image.height / source.image.width);
+            var center = bounds.center - new Vector2(0, height * .22f);
+            var outside = bounds.center + new Vector2(0, height * .19f);
             Move(center, true);
             Move(outside, false);
             Assert.That(root.panel.Pick(outside), Is.SameAs(photo));

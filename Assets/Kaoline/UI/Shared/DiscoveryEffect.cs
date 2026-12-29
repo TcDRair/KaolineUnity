@@ -165,7 +165,10 @@ namespace Kaoline
                     orb.style.left = center.x - 68;
                     orb.style.top = center.y - 32;
                     orb.style.opacity = elapsed < motion.delay ? 0 : 1;
-                    orb.style.scale = new Scale(Vector3.one * Mathf.Lerp(1, .15f, Mathf.SmoothStep(0, 1, (t - .72f) / .28f)));
+                    float pop = MotionProfile.Stretch(StudioMotion.Discover, t).x;
+                    float size = pop * Mathf.Lerp(1, .15f, Mathf.SmoothStep(0, 1, (t - .72f) / .28f));
+                    orb.style.scale = new Scale(new Vector3(size, size, 1));
+                    spark.style.rotate = new Rotate(Angle.Degrees(180 * t));
                     orb.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Discover, t)));
                 }
                 Tick();

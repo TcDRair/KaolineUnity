@@ -500,8 +500,10 @@ namespace Kaoline.Tests
             Assert.That(Pixel(paper, 10, paper.height - 10).a, Is.Zero);
             Assert.That(Pixel(paper, paper.width / 2, paper.height / 2).a, Is.EqualTo(255));
             Assert.That(Pixel(hole, 12, 12), Is.EqualTo(Pixel(original, 12, 12)));
-            var center = Pixel(hole, hole.width / 2, hole.height / 2);
-            Assert.That(center, Is.Not.EqualTo(Pixel(original, original.width / 2, original.height / 2)));
+            // ReadPixels counts from the bottom. The cloud sits at (250, 85) from the top.
+            var center = Pixel(hole, 250, hole.height - 1 - 85);
+            Assert.That(center, Is.Not.EqualTo(Pixel(original, 250, original.height - 1 - 85)));
+            Assert.That(Pixel(hole, 250, 90), Is.EqualTo(Pixel(original, 250, 90)));
             Assert.That(center.r, Is.GreaterThan(230));
             Assert.That(center.b, Is.GreaterThan(230));
         }
@@ -548,7 +550,28 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("piece-photo0").Q("cut-preview").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
                 var originalPhoto = root.Q<Image>("piece-photo0").image;
                 Assert.That(root.Q("write-scraps").enabledSelf, Is.False);
-                Press("connect-photo0");
+                // Let one full cut and attachment play. Press() fast-forwards subsequent cuts.
+                var cloud = root.Q<Button>("connect-photo0");
+                using (var submit = NavigationSubmitEvent.GetPooled())
+                {
+                    submit.target = cloud;
+                    cloud.SendEvent(submit);
+                }
+                Assert.That(root.Q("cut-animation"), Is.Not.Null);
+                Assert.That(root.Q("remove-scrap-1"), Is.Null);
+                float cutTime = MotionProfile.Load(StudioMotion.Cut).Total;
+                float flightTime = MotionProfile.Load(StudioMotion.Attach).Total;
+                yield return new WaitForSecondsRealtime(cutTime * .5f);
+#if UNITY_EDITOR
+                Capture(target, $"Demo-{width}-Cutting");
+#endif
+                yield return new WaitForSecondsRealtime(cutTime * .5f + flightTime * .35f);
+#if UNITY_EDITOR
+                Capture(target, $"Demo-{width}-Attaching");
+#endif
+                yield return new WaitForSecondsRealtime(flightTime * .65f + .12f);
+                Assert.That(root.Q("cut-animation"), Is.Null);
+                Assert.That(root.Q("desktop-frame").enabledSelf, Is.True);
                 var hole = root.Q<Image>("piece-photo0").image;
                 Assert.That(hole, Is.Not.SameAs(originalPhoto));
                 Assert.That(hole.width, Is.EqualTo(originalPhoto.width));
@@ -574,6 +597,7 @@ namespace Kaoline.Tests
                 Assert.That(judged.ElementAt(0).ClassListContains("falling"), Is.False);
                 var drop = MotionProfile.Load(StudioMotion.Drop);
                 yield return new WaitForSecondsRealtime(drop.Total + .12f);
+                Assert.That(root.Q(className: "art-JudgeBroken"), Is.Not.Null);
                 var falling = judged.ElementAt(1);
                 foreach (var part in new[] { "paper-image", "paper-tape" })
                 {
@@ -613,6 +637,7 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("judgment"), Is.Null);
                 Press("write-scraps");
                 yield return Frame("Match");
+                Assert.That(root.Q<Image>(className: "judgment-result").image.name, Is.EqualTo("Draft_S01_Result"));
                 Assert.That(root.Q(className: "judgment-board").layout.width, Is.EqualTo(404).Within(1));
                 Assert.That(root.Q(className: "art-JudgeHeart").layout.height, Is.EqualTo(82).Within(1));
                 Press("judge-next");
@@ -810,6 +835,23 @@ namespace Kaoline.Tests
                 Press("debug-hint");
                 Assert.That(secondText.ClassListContains("cut-highlight"), Is.False);
                 Key(KeyCode.F9);
+                RevealPiece(secondText);
+                yield return null;
+                Press("toggle-cut-V1");
+                Assert.That(secondText.enabledSelf, Is.False);
+                Assert.That(secondText.ClassListContains("cut-mismatch"), Is.True);
+                using (var down = PointerDownEvent.GetPooled(new Event
+                    { type = EventType.MouseDown, mousePosition = secondText.worldBound.center, button = 0 }))
+                {
+                    down.target = root.panel.Pick(secondText.worldBound.center);
+                    Assert.That(down.target, Is.SameAs(secondText));
+                    secondText.SendEvent(down);
+                }
+                Assert.That(root.Q("rejected-piece"), Is.Not.Null);
+                yield return new WaitForSecondsRealtime(MotionProfile.Load(StudioMotion.Drop).Total * 2 + .1f);
+                Assert.That(root.Q("rejected-piece"), Is.Null);
+                Assert.That(root.Query(className: "attached-piece").ToList().Count, Is.EqualTo(1));
+                Assert.That(root.Q("write-scraps").enabledSelf, Is.False);
 
                 // 03. SP2: Stage 3 text-only post + hashtag highlight + cut toggle
                 yield return OpenPreview(3, ScenePreviewConfig.StartScreen.Day);

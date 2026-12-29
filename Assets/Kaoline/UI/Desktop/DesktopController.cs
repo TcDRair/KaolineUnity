@@ -467,6 +467,8 @@ namespace Kaoline
         {
             float t = motion.Sample(elapsed);
             var position = motion.Position(StudioMotion.Tear, t);
+            var scale = MotionProfile.Stretch(StudioMotion.Tear, t);
+            front.style.scale = new Scale(new Vector3(scale.x, scale.y, 1));
             front.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Tear, t)));
             front.style.translate = new Translate(position.x, position.y);
             front.style.display = elapsed >= motion.Total ? DisplayStyle.None : DisplayStyle.Flex;
@@ -541,14 +543,25 @@ namespace Kaoline
 
         private void PickPost(ScrapPiece item)
         {
-            if (!run.CanConnect || !run.Scraps.CanAdd(item) || root.Q("cut-animation") != null) return;
+            if (!run.CanConnect || run.Scraps.Contains(item) || root.Q("cut-animation") != null) return;
             puzzleHidden = false;
             RefreshCaption();
             var puzzle = root.Q("puzzle");
             DesktopWindows.Raise(puzzle);
-            var slot = puzzle.Q("scrap-" + (run.Scraps.NextSlot(item) + 1));
+            int index = run.Scraps.NextSlot(item);
             var row = timeline.Scroll.Q("post-" + item.post.id);
-            ScrapCut.Play(root, ScrapCut.Source(row, item), slot, item, () => Attach(item));
+            var source = ScrapCut.Source(row, item);
+            if (index < 0)
+            {
+                for (int i = 0; i < run.Scraps.Required; i++)
+                    if (run.Scraps.At(i) == null)
+                    {
+                        ScrapCut.Reject(root, source, puzzle.Q("scrap-" + (i + 1)), item);
+                        break;
+                    }
+                return;
+            }
+            ScrapCut.Play(root, source, puzzle.Q("scrap-" + (index + 1)), item, () => Attach(item));
         }
 
         private void Attach(ScrapPiece item)
@@ -564,20 +577,30 @@ namespace Kaoline
             else timeline.Scroll.Focus();
         }
 
-        private static void AnimateDrop(VisualElement slot)
+        private static void AnimateMiss(VisualElement board, VisualElement heart)
         {
             var motion = MotionProfile.Load(StudioMotion.Drop);
-            var image = slot.Q(className: "paper-image");
-            var tape = slot.Q(className: "paper-tape");
+            var falling = board.Query(className: "falling").ToList()
+                .Select(slot => (image: slot.Q(className: "paper-image"), tape: slot.Q(className: "paper-tape")))
+                .ToArray();
             var start = Time.realtimeSinceStartup;
             IVisualElementScheduledItem timer = null;
-            timer = slot.schedule.Execute(() =>
+            timer = board.schedule.Execute(() =>
             {
                 var elapsed = Time.realtimeSinceStartup - start;
                 var t = motion.Sample(elapsed);
                 var p = motion.Position(StudioMotion.Drop, t);
-                image.style.translate = tape.style.translate = new Translate(p.x, p.y);
-                image.style.rotate = tape.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Drop, t)));
+                var scale = MotionProfile.Stretch(StudioMotion.Drop, t);
+                foreach (var (image, tape) in falling)
+                {
+                    image.style.scale = new Scale(new Vector3(scale.x, scale.y, 1));
+                    image.style.translate = tape.style.translate = new Translate(p.x, p.y);
+                    image.style.rotate = tape.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Drop, t)));
+                }
+                heart.EnableInClassList("art-JudgeHeart", t < .32f);
+                heart.EnableInClassList("art-JudgeBroken", t >= .32f);
+                heart.style.translate = new Translate(0, -24 * Mathf.Sin(Mathf.PI * t));
+                heart.style.scale = new Scale(new Vector3(scale.y, scale.x, 1));
                 if (elapsed >= motion.Total) timer.Pause();
             }).Every(16);
         }
@@ -597,10 +620,16 @@ namespace Kaoline
                 }
                 PuzzleView.AddPiece(slot, art, piece);
                 board.Add(slot);
-                if (slot.ClassListContains("falling")) AnimateDrop(slot);
+            }
+            if (matched && !string.IsNullOrEmpty(run.Topic.resultMedia))
+            {
+                panel.AddToClassList("has-result");
+                board.Add(art.Picture("Media/" + run.Topic.resultMedia, "judgment-result"));
             }
             panel.Add(board);
-            panel.Add(Box(matched ? "art-JudgeHeart" : "art-JudgeBroken"));
+            var heart = Box("art-JudgeHeart");
+            panel.Add(heart);
+            if (!matched) AnimateMiss(board, heart);
             var next = Control("", () =>
             {
                 overlay.Close(false);

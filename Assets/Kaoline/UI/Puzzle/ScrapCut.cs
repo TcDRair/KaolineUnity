@@ -128,6 +128,45 @@ namespace Kaoline
             source.Q("cut-preview").style.display = DisplayStyle.None;
         }
 
+        internal static void Reject(VisualElement root, Image source, VisualElement target, ScrapPiece post)
+        {
+            if (root.Q("rejected-piece") != null) return;
+            var (_, cut) = ((Texture, CuttableScrap))source.userData;
+            var ghost = new Image
+            {
+                name = "rejected-piece", image = cut?.piece ? cut.piece : source.image,
+                pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.ScaleToFit
+            };
+            var size = post.Kind == ScrapKind.Image ? new Vector2(108, 92) : new Vector2(124, 42);
+            ghost.style.position = Position.Absolute;
+            ghost.style.width = size.x;
+            ghost.style.height = size.y;
+            ghost.style.visibility = Visibility.Hidden;
+            root.Add(ghost);
+            var start = root.WorldToLocal(source.worldBound.center);
+            var motion = MotionProfile.Load(StudioMotion.Drop);
+            float begin = Time.realtimeSinceStartup;
+            ghost.schedule.Execute(() =>
+            {
+                float elapsed = Time.realtimeSinceStartup - begin;
+                if (elapsed >= motion.Total * 2 || source.panel == null || target.panel == null)
+                {
+                    ghost.RemoveFromHierarchy();
+                    return;
+                }
+                float t = motion.Sample(elapsed / 2);
+                float trip = t < .45f ? t / .45f : (1 - t) / .55f;
+                var end = root.WorldToLocal(target.worldBound.center);
+                var center = Vector2.Lerp(start, end, trip) - size / 2;
+                ghost.style.visibility = Visibility.Visible;
+                ghost.style.left = center.x;
+                ghost.style.top = center.y + (t < .45f ? -48 : 74) * Mathf.Sin(Mathf.PI * trip);
+                float impact = Mathf.Pow(trip, 8);
+                ghost.style.scale = new Scale(new Vector3(1 + .24f * impact, 1 - .26f * impact, 1));
+                ghost.style.rotate = new Rotate(Angle.Degrees(motion.degrees * Mathf.Sin(2 * Mathf.PI * t)));
+            }).Every(16);
+        }
+
         internal static void Play(VisualElement root, Image source, VisualElement target, ScrapPiece post, Action done)
         {
             var (_, cut) = ((Texture, CuttableScrap))source.userData;
@@ -137,14 +176,22 @@ namespace Kaoline
             var size = source.ChangeCoordinatesTo(root, rect.max) - start;
             var points = Path(cut, size, post.Kind == ScrapKind.Text);
             float length = 0;
+            var min = points[0];
+            var max = points[0];
             for (int i = 0; i < points.Length; i++)
+            {
+                min = Vector2.Min(min, points[i]);
+                max = Vector2.Max(max, points[i]);
                 length += Vector2.Distance(points[i], points[(i + 1) % points.Length]);
+            }
+            var origin = start + (min + max) / 2;
+            var destination = target.Q(className: "paper-slot") ?? target;
 
             var curtain = Box("cut-curtain");
             curtain.name = "cut-animation";
             curtain.StretchToParentSize();
             var scissors = Box("scissors");
-            var piece = new Image { image = cut?.piece ? cut.piece : source.image };
+            var piece = new Image { image = cut?.piece ? cut.piece : source.image, scaleMode = ScaleMode.ScaleToFit };
             var skip = Control("", Finish, "cut-skip", "skip-cut");
             skip.StretchToParentSize();
             curtain.Add(scissors);
@@ -199,9 +246,10 @@ namespace Kaoline
                 source.image = post.Kind == ScrapKind.Text ? null : cut?.hole;
                 source.EnableInClassList("scrap-hole", post.Kind == ScrapKind.Text || cut == null || !cut.hole);
                 float t = attaching.Sample(time - cutting.Total);
-                var end = root.WorldToLocal(target.worldBound.center);
-                var center = Vector2.Lerp(start + size / 2, end, t) + attaching.Position(StudioMotion.Attach, t);
-                Place(piece, center, Vector2.Lerp(size, post.Kind == ScrapKind.Image ? new Vector2(182, 84) : new Vector2(148, 38), t));
+                var bounds = destination.ChangeCoordinatesTo(root, destination.contentRect);
+                var center = Vector2.Lerp(origin, bounds.center, t) + attaching.Position(StudioMotion.Attach, t);
+                var stretch = MotionProfile.Stretch(StudioMotion.Attach, t);
+                Place(piece, center, Vector2.Scale(Vector2.Lerp(max - min, bounds.size, t), stretch));
                 piece.style.rotate = new Rotate(Angle.Degrees(attaching.Rotation(StudioMotion.Attach, t)));
             }
 

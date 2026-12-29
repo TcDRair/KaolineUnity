@@ -46,6 +46,7 @@ namespace Kaoline
             if (active == null) return;
             for (var node = evt.target as VisualElement; node != null; node = node.parent)
                 if (node.ClassListContains("post-cut-toggle") || node.ClassListContains("cut-highlight") ||
+                    node.ClassListContains("cut-mismatch") ||
                     node.name == "debug-settings-layer" || node == scroll.verticalScroller) return;
             Close();
         }
@@ -85,6 +86,20 @@ namespace Kaoline
             toggle.Add(Box("art-CutLine"));
             row.Insert(0, toggle);
             var targets = new List<(ScrapPiece piece, Image source, Button button)>();
+            // A mismatched target can give pointer feedback, but must never accept a submit.
+            row.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0 || active != row) return;
+                foreach (var (piece, source, button) in targets)
+                {
+                    if (evt.target != button || !button.ClassListContains("cut-mismatch") ||
+                        !Available(piece, source)) continue;
+                    evt.StopPropagation();
+                    Close();
+                    pick(piece);
+                    return;
+                }
+            }, TrickleDown.TrickleDown);
             for (int i = 0; i < post.PieceCount; i++)
             {
                 var piece = post.Piece(i);
@@ -100,14 +115,15 @@ namespace Kaoline
                 ScrapCut.Bind(row, button, piece, art);
                 button.clicked += () =>
                 {
-                    if (active != row || !Eligible(piece, source)) return;
+                    if (active != row || !Available(piece, source) || !run.Scraps.CanAdd(piece)) return;
                     Close();
                     pick(piece);
                 };
                 targets.Add((piece, source, button));
                 source.RegisterCallback<GeometryChangedEvent>(_ => UpdateRow());
             }
-            bool Eligible(ScrapPiece piece, Image source) => run.CanConnect && run.Scraps.CanAdd(piece)
+            bool Available(ScrapPiece piece, Image source) => run.CanConnect && !run.Scraps.Contains(piece)
+                && run.Scraps.Items.Count < run.Scraps.Required
                 && source.panel != null && ScrapCut.InView(scroll, source);
 
             void UpdateRow()
@@ -115,12 +131,14 @@ namespace Kaoline
                 bool any = false, allTaken = true;
                 foreach (var (piece, source, button) in targets)
                 {
-                    bool eligible = Eligible(piece, source);
-                    any |= eligible;
+                    bool available = Available(piece, source);
+                    any |= available;
                     allTaken &= run.Scraps.Contains(piece);
-                    bool lit = active == row && eligible;
+                    bool selectable = active == row && available;
+                    bool lit = selectable && run.Scraps.CanAdd(piece);
                     button.SetEnabled(lit);
-                    button.pickingMode = lit ? PickingMode.Position : PickingMode.Ignore;
+                    button.pickingMode = selectable ? PickingMode.Position : PickingMode.Ignore;
+                    button.EnableInClassList("cut-mismatch", selectable && !lit);
                     button.EnableInClassList("cut-highlight", lit);
                     if (!lit) button.RemoveFromClassList("cut-hover");
                     source.Q("cut-preview").style.display = lit ? DisplayStyle.Flex : DisplayStyle.None;

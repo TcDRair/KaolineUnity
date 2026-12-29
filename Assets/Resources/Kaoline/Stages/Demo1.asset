@@ -102,7 +102,7 @@ MonoBehaviour:
     faces: []
   media:
   - key: Prototype4
-    image: {fileID: 2800000, guid: 8675cb6ff43f647409f81727903cfdb7, type: 3}
+    image: {fileID: 2800000, guid: 1b90baa621794562b5c16d211c720adf, type: 3}
   sharedContent: 1
   player: {fileID: 11400000, guid: 13ec4f563757f064aa66617d3c122ebb, type: 2}
   posts:

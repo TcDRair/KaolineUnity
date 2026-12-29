@@ -31,7 +31,24 @@ namespace Kaoline
             if (motion == StudioMotion.Discover) return offset * (4 * t * (1 - t));
             if (motion == StudioMotion.Attach) return offset * Mathf.Sin(Mathf.PI * t);
             if (motion == StudioMotion.Tear) return new Vector2(offset.x * t, offset.y * t * t);
+            if (motion == StudioMotion.Drop && t < 1)
+                return new Vector2(offset.x * t, offset.y * t * t - 12 * Mathf.Sin(Mathf.PI * t));
             return offset * t;
+        }
+
+        // Keep the studio preview and live UI on the same normalized timeline.
+        public static Vector2 Stretch(StudioMotion motion, float t)
+        {
+            if (t <= 0 || t >= 1) return Vector2.one;
+            float arc = Mathf.Sin(Mathf.PI * t);
+            return motion switch
+            {
+                StudioMotion.Discover => Vector2.one * (1 + .28f * arc),
+                StudioMotion.Attach => Vector2.one * (1 + .12f * arc),
+                StudioMotion.Tear => new Vector2(1 + .06f * arc, 1 - .19f * arc),
+                StudioMotion.Drop => new Vector2(1 - .09f * arc, 1 + .12f * arc),
+                _ => Vector2.one
+            };
         }
 
         public float Rotation(StudioMotion motion, float t) =>

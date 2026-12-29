@@ -179,6 +179,7 @@ public sealed class MotionInspector
                 position.y -= 55;
             }
             GUIUtility.RotateAroundPivot(angle, position);
+            GUIUtility.ScaleAroundPivot(MotionProfile.Stretch(kind, t), position);
             var texture = Resources.Load<Texture2D>("Kaoline/" + path);
             if (texture) GUI.DrawTexture(new Rect(position - new Vector2(35, 32), new Vector2(70, 64)), texture, ScaleMode.ScaleToFit);
         }

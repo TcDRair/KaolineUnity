@@ -1636,6 +1636,31 @@
             "origin": 0
         },
         {
+            "name": "Draft_S01_Doll",
+            "path": "Assets/StageContent/Media/Drafts/Draft_S01_Doll.png",
+            "origin": 1
+        },
+        {
+            "name": "Draft_S01_Forecast",
+            "path": "Assets/StageContent/Media/Drafts/Draft_S01_Forecast.png",
+            "origin": 1
+        },
+        {
+            "name": "Draft_S01_Rabbit",
+            "path": "Assets/StageContent/Media/Drafts/Draft_S01_Rabbit.png",
+            "origin": 1
+        },
+        {
+            "name": "Draft_S01_Result",
+            "path": "Assets/StageContent/Media/Drafts/Draft_S01_Result.png",
+            "origin": 1
+        },
+        {
+            "name": "Draft_S01_Wash",
+            "path": "Assets/StageContent/Media/Drafts/Draft_S01_Wash.png",
+            "origin": 1
+        },
+        {
             "name": "Sample_Avatar_MagicalOfficial",
             "path": "Assets/StageContent/Media/Samples/Sample_Avatar_MagicalOfficial.png",
             "origin": 0

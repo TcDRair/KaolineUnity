@@ -27,6 +27,13 @@ namespace Kaoline
             return bounds.width > 0 && bounds.height > 0 && viewport.contentRect.Contains(bounds.center);
         }
 
+        private static Vector2[] Path(CuttableScrap cut, Vector2 size, bool text)
+        {
+            if (!text || size.x >= 120 && size.y >= 60) return CuttableScrap.Outline(cut, size);
+            return new[] { new Vector2(-4, -4), new Vector2(size.x + 4, -4),
+                size + new Vector2(4, 4), new Vector2(-4, size.y + 4) };
+        }
+
         internal static void Bind(VisualElement row, Button button, ScrapPiece post, StageArt art)
         {
             var source = Source(row, post);
@@ -36,11 +43,17 @@ namespace Kaoline
             outline.StretchToParentSize();
             outline.style.display = DisplayStyle.None;
             source.Add(outline);
-            if (cut?.preview) outline.style.backgroundImage = cut.preview;
-            else outline.generateVisualContent += context =>
+            if (cut?.preview && post.Kind != ScrapKind.Text) outline.style.backgroundImage = cut.preview;
+            else outline.generateVisualContent += Draw;
+            if (post.Kind == ScrapKind.Text)
+                source.generateVisualContent += context =>
+                {
+                    if (source.ClassListContains("scrap-hole")) Draw(context);
+                };
+            void Draw(MeshGenerationContext context)
             {
                 var rect = Fitted(source);
-                var points = CuttableScrap.Outline(cut, rect.size);
+                var points = Path(cut, rect.size, post.Kind == ScrapKind.Text);
                 for (int i = 0; i < points.Length; i++) points[i] += rect.position;
                 var pen = context.painter2D;
                 pen.lineWidth = 2;
@@ -58,15 +71,10 @@ namespace Kaoline
                     }
                 }
                 pen.Stroke();
-            };
+            }
             button.RegisterCallback<PointerEnterEvent>(_ =>
-            {
-                if (button.enabledInHierarchy) outline.style.display = DisplayStyle.Flex;
-            });
-            button.RegisterCallback<PointerLeaveEvent>(_ =>
-            {
-                if (button.enabledInHierarchy) outline.style.display = DisplayStyle.None;
-            });
+                button.EnableInClassList("cut-hover", button.ClassListContains("cut-highlight")));
+            button.RegisterCallback<PointerLeaveEvent>(_ => button.RemoveFromClassList("cut-hover"));
             source.userData = (original, cut);
         }
 
@@ -74,8 +82,8 @@ namespace Kaoline
         {
             var source = Source(row, post);
             var (original, cut) = ((Texture, CuttableScrap))source.userData;
-            source.EnableInClassList("scrap-hole", selected && (cut == null || !cut.hole));
-            source.image = selected ? cut?.hole : original;
+            source.EnableInClassList("scrap-hole", selected && (post.Kind == ScrapKind.Text || cut == null || !cut.hole));
+            source.image = selected ? (post.Kind == ScrapKind.Text ? null : cut?.hole) : original;
             source.Q("cut-preview").style.display = DisplayStyle.None;
         }
 
@@ -86,7 +94,7 @@ namespace Kaoline
             var rect = Fitted(source);
             var start = source.ChangeCoordinatesTo(root, rect.position);
             var size = source.ChangeCoordinatesTo(root, rect.max) - start;
-            var points = CuttableScrap.Outline(cut, size);
+            var points = Path(cut, size, post.Kind == ScrapKind.Text);
             float length = 0;
             for (int i = 0; i < points.Length; i++)
                 length += Vector2.Distance(points[i], points[(i + 1) % points.Length]);
@@ -136,7 +144,7 @@ namespace Kaoline
                         float distance = Vector2.Distance(a, b);
                         if (distance > 0 && left <= distance)
                         {
-                            Place(scissors, start + Vector2.Lerp(a, b, left / distance), new Vector2(50, 40));
+                            Place(scissors, start + Vector2.Lerp(a, b, left / distance), post.Kind == ScrapKind.Text ? new Vector2(36, 28) : new Vector2(50, 40));
                             scissors.style.rotate = new Rotate(Angle.Degrees(Vector2.SignedAngle(Vector2.right, b - a)));
                             break;
                         }
@@ -145,8 +153,8 @@ namespace Kaoline
                     return;
                 }
                 if (preview != null) preview.style.display = DisplayStyle.None;
-                source.image = cut?.hole;
-                source.EnableInClassList("scrap-hole", (cut == null || !cut.hole));
+                source.image = post.Kind == ScrapKind.Text ? null : cut?.hole;
+                source.EnableInClassList("scrap-hole", post.Kind == ScrapKind.Text || cut == null || !cut.hole);
                 float t = attaching.Sample(time - cutting.Total);
                 var end = root.WorldToLocal(target.worldBound.center);
                 var center = Vector2.Lerp(start + size / 2, end, t) + attaching.Position(StudioMotion.Attach, t);

@@ -121,7 +121,48 @@ public abstract class ContentEditor : Editor
 }
 
 [CustomEditor(typeof(PostAsset))]
-public sealed class PostAssetEditor : ContentEditor { }
+public sealed class PostAssetEditor : ContentEditor
+{
+    private Clue[] candidates;
+    private bool[] selected;
+    private string snapshot;
+
+    public override void OnInspectorGUI()
+    {
+        base.OnInspectorGUI();
+        var asset = (PostAsset)target;
+        var post = asset.post;
+        if (candidates != null && snapshot != JsonUtility.ToJson(post)) candidates = null;
+        if (GUILayout.Button("본문·댓글에서 텍스트 조각 후보 추출"))
+        {
+            var owner = StageArtMigration.Stages.FirstOrDefault(s => s.sharedContent && s.posts.Contains(asset));
+            var library = owner ? owner.symbols : AssetDatabase.LoadAssetAtPath<FaceLibrary>("Assets/StageContent/Faces.asset");
+            var faces = library ? library.faces.Where(f => !owner || !owner.disabledFaces.Contains(f.id)).ToArray()
+                : Array.Empty<Face>();
+            candidates = TextClueCandidates.Extract(post, faces);
+            selected = new bool[candidates.Length];
+            snapshot = JsonUtility.ToJson(post);
+        }
+        if (candidates == null) return;
+        if (candidates.Length == 0) EditorGUILayout.HelpBox("추가할 텍스트 조각이 없습니다.", MessageType.Info);
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            var clue = candidates[i];
+            string row = clue.anchor == ClueAnchor.Body ? "본문" : $"댓글 {clue.commentIndex + 1}";
+            using var scope = new EditorGUI.DisabledScope(string.IsNullOrEmpty(clue.words));
+            selected[i] = EditorGUILayout.ToggleLeft($"{row} · {clue.tokenText} · {clue.occurrence + 1}번째 · {clue.words ?? "문장 그림 미등록"}", selected[i]);
+        }
+        using (new EditorGUI.DisabledScope(!selected.Any(value => value)))
+        {
+            if (!GUILayout.Button("선택한 텍스트 조각 등록")) return;
+            Undo.RecordObject(asset, "텍스트 조각 등록");
+            post.clues = (post.clues ?? Array.Empty<Clue>()).Concat(candidates.Where((_, i) => selected[i])).ToArray();
+            EditorUtility.SetDirty(asset);
+            candidates = null;
+            StudioPreview.Queue();
+        }
+    }
+}
 
 [CustomEditor(typeof(FaceLibrary))]
 public sealed class FaceLibraryEditor : ContentEditor { }

@@ -84,7 +84,13 @@ namespace Kaoline.Tests
                 yield return null;
                 var button = root.Q<Button>(name);
                 Assert.That(button, Is.Not.Null, name);
-                if (name.StartsWith("connect-")) RevealPiece(button);
+                if (name.StartsWith("connect-"))
+                {
+                    var toggle = ToggleFor(button);
+                    RevealPiece(button);
+                    if (!button.enabledSelf) yield return Click(toggle.name);
+                    RevealPiece(button);
+                }
                 else button.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(button);
                 yield return null;
                 Assert.That(button.enabledInHierarchy, Is.True, name);
@@ -265,6 +271,13 @@ namespace Kaoline.Tests
             yield return null;
         }
 
+        private static Button ToggleFor(Button button)
+        {
+            var row = button.parent;
+            while (!row.ClassListContains("scrap-post")) row = row.parent;
+            return row.Q<Button>(className: "post-cut-toggle");
+        }
+
         private void RevealPiece(Button button)
         {
             var scroll = button.GetFirstAncestorOfType<ScrollView>();
@@ -279,7 +292,11 @@ namespace Kaoline.Tests
         {
             var button = root.Q<Button>(name);
             Assert.That(button, Is.Not.Null, name);
-            if (name.StartsWith("connect-")) RevealPiece(button);
+            if (name.StartsWith("connect-"))
+            {
+                RevealPiece(button);
+                if (!button.enabledSelf) Press(ToggleFor(button).name);
+            }
             Assert.That(button.enabledInHierarchy, Is.True, name);
             using var submit = NavigationSubmitEvent.GetPooled();
             submit.target = button;

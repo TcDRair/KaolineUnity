@@ -463,7 +463,7 @@ namespace Kaoline.Tests
                     var window = root.Q(id);
                     Assert.That(window.Q(className: "frame-art").worldBound, Is.EqualTo(window.worldBound), id);
                 }
-                var cut = root.Q("connect-photo1");
+                var cut = root.Q("toggle-cut-R2");
                 Assert.That(cut.Q(className: "scissors").layout.width, Is.EqualTo(44).Within(1));
                 Assert.That(cut.Q(className: "art-CutLine").layout.width, Is.GreaterThan(0));
                 Press("photo-Prototype1");
@@ -674,7 +674,7 @@ namespace Kaoline.Tests
             var removed = stage.trend.clueIds[count - remove];
             RevealPiece(root.Q<Button>("connect-" + removed));
             yield return null;
-            Assert.That(root.Q("connect-" + removed).enabledSelf, Is.True);
+            Assert.That(ToggleFor(root.Q<Button>("connect-" + removed)).enabledSelf, Is.True);
             Press("connect-" + removed);
             Press("write-scraps");
             Press("judge-next");

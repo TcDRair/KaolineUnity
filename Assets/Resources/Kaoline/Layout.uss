@@ -64,10 +64,18 @@
 #app .byline { height: 48px; }
 
 .piece-group { flex-shrink: 0; align-items: center; }
-.piece-group .words { height: 58px; width: 96px; }
 .scrap-post { flex-shrink: 0; }
+#app .cut-mode > .post-cut-toggle { background-color: #ffadd3; }
+#app .scrap-target { min-width: 0; min-height: 0; margin: 0; padding: 0; border-width: 0; background-color: transparent; flex-shrink: 0; }
+#app .scrap-target:disabled { opacity: 1; }
+#app .scrap-target.cut-highlight { background-color: rgba(255, 100, 170, 0.09); }
+#app .scrap-target.cut-highlight.cut-hover { background-color: rgba(255, 100, 170, 0.3); }
+#app .text-scrap-target { padding: 4px; }
+.post-rich-line { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; width: 100%; }
+.post-rich-line .masked-text { white-space: normal; max-width: 100%; margin: 0; padding: 0; }
+#app .token-art { flex-shrink: 0; }
 #app .scrap-post .social-post { border-bottom-width: 0; }
-#app .scrap-post > .piece-cut { padding-left: 8px; }
+#app .scrap-post > .post-cut-toggle { padding-left: 8px; }
 #pieces .text-slot { height: 100px; }
 #pieces .text-slot .author { display: none; }
 #option-scroll { flex-grow: 1; min-height: 0; flex-shrink: 1; }
@@ -91,11 +99,11 @@
 .guide-card.tutorial-caption { background-image: url("Art/TutorialCaption.png"); background-size: 100% 100%; }
 .guide-card .tutorial-icon { position: absolute; left: 34px; top: 26px; width: 96px; height: 96px; }
 .guide-card .tutorial-text { position: absolute; left: 150px; top: 10px; width: 276px; height: 130px; font-size: 21px; color: #392952; -unity-text-align: middle-left; }
+.guide-card.art-TutorialBox .tutorial-text { left: 190px; top: 20px; width: 226px; height: 100px; font-size: 26px; background-color: #fffafc; }
 .art-TutorialHand { width: 26px; height: 30px; }
 .guide-card #guide-next { position: absolute; left: 428px; top: 34px; width: 84px; min-width: 84px; height: 84px; margin: 0; padding: 0; border-width: 0; background-color: transparent; }
 .guide-card #guide-next:active { translate: 0 3px; }
 
-.piece-group .piece-cut.scissors { background-position: left 8px center; background-size: 36px 26px; padding-left: 50px; }
 
 .desktop-layer { position: absolute; left: 0; top: 0; width: 1440px; height: 1008px; overflow: hidden; }
 .watch { position: absolute; display: none; }
@@ -130,10 +138,10 @@
 #editor.replies .title-fill { left: 10px; top: 6px; right: 8px; }
 #editor.replies #editor-workspace { position: absolute; overflow: hidden; left: 4px; top: 50px; right: 10px; bottom: 6px; }
 
-#app .piece-cut { flex-direction: row; align-items: center; width: 100%; height: 36px; margin: 0; padding: 0; background-color: transparent; border-width: 0; }
-.piece-cut.scrapped:disabled { opacity: 1; }
-.piece-cut .scissors { width: 44px; height: 30px; }
-.piece-cut .art-CutLine { flex-grow: 1; height: 10px; }
+#app .post-cut-toggle { flex-direction: row; align-items: center; width: 100%; height: 36px; margin: 0; padding: 0; background-color: transparent; border-width: 0; }
+.post-cut-toggle.scrapped:disabled { opacity: 1; }
+.post-cut-toggle .scissors { width: 44px; height: 30px; }
+.post-cut-toggle .art-CutLine { flex-grow: 1; height: 10px; }
 #pieces { padding: 0; }
 #pieces .scrap-slots { justify-content: center; padding: 6px 0; }
 #pieces .piece-holder { align-items: center; flex-shrink: 1; min-height: 0; }

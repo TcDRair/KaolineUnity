@@ -17,6 +17,8 @@ namespace Kaoline
         private Post pinned;
         private Label selection;
         private readonly bool desktop;
+        private PostCutMode cuts;
+        private TextTokenScanner scanner;
         private Button cancel;
         private Button draft;
         private Button inbox;
@@ -71,6 +73,8 @@ namespace Kaoline
                 Scroll.verticalScroller.slider.Q("unity-dragger").AddToClassList("art-ScrollThumb");
             }
 
+            cuts = desktop && showFeed && run.CanConnect
+                ? new PostCutMode(Scroll, run, art, pick ?? (piece => connect(piece.post))) : null;
             if (!desktop && run.Upload != null)
                 Scroll.Add(PublishedCard(openPublished));
             if (showFeed)
@@ -91,9 +95,19 @@ namespace Kaoline
                         row.AddToClassList("dense-row");
                         VisualElement text = desktop ? Box("read-body") : Control("", () => openPost(item), "read-body");
                         text.name = "body-" + item.id;
-                        text.Add(words);
+                        if (!desktop || !AddInline(text, item, -1, item.body)) text.Add(words);
                         (body.Q("copy") ?? body).Add(text);
-                        if (!string.IsNullOrEmpty(item.media)) (desktop ? body.Q("photos") ?? body : row).Add(photo(item.media));
+                        if (!string.IsNullOrEmpty(item.media))
+                        {
+                            var button = photo(item.media);
+                            if (desktop)
+                            {
+                                var group = Box("piece-group");
+                                group.Add(button);
+                                (body.Q("photos") ?? body).Add(group);
+                            }
+                            else row.Add(button);
+                        }
                     }
                     else
                     {
@@ -118,9 +132,8 @@ namespace Kaoline
                         content.name = null;
                         row.Add(content);
                         if (item.clues?.Length > 0)
-                            AddPieces(row, body.Q("photos") ?? body, item, art, run, pick, photo);
-                        else
-                            AddCut(row, row, item, art, () => connect(item));
+                            AddPieces(row, body.Q("photos") ?? body, item, photo);
+                        cuts?.Bind(row, item);
                     }
                     else if (run.CanConnect)
                     {
@@ -129,27 +142,6 @@ namespace Kaoline
                     }
                     if (desktop && item.reply) row.AddToClassList("thread-reply");
                     Scroll.Add(row);
-                    if (desktop && run.CanConnect)
-                    {
-                        for (int i = 0; i < item.PieceCount; i++)
-                        {
-                            var piece = item.Piece(i);
-                            var button = row.Q<Button>("connect-" + piece.id);
-                            if (button == null) continue;
-                            var source = ScrapCut.Source(row, piece);
-                            var viewport = Scroll;
-                            void UpdateCut()
-                            {
-                                if (source.panel == null) return;
-                                bool enabled = run.Scraps.CanAdd(piece) && ScrapCut.InView(viewport, source);
-                                button.SetEnabled(enabled);
-                                if (!enabled) source.Q("cut-preview").style.display = DisplayStyle.None;
-                            }
-                            viewport.verticalScroller.valueChanged += _ => UpdateCut();
-                            viewport.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => UpdateCut());
-                            source.RegisterCallback<GeometryChangedEvent>(_ => UpdateCut());
-                        }
-                    }
                     if (desktop && item.reveals?.Length > 0)
                     {
                         var viewport = Scroll;
@@ -185,74 +177,82 @@ namespace Kaoline
             }
         }
 
-        private static void AddCut(VisualElement parent, VisualElement source, ScrapPiece piece, StageArt art, Action pick)
+        private VisualElement TextPiece(ScrapPiece piece, float height)
         {
-            var cut = Control("", pick, "piece-cut", "connect-" + piece.id);
-            cut.Add(Box("scissors"));
-            cut.Add(Box("art-CutLine"));
-            parent.Insert(0, cut);
-            ScrapCut.Bind(source, cut, piece, art);
+            var image = art.Picture("Words/" + piece.words, "token-art");
+            image.name = "piece-" + piece.id;
+            image.style.width = Mathf.Clamp(height * image.image.width / image.image.height, height, 380);
+            image.style.height = height;
+            if (!run.CanConnect) return image;
+            var button = Control("", null, "scrap-target text-scrap-target", "connect-" + piece.id);
+            button.Add(image);
+            return button;
         }
 
-        private static void AddPieces(VisualElement row, VisualElement parent, Post post, StageArt art, StageRun run,
-            Action<ScrapPiece> pick, Func<string, Button> photo)
+        private bool AddInline(VisualElement parent, Post post, int row, string body)
+        {
+            if (post.clues == null) return false;
+            var spans = new System.Collections.Generic.SortedDictionary<int, (int length, ScrapPiece piece)>();
+            for (int i = 0; i < post.clues.Length; i++)
+            {
+                var clue = post.clues[i];
+                if (row < 0 ? clue.anchor != ClueAnchor.Body :
+                    clue.anchor != ClueAnchor.Comment || clue.commentIndex != row) continue;
+                scanner ??= new TextTokenScanner(run.Stage.faces);
+                if (scanner.TryFind(body, clue.tokenText, clue.occurrence, out var token))
+                    spans.Add(token.Start, (token.Length, post.Piece(i)));
+            }
+            if (spans.Count == 0) return false;
+            var line = Box("post-rich-line");
+            int cursor = 0;
+            foreach (var span in spans)
+            {
+                if (span.Key > cursor) line.Add(Text(body.Substring(cursor, span.Key - cursor), "masked-text"));
+                line.Add(TextPiece(span.Value.piece, row < 0 ? 40 : 32));
+                cursor = span.Key + span.Value.length;
+            }
+            if (cursor < body.Length) line.Add(Text(body.Substring(cursor), "masked-text"));
+            if (row < 0) parent.style.height = StyleKeyword.Auto;
+            parent.Add(line);
+            return true;
+        }
+
+        private void AddPieces(VisualElement row, VisualElement parent, Post post, Func<string, Button> photo)
         {
             var replies = Box("feed-replies");
-            void Comments()
+            for (int i = 0; i < (post.comments?.Length ?? 0); i++)
             {
-                if (post.comments == null) return;
-                foreach (var comment in post.comments)
-                {
-                    var reply = art.Picture("Words/" + comment.words, "feed-comment");
-                    reply.style.width = 32f * reply.image.width / reply.image.height;
-                    replies.Add(reply);
-                }
+                var comment = post.comments[i];
+                if (AddInline(replies, post, i, comment.body)) continue;
+                var reply = art.Picture("Words/" + comment.words, "feed-comment");
+                reply.style.width = 32f * reply.image.width / reply.image.height;
+                replies.Add(reply);
             }
-            bool shown = false;
             for (int i = 0; i < post.PieceCount; i++)
             {
                 var piece = post.Piece(i);
-                var group = Box("piece-group");
-                Image image;
                 if (piece.Kind == ScrapKind.Image)
                 {
+                    var group = Box("piece-group");
                     var button = photo(piece.media);
+                    button.Q<Image>(className: "photo-image").name = "piece-" + piece.id;
                     group.Add(button);
-                    image = button.Q<Image>(className: "photo-image");
+                    parent.Add(group);
                 }
-                else
+                else if (piece.clue.anchor == ClueAnchor.Auto)
                 {
-                    if (!shown) Comments();
-                    shown = true;
                     var reply = Box("text-reply");
                     reply.Add(Text("(###)", "masked-text"));
-                    image = art.Picture("Words/" + piece.words, "words");
-                    reply.Add(image);
+                    reply.Add(TextPiece(piece, 48));
                     reply.Add(Text("(###)", "masked-text"));
-                    group.Add(reply);
+                    replies.Add(reply);
                 }
-                image.name = "piece-" + piece.id;
-                if (run.CanConnect) AddCut(i == 0 ? row : group, group, piece, art, () => pick(piece));
-                (piece.Kind == ScrapKind.Text ? replies : parent).Add(group);
             }
-            if (!shown) Comments();
             if (replies.childCount > 0)
             {
                 var actions = row.Q("links");
                 actions.parent.Insert(actions.parent.IndexOf(actions) + 1, replies);
             }
-        }
-
-        private static void RefreshPiece(VisualElement row, ScrapPiece piece, ScrapSelection scraps)
-        {
-            var cut = row.Q<Button>("connect-" + piece.id);
-            if (cut == null) return;
-            bool selected = scraps.Contains(piece);
-            ScrapCut.ShowHole(row, piece, selected);
-            cut.Q(className: "scissors").style.visibility = selected ? Visibility.Hidden : Visibility.Visible;
-            cut.EnableInClassList("scrapped", selected);
-            var viewport = row.GetFirstAncestorOfType<ScrollView>();
-            cut.SetEnabled(scraps.CanAdd(piece) && ScrapCut.InView(viewport, ScrapCut.Source(row, piece)));
         }
 
         internal static int CommentCount(StageDefinition stage, Post post) => (post.comments?.Length ?? 0) +
@@ -305,6 +305,7 @@ namespace Kaoline
         // Selection changes never replace the scroll view or insert content above it.
         public void Refresh(Post anchor, Message current, System.Collections.Generic.ISet<Post> misses, bool miss)
         {
+            cuts?.Refresh();
             bool picking = anchor != null;
             if (dense)
             {
@@ -331,11 +332,7 @@ namespace Kaoline
                 if (row == null) continue;
                 row.EnableInClassList("current", current == post);
                 row.EnableInClassList("post-selected", anchor == post);
-                if (desktop)
-                {
-                    for (int i = 0; i < post.PieceCount; i++) RefreshPiece(row, post.Piece(i), run.Scraps);
-                    continue;
-                }
+                if (desktop) continue;
                 var button = row.Q<Button>("connect-" + post.id);
                 if (button == null) continue;
                 bool missed = picking && misses.Contains(post);

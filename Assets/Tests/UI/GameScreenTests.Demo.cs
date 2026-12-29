@@ -201,11 +201,127 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
+        public IEnumerator PostToggleCutsOnlyWholeInlineTokensAndRestoresHoles()
+        {
+            var panel = Object.FindAnyObjectByType<GameController>().Document.panelSettings;
+            var originalTarget = panel.targetTexture;
+            var target = new RenderTexture(1440, 1080, 24);
+            try
+            {
+                panel.targetTexture = target;
+                yield return ExerciseInlinePost(target);
+            }
+            finally
+            {
+                panel.targetTexture = originalTarget;
+                Object.Destroy(target);
+            }
+        }
+
+        private IEnumerator ExerciseInlinePost(RenderTexture target)
+        {
+            var catalog = StageCatalog.Load();
+            var stage = catalog.Default;
+            var post = stage.FindPost("R1");
+            var copy = stage.FindPost("R2");
+            post.body = copy.body;
+            post.words = copy.words;
+            var comment = copy.comments[0];
+            post.comments = new[] { comment };
+            var face = stage.FindFace("HAPPY");
+            stage.faces = stage.faces.Append(new Face
+            {
+                id = "SUN_PRAYER", body = comment.body, words = comment.words, tone = "기도"
+            }).ToArray();
+            post.clues = post.clues.Concat(new[]
+            {
+                new Clue { id = "happy", kind = ScrapKind.Text, anchor = ClueAnchor.Body,
+                    tokenText = face.body, words = face.words },
+                new Clue { id = "prayer", kind = ScrapKind.Text, anchor = ClueAnchor.Comment,
+                    tokenText = comment.body, words = comment.words }
+            }).ToArray();
+            stage.trend.slots = null;
+            catalog.Initialize(new[] { stage });
+            root.Clear();
+            new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
+            Press("start-run");
+            Press("play-day");
+            for (int i = 0; i < 6; i++) yield return null;
+            var row = root.Q("post-R1");
+            var scroll = root.Q<ScrollView>("timeline");
+            var token = row.Q<Image>("piece-prayer");
+            var original = token.image;
+            var width = token.layout.width;
+            Assert.That(row.Query(className: "post-cut-toggle").ToList().Count, Is.EqualTo(1));
+            Assert.That(row.Query(className: "text-scrap-target").ToList().Count, Is.EqualTo(2));
+            Assert.That(row.Q("connect-prayer").enabledSelf, Is.False);
+            var photo = row.Q<Button>("photo-Prototype0");
+            Assert.That(photo.Contains(root.panel.Pick(photo.worldBound.center)) ||
+                root.panel.Pick(photo.worldBound.center) == photo, Is.True, "idle photo zoom");
+            Press("toggle-cut-R1");
+            using (var blank = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, button = 0 }))
+            {
+                blank.target = row;
+                row.SendEvent(blank);
+            }
+            Assert.That(row.ClassListContains("cut-mode"), Is.False);
+            Press("toggle-cut-R1");
+            yield return null;
+            yield return null;
+#if UNITY_EDITOR
+            Capture(target, "Inline-Highlights");
+#endif
+            foreach (string id in new[] { "happy", "prayer", "photo0" })
+            {
+                Assert.That(row.Q("piece-" + id).Q("cut-preview").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), id);
+                var button = row.Q("connect-" + id);
+                Assert.That(button.enabledSelf, Is.True, id);
+                var hit = root.panel.Pick(button.worldBound.center);
+                Assert.That(hit == button || button.Contains(hit), Is.True, id + " hit test");
+            }
+            {
+                using var escape = KeyDownEvent.GetPooled('\0', KeyCode.Escape, EventModifiers.None);
+                escape.target = row;
+                row.SendEvent(escape);
+            }
+            Assert.That(row.ClassListContains("cut-mode"), Is.False);
+            Press("toggle-cut-R1");
+            scroll.ScrollTo(root.Q("piece-photo1"));
+            yield return null;
+            Press("toggle-cut-R2");
+            Assert.That(row.ClassListContains("cut-mode"), Is.False);
+            Assert.That(root.Q("post-R2").ClassListContains("cut-mode"), Is.True);
+            scroll.scrollOffset = Vector2.zero;
+            yield return null;
+            Press("connect-prayer");
+            yield return null;
+            Assert.That(row.ClassListContains("cut-mode"), Is.False);
+            Assert.That(token.ClassListContains("scrap-hole"), Is.True);
+            Assert.That(token.layout.width, Is.EqualTo(width).Within(1));
+            yield return null;
+#if UNITY_EDITOR
+            Capture(target, "Inline-Hole");
+#endif
+            Assert.That(root.Q("remove-scrap-1"), Is.Not.Null);
+            Press("start-menu");
+            Press("to-title");
+            Press("load-game");
+            Press("play-day");
+            yield return null;
+            token = root.Q<Image>("piece-prayer");
+            Assert.That(token.ClassListContains("scrap-hole"), Is.True);
+            Press("remove-scrap-1");
+            Assert.That(token.image, Is.SameAs(original));
+            Assert.That(token.ClassListContains("scrap-hole"), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator ScissorsFinishWithoutSkippingAndReleaseOnExit()
         {
             Press("start-run");
             Press("play-day");
             for (int i = 0; i < 5; i++) yield return null;
+            Press("toggle-cut-R1");
             var button = root.Q<Button>("connect-photo0");
             using (var submit = NavigationSubmitEvent.GetPooled())
             {
@@ -217,6 +333,7 @@ namespace Kaoline.Tests
             yield return new WaitForSecondsRealtime(1.6f);
             Assert.That(root.Q("cut-animation"), Is.Null);
             Assert.That(button.enabledSelf, Is.False);
+            button = ToggleFor(button);
             Assert.That(button.Q(className: "scissors").resolvedStyle.visibility, Is.EqualTo(Visibility.Hidden));
             Assert.That(button.Q(className: "art-CutLine").resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
             Assert.That(button.resolvedStyle.opacity, Is.EqualTo(1f));
@@ -295,7 +412,7 @@ namespace Kaoline.Tests
                 yield return new WaitForSecondsRealtime(.12f);
                 yield return Frame("Rain");
                 Assert.That(root.Q(className: "guide-card").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
-                var firstCut = root.Q<Button>("connect-photo0");
+                var firstCut = root.Q<Button>("toggle-cut-R1");
                 Assert.That(root.Q(className: "tutorial-outline").worldBound.Contains(firstCut.Q(className: "scissors").worldBound.center), Is.True);
                 Assert.That(firstCut.worldBound.yMax, Is.LessThanOrEqualTo(root.Q("piece-photo0").worldBound.yMin));
                 Assert.That(root.Q("connect-photo3").enabledSelf, Is.False);
@@ -305,6 +422,8 @@ namespace Kaoline.Tests
                     hover.target = firstCut;
                     firstCut.SendEvent(hover);
                 }
+                Assert.That(root.Q("piece-photo0").Q("cut-preview").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                Press("toggle-cut-R1");
                 yield return Frame("CutPreview");
                 Assert.That(root.Q("piece-photo0").Q("cut-preview").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
                 var originalPhoto = root.Q<Image>("piece-photo0").image;
@@ -349,13 +468,15 @@ namespace Kaoline.Tests
                 Press("remove-scrap-2");
                 Assert.That(root.Q("write-scraps").enabledSelf, Is.False);
                 var timeline = root.Q<ScrollView>("timeline");
-                timeline.ScrollTo(root.Q("connect-photo3"));
+                timeline.ScrollTo(root.Q("toggle-cut-R3"));
                 yield return null;
-                Assert.That(firstCut.enabledSelf, Is.False);
                 Assert.That(root.Q("connect-photo3").enabledSelf, Is.False);
                 timeline.ScrollTo(root.Q("piece-photo3"));
                 yield return null;
+                Assert.That(firstCut.enabledSelf, Is.False);
+                Press("toggle-cut-R3");
                 Assert.That(root.Q("connect-photo3").enabledSelf, Is.True);
+                Press("toggle-cut-R3");
                 yield return Frame("Rabbit");
                 yield return DragWindow(root.Q("puzzle-bar"), new Vector2(-264, 130));
                 yield return new WaitForSecondsRealtime(.08f);
@@ -405,6 +526,9 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("connect-photo5").enabledSelf, Is.False);
                 timeline = root.Q<ScrollView>("timeline");
                 timeline.ScrollTo(root.Q("connect-berry"));
+                Press("toggle-cut-S1");
+                Assert.That(root.Q("connect-photo5").enabledSelf, Is.False);
+                Assert.That(root.Q("connect-berry").enabledSelf, Is.True);
                 yield return Frame("Berry");
                 Press("connect-berry");
                 Press("write-scraps");

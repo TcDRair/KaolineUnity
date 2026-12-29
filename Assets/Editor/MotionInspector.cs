@@ -62,6 +62,7 @@ public sealed class MotionInspector
         Validate();
         if (!Application.isBatchMode) throw new InvalidOperationException("배치 검증 전용입니다.");
         StageLibrary.Verify();
+        TextClueCandidates.Verify();
         StudioPreview.Verify();
         CutPathWindow.Verify();
         StageBuildCheck.Validate();

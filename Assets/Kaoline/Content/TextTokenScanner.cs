@@ -36,7 +36,7 @@ namespace Kaoline
         }
 
         // Canonical decomposition also matches Hangul Jamo split across Mono text elements.
-        private static string Key(string value) => value.Replace("\uFE0F", "").Normalize(NormalizationForm.FormD);
+        internal static string Key(string value) => value.Replace("\uFE0F", "").Normalize(NormalizationForm.FormD);
 
         public IEnumerable<TextToken> Scan(string text)
         {

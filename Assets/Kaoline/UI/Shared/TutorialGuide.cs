@@ -53,6 +53,7 @@ namespace Kaoline
                     id = "cut", target = () => feed.Q(className: "scissors"), viewport = feed.contentViewport,
                     outline = "art-TutorialFocus", focus = new Rect(-40, -19, 72, 48),
                     card = "art-TutorialBox", height = 184,
+                    caption = "가위를 누르고\n조각을 골라요",
                     cardOffset = new Vector2(-50, -179), handOffset = new Vector2(10, 11),
                     completed = () => run.Scraps.Items.Count > 0
                 },

@@ -13,6 +13,7 @@ namespace Kaoline
         internal bool hasSave, bonus, night;
         internal bool success = true;
         internal int currentDay = 1, selectedDay = 1;
+        internal int tutorial;
         internal int followers, suspicion;
         internal float scroll, time;
         internal string pieceId;
@@ -42,9 +43,10 @@ namespace Kaoline
                     panel?.currentDay ?? 0, panel?.selectedDay ?? 0);
                 return;
             }
+            bool draft = view == "Draft" || view == "EmojiGuide";
             if (view == "Filled" && panel?.pieceId != null)
                 data.AddScrap(panel.pieceId);
-            else if (view == "Filled" || view == "Match" || view == "Draft" || view == "Upload")
+            else if (view == "Filled" || view == "Match" || draft || view == "Upload")
                 foreach (var id in definition.trend.clueIds) data.AddScrap(id);
             if (view == "Miss")
             {
@@ -54,7 +56,7 @@ namespace Kaoline
                 foreach (var id in definition.trend.clueIds) data.AddScrap(id);
                 if (panel == null && data.Scraps.State != ScrapState.Miss) throw new FormatException("이 스테이지에는 오답 조합이 없습니다.");
             }
-            if (view == "Draft") sample.Reader.Navigate(Page.Draft);
+            if (draft) sample.Reader.Navigate(Page.Draft);
             if (view == "Replies" || view == "Summary" || view == "Ending" || view == "Special")
             {
                 foreach (var letter in data.Upload.Comments)
@@ -70,6 +72,7 @@ namespace Kaoline
                 if (symbol != null) sample.Reader.Draft.Add(symbol.id);
             }
             Play(sample);
+            if (view == "MoveGuide") TutorialGuide.PreviewMove(root.Q("desktop-frame"));
             if (panel?.scroll > 0)
             {
                 var feed = timeline.Scroll;

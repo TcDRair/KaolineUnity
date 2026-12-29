@@ -12,6 +12,7 @@ namespace Kaoline
         private int viewRevision;
         private readonly Dictionary<Letter, List<string>> selections = new();
         public readonly List<string> Draft = new();
+        public bool EmojiGuideSeen;
         public Page Page { get; private set; }
         public Post Post { get; private set; }
         public Letter Letter { get; private set; }

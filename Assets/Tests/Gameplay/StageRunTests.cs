@@ -88,6 +88,25 @@ namespace Kaoline.Tests
         }
 
         [Test]
+        public void EmojiNeverChangesUploadScoreEvenIfConfiguredAsBonus()
+        {
+            var stage = CampaignFixture.Create();
+            const string berry = "Emoji09_Berry";
+            stage.trend.accepted = new[] { berry, "HAPPY" };
+            ScoreChange Publish(params string[] ids)
+            {
+                var run = new StageRun(stage);
+                run.Connect("source4", "source1");
+                Assert.That(run.PublishSymbols(ids), Is.True);
+                return run.UploadChange;
+            }
+            Assert.That(Publish(berry, berry), Is.EqualTo(Publish()));
+            var happy = Publish("HAPPY");
+            Assert.That(happy.Bonus, Is.Positive);
+            Assert.That(Publish(berry, "HAPPY"), Is.EqualTo(happy));
+        }
+
+        [Test]
         public void UploadedPostOwnsConversationAndRetainsItsContent()
         {
             var run = new StageRun(CampaignFixture.Create());

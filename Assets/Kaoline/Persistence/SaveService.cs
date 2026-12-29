@@ -122,6 +122,7 @@ namespace Kaoline
                 scraps = run.Scraps.Items.Select(post => post.id).ToArray(),
                 published = run.Upload != null,
                 evening = run.IsEvening,
+                emojiGuideSeen = nav.EmojiGuideSeen,
                 symbols = run.Upload?.Symbols.Select(s => s.id).ToArray() ?? nav.Draft.ToArray(),
                 comments = run.ReplyOrder.ToArray(),
                 replies = run.ReplyOrder.Select(id => run.Result(id).face.id).ToArray(),
@@ -150,7 +151,7 @@ namespace Kaoline
             var restored = new StageRun(stage, previous);
             if (!restored.RestoreWitnesses(save.witnessed, save.evening)) return false;
             if (save.symbols.Any(id => !restored.Available(stage.FindFace(id)))) return false;
-            var reader = new ReaderNavigation(letter);
+            var reader = new ReaderNavigation(letter) { EmojiGuideSeen = save.emojiGuideSeen };
             if (save.scraps == null || save.scraps.Length > restored.Scraps.Required) return false;
             foreach (var id in save.scraps)
             {

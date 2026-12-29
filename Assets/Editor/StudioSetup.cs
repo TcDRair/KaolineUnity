@@ -97,6 +97,8 @@ public static class StudioSetup
         Panel(popup,"판정","judgment","Match","ResultScreen");
         Panel(popup,"게시 결과","upload-result","Upload","UploadScreen");
         Panel(root,"70 안내와 효과","desktop-frame","Guide");
+        Panel(root,"80 튜토리얼","tutorial-layer","Guide");
+        root.Find("80 튜토리얼").gameObject.tag = "EditorOnly";
         foreach (var parent in new[] { root,desk })
         {
             var children = new System.Collections.Generic.List<Transform>();

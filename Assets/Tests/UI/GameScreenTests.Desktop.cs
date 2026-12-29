@@ -439,6 +439,13 @@ namespace Kaoline.Tests
                 Assert.That(grid.worldBound.Contains(grid.ElementAt(19).worldBound.center), Is.True);
                 Press("play-day");
                 yield return Frame("Day");
+                Assert.That(root.Q("guide-cut").Q("guide-next"), Is.Not.Null);
+                Press("guide-next");
+                yield return Frame("MoveGuide");
+                Assert.That(root.Q("guide-move").Q("guide-next"), Is.Not.Null);
+                Assert.That(root.Q(className: "tutorial-outline").worldBound.Contains(root.Q("puzzle-bar").worldBound.center), Is.True);
+                Press("guide-next");
+                Assert.That(root.Q("tutorial-layer"), Is.Null);
                 foreach (var (id, expected) in new[]
                 {
                     ("profile", new Rect(36, 88, 516, 624)), ("status", new Rect(32, 720, 518, 254)),
@@ -473,6 +480,13 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("app").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
                 Assert.That(root.Q("editor-workspace").layout.y, Is.EqualTo(52).Within(2f));
                 Assert.That(root.Query(className: "emoji-cell").ToList().Count, Is.EqualTo(12));
+                var guideText = root.Q("guide-emoji").Q<Label>("guide-text");
+                Assert.That(guideText.text, Does.Contain("팔로워").And.Contain("의심도").And.Contain("영향을 주지 않아요"));
+                Assert.That(guideText.worldBound.xMax, Is.LessThanOrEqualTo(root.Q("guide-next").worldBound.xMin));
+                Assert.That(guideText.worldBound.yMax, Is.LessThan(root.Q(className: "art-EmojiPad").worldBound.yMin));
+                Assert.That(root.Q(className: "tutorial-outline").worldBound.Contains(root.Q(className: "art-EmojiPad").worldBound.center), Is.True);
+                Press("guide-next");
+                Assert.That(root.Q("tutorial-layer"), Is.Null);
                 var happy = root.Q<Button>("face-HAPPY");
                 using (var enter = PointerEnterEvent.GetPooled())
                 {

@@ -163,7 +163,7 @@ namespace Kaoline
             if (symbols.Any(face => !Available(face))) return false;
 
             Upload = new Publication(Stage, Topic, Scraps.Items.Select(item => item.post).ToArray(), symbols);
-            var matches = ids.Any(id => Topic.accepted.Contains(id));
+            var matches = symbols.Any(Topic.GrantsBonus);
             var special = UseSpecialRewards ? Stage.Special : null;
             var delta = special == null ? Stage.rewards.upload :
                 Scraps.MatchedConspiracy ? special.conspiracyUpload : special.trendUpload;

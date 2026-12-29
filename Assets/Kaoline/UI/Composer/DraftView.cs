@@ -15,10 +15,11 @@ namespace Kaoline
             scroll.verticalScroller.slider.Q("unity-dragger").AddToClassList("art-ScrollThumb");
         }
 
-        public static VisualElement Build(StageArt art, StageRun run, List<string> selected,
+        public static VisualElement Build(StageArt art, StageRun run, ReaderNavigation nav,
             Button photo, Action submit, Action<string> onPick)
         {
             var stage = run.Stage;
+            var selected = nav.Draft;
             var panel = art.Panels.Content("DraftScreen");
             panel.name = "draft-panel";
             var card = panel.Q(className: "art-InputCard");
@@ -60,7 +61,6 @@ namespace Kaoline
             var erase = Control("", null, "art-Erase", "undo-symbol");
             var hint = Text("", "draft-caption", "draft-caption");
             hint.pickingMode = PickingMode.Ignore;
-            panel.Add(hint);
             var buttons = new List<Button>();
             var categories = new List<Button>();
             string category = "Face";
@@ -163,6 +163,9 @@ namespace Kaoline
             erase.clicked += () => Remove(selected.Count - 1);
             tabs.Add(erase);
             Refresh();
+            if (run.ShowGuide && !nav.EmojiGuideSeen && run.Upload == null)
+                TutorialGuide.Emoji(panel, pad, run, nav);
+            panel.Add(hint);
             return panel;
         }
     }

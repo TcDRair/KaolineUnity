@@ -7,7 +7,7 @@ namespace Kaoline
     {
         public int saveVersion;
         public string stageId, version, selectedLetter, page, post;
-        public bool published, evening;
+        public bool published, evening, emojiGuideSeen;
         public string[] scraps, symbols, comments, replies, witnessed;
     }
 }

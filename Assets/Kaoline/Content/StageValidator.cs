@@ -115,14 +115,14 @@ namespace Kaoline
                 Required(face.tone, path + ".tone");
             }
 
-            void Candidates(string[] keys, string path, bool allowEmoji, HashSet<string> seen)
+            void Candidates(string[] keys, string path, HashSet<string> seen)
             {
                 Require(keys != null, path, "후보 배열을 지정하세요. 예시 [\"SMILE\"]");
                 foreach (var key in keys)
                 {
                     var face = stage.FindFace(key);
-                    Require(face != null && (allowEmoji || !face.emoji) && seen.Add(key), path,
-                        $"{key} 후보를 확인하세요. 등록된 기호를 한 등급에 한 번만 지정하세요.");
+                    Require(face != null && !face.emoji && seen.Add(key), path,
+                        $"{key} 후보를 확인하세요. 등록된 카오모지를 한 등급에 한 번만 지정하세요.");
                 }
             }
 
@@ -144,7 +144,7 @@ namespace Kaoline
                     Require(trend.slots.OrderBy(x => x).SequenceEqual(trend.clueIds.Select(id => stage.FindPiece(id).Kind).OrderBy(x => x)),
                         path + ".slots", "정답 단서와 칸의 유형 및 개수가 다릅니다.");
                 Words(trend.responseWords, trend.response, path + ".responseWords");
-                Candidates(trend.accepted, path + ".accepted", true, new HashSet<string>());
+                Candidates(trend.accepted, path + ".accepted", new HashSet<string>());
                 return clues;
             }
 
@@ -181,8 +181,8 @@ namespace Kaoline
                 Require(n >= 1 && n <= 3, path + ".best",
                     "슈퍼 정답 1~3개를 지정하세요.");
                 var seen = new HashSet<string>();
-                Candidates(letter.best, path + ".best", false, seen);
-                Candidates(letter.good, path + ".good", false, seen);
+                Candidates(letter.best, path + ".best", seen);
+                Candidates(letter.good, path + ".good", seen);
                 ReactionFields(letter.superReaction, path + ".superReaction");
                 ReactionFields(letter.goodReaction, path + ".goodReaction");
                 ReactionFields(letter.wrongReaction, path + ".wrongReaction");

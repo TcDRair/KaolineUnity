@@ -207,68 +207,8 @@ namespace Kaoline
             if (run.CanOpenEvening) ShowEveningButton(root.Q("desktop-frame"));
 
             root.Q<Button>("start-menu").Focus();
-            if (run.ShowGuide && run.CanConnect) FollowGuide();
-        }
-
-        private void FollowGuide()
-        {
-            var frame = root.Q("desktop-frame");
-            var guide = Box("tutorial-outline");
-            var hand = Box("art-TutorialHand");
-            var card = Box("guide-card");
-            guide.pickingMode = hand.pickingMode = card.pickingMode = PickingMode.Ignore;
-            frame.Add(guide);
-            frame.Add(card);
-            frame.Add(hand);
-            var puzzle = frame.Q("puzzle");
-            Vector2? initialPosition = null;
-            bool moving = false;
-            void Dismiss()
-            {
-                guide.RemoveFromHierarchy();
-                card.RemoveFromHierarchy();
-                hand.RemoveFromHierarchy();
-            }
-            var next = Control("", () =>
-            {
-                if (moving) Dismiss();
-                else moving = true;
-            }, "art-TutorialNext", "guide-next");
-            card.Add(next);
-            void Follow()
-            {
-                if (!run.CanConnect || run.HasDraft) { Dismiss(); return; }
-                moving |= run.Scraps.Items.Count > 0;
-                if (moving && puzzle.layout.width > 0)
-                {
-                    initialPosition ??= puzzle.layout.position;
-                    if (Vector2.Distance(initialPosition.Value, puzzle.layout.position) > 4)
-                    {
-                        Dismiss();
-                        return;
-                    }
-                }
-                var target = moving ? frame.Q("puzzle-bar") : timeline.Scroll.Q(className: "scissors");
-                bool visible = target != null && target.worldBound.width > 0 &&
-                    (moving || timeline.Scroll.contentViewport.worldBound.Contains(target.worldBound.center));
-                guide.style.display = card.style.display = hand.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-                if (!visible) return;
-                var center = frame.WorldToLocal(target.worldBound.center);
-                guide.EnableInClassList("art-TutorialFocus", !moving);
-                guide.EnableInClassList("art-TutorialBar", moving);
-                guide.style.left = center.x - (moving ? 174 : 40);
-                guide.style.top = center.y - (moving ? 28 : 19);
-                guide.style.width = moving ? 348 : 72;
-                guide.style.height = moving ? 56 : 48;
-                hand.style.left = center.x + (moving ? -16 : 10);
-                hand.style.top = center.y + (moving ? -6 : 11);
-                card.EnableInClassList("art-TutorialBox", !moving);
-                card.EnableInClassList("art-TutorialMove", moving);
-                card.style.left = Mathf.Clamp(center.x - (moving ? 356 : 50), 0, 906);
-                card.style.top = Mathf.Max(0, center.y - (moving ? 208 : 179));
-                card.style.height = moving ? 180 : 184;
-            }
-            guide.schedule.Execute(Follow).Every(16);
+            if (run.ShowGuide && run.CanConnect && !run.HasDraft)
+                TutorialGuide.Feed(root.Q("desktop-frame"), run, timeline.Scroll);
         }
 
         private bool SaveProgress()
@@ -321,8 +261,7 @@ namespace Kaoline
                 existing.Q("editor-workspace").Clear();
                 existing.Q("pieces").Clear();
                 existing.Q("open-evening")?.RemoveFromHierarchy();
-                foreach (var name in new[] { "tutorial-outline", "guide-card", "art-TutorialHand" })
-                    existing.Q(className: name)?.RemoveFromHierarchy();
+                TutorialGuide.Clear(existing);
                 header = existing.Q("taskbar");
                 header.Q("preview-badge")?.RemoveFromHierarchy();
                 puzzleHidden = false;
@@ -501,7 +440,7 @@ namespace Kaoline
 
         private VisualElement DesktopDraft()
         {
-            return DraftView.Build(art, run, nav.Draft, posts.Photo(run.Topic.Result(stage)),
+            return DraftView.Build(art, run, nav, posts.Photo(run.Topic.Result(stage)),
                 Publish, id => record.Add("symbol", id));
         }
 
@@ -696,7 +635,7 @@ namespace Kaoline
             var slip = dialog.Q(className: "art-KaomojiSlip");
             if (run.Upload.Symbols.Count > 0)
             {
-                var symbol = run.Upload.Symbols.FirstOrDefault(face => run.Topic.accepted.Contains(face.id))
+                var symbol = run.Upload.Symbols.FirstOrDefault(run.Topic.GrantsBonus)
                     ?? run.Upload.Symbols[0];
                 slip.Add(art.Picture("Words/" + symbol.words, "slip-symbol"));
             }

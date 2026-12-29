@@ -162,10 +162,12 @@ namespace Kaoline.Tests
             var game = new GameSession(stage);
             foreach (string id in stage.trend.clueIds) game.Run.AddScrap(id);
             game.Reader.Draft.AddRange(new[] { "HAPPY", "Emoji09_Berry" });
+            game.Reader.EmojiGuideSeen = true;
             var saved = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(game));
             Assert.That(saved.saveVersion, Is.EqualTo(SaveService.FormatVersion));
             Assert.That(SaveService.TryDecode(JsonUtility.ToJson(saved), stage, out var restored), Is.True);
             Assert.That(restored.Reader.Draft, Is.EqualTo(new[] { "HAPPY", "Emoji09_Berry" }));
+            Assert.That(restored.Reader.EmojiGuideSeen, Is.True);
             Assert.That(restored.Run.Scraps.Items.Select(piece => piece.id), Is.EqualTo(stage.trend.clueIds));
         }
 
@@ -317,6 +319,7 @@ namespace Kaoline.Tests
                 VerifyMask(originalPhoto, hole, paper);
                 yield return new WaitForSecondsRealtime(.08f);
                 yield return Frame("FirstPiece");
+                Assert.That(root.Q("guide-move"), Is.Not.Null);
                 Press("remove-scrap-1");
                 Assert.That(root.Q<Image>("piece-photo0").image, Is.SameAs(originalPhoto));
                 Press("connect-photo1");
@@ -368,9 +371,11 @@ namespace Kaoline.Tests
                 Press("judge-next");
                 Press("face-BUN");
                 yield return Frame("Draft");
+                Assert.That(root.Q("guide-emoji"), Is.Not.Null);
                 Press("submit-face");
                 yield return new WaitForSecondsRealtime(1.1f);
                 yield return Frame("Upload");
+                Assert.That(root.Q("tutorial-layer"), Is.Null);
                 Assert.That(root.Q("letter-L10"), Is.Null);
                 Press("open-evening");
                 Press("face-HAPPY");

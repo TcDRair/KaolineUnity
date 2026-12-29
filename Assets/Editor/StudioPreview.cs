@@ -13,7 +13,9 @@ internal static class StudioPreview
     {
         ("Title", "타이틀"),
         ("Calendar", "달력"),
-        ("Guide", "안내"),
+        ("Guide", "안내 · 가위"),
+        ("MoveGuide", "안내 · 창 이동"),
+        ("EmojiGuide", "안내 · 이모지"),
         ("Day", "낮 피드"),
         ("Filled", "스크랩 완료"),
         ("Alert", "고의심도"),
@@ -273,7 +275,7 @@ internal static class StudioPreview
     {
         day = stage.stage.day, draft = StageLibrary.IsRegistered(stage) ? null : stage,
         suspicion = view == "Alert" ? 92 : Suspicion, followers = Followers,
-        showGuide = view == "Guide", special = view == "Special",
+        showGuide = view == "Guide" || view == "EmojiGuide", special = view == "Special",
         screen = view == "Title" ? ScenePreviewConfig.StartScreen.Title :
             (view == "Night" || view == "Replies" || view == "Summary" || view == "Ending" || view == "Special") ? ScenePreviewConfig.StartScreen.Night : ScenePreviewConfig.StartScreen.Day
     };
@@ -297,6 +299,13 @@ internal static class StudioPreview
         }
         foreach (var id in new[] { "title-screen","stage-screen","ending-screen","desktop-frame" })
             Check(!PanelPreviewInspector.CanIsolate(parts[id]),id);
+        var guides = new[] { "guide-cut", "guide-move", "guide-emoji" };
+        foreach (int index in new[] { 0, 1, 2, 0 })
+        {
+            var screen = Show("tutorial-layer",new PanelSample { tutorial = index });
+            Check(screen.Query("tutorial-layer").ToList().Count == 1 &&
+                screen.Q(guides[index])?.Q("guide-next") != null, guides[index]);
+        }
         foreach (bool enabled in new[] { true,false })
         {
             Check(Show("title-screen",new PanelSample { hasSave = enabled }).Q("load-game").enabledSelf == enabled,"title");
@@ -359,6 +368,14 @@ internal static class StudioPreview
                 View = key;
                 Refresh();
                 if (error != null) throw new Exception(key + " " + error);
+                string guide = key switch
+                {
+                    "Guide" => "guide-cut", "MoveGuide" => "guide-move", "EmojiGuide" => "guide-emoji", _ => null
+                };
+                if (guide != null && desktop.Host.Q(guide)?.Q("guide-next") == null)
+                    throw new Exception(key + " 안내 카드 또는 다음 버튼 누락");
+                if (key == "Draft" && desktop.Host.Q("tutorial-layer") != null)
+                    throw new Exception("글쓰기 미리보기에 안내가 남아 있습니다.");
             }
             foreach (var part in owner.document.GetComponentsInChildren<StudioPanel>())
             {

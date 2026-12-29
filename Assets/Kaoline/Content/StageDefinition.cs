@@ -166,6 +166,7 @@ namespace Kaoline
             ? stage.FindPiece(clueIds[0]).media : resultMedia;
         public string[] clueIds;
         public string[] accepted;
+        internal bool GrantsBonus(Face face) => !face.emoji && Array.IndexOf(accepted, face.id) >= 0;
     }
 
     [Serializable]

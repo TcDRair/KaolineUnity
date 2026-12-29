@@ -13,6 +13,8 @@ internal sealed class PanelPreviewInspector : Editor
     static readonly NightOutcome[] outcomes = { NightOutcome.Special, NightOutcome.Good, NightOutcome.Normal, NightOutcome.Bad };
     static readonly string[] endingLabels = outcomes.Select(NightScene.Title).ToArray();
     static readonly string[] periods = { "낮", "밤" };
+    static readonly string[] tutorialViews = { "Guide", "MoveGuide", "EmojiGuide" };
+    static readonly string[] tutorialLabels = { "가위로 스크랩", "스크랩 창 이동", "글쓰기 · 이모지" };
 
     internal static bool CanIsolate(StudioPanel part) => part.element is
         "layer-back-decor" or "profile" or "status" or "app" or "puzzle" or "editor" or
@@ -25,6 +27,7 @@ internal sealed class PanelPreviewInspector : Editor
     internal static string View(StudioPanel part, PanelSample sample) => part.element switch
     {
         "taskbar" => sample.night ? "Night" : "Day",
+        "tutorial-layer" => tutorialViews[sample.tutorial],
         "judgment" => sample.success ? "Match" : "Miss",
         "ending-screen" => sample.outcome == NightOutcome.Special ? "Special" : "Ending",
         _ => part.view
@@ -137,10 +140,13 @@ internal sealed class PanelPreviewInspector : Editor
     static void DrawOptions(StudioPanel part, PanelSample sample)
     {
         if (part.element is "app" or "puzzle" or "editor" or "draft-panel" or "reply-panel"
-            or "taskbar" or "day-summary" or "judgment" or "upload-result")
+            or "taskbar" or "day-summary" or "judgment" or "upload-result" or "tutorial-layer")
             StagePicker(sample);
         switch (part.element)
         {
+            case "tutorial-layer":
+                sample.tutorial = EditorGUILayout.Popup("튜토리얼",sample.tutorial,tutorialLabels);
+                break;
             case "title-screen":
                 sample.hasSave = EditorGUILayout.Toggle("세이브 데이터 있음",sample.hasSave);
                 break;
@@ -193,6 +199,7 @@ internal sealed class PanelPreviewInspector : Editor
             }
             StudioPreview.ShowMessage();
         }
+        if (part.element == "tutorial-layer") return;
         EditorGUILayout.LabelField("편집", EditorStyles.boldLabel);
         using (new EditorGUI.DisabledScope(true))
             EditorGUILayout.ObjectField("원본",part.source,typeof(VisualTreeAsset),false);

@@ -85,7 +85,12 @@
 #editor .reply-line .verdict { white-space: normal; }
 #editor .answer-tools .compose { flex-shrink: 1; min-height: 0; }
 #editor #option-scroll { max-height: 378px; }
+.tutorial-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .tutorial-outline, .art-TutorialHand { position: absolute; }
+.tutorial-pad { border-width: 4px; border-color: #eb63aa; border-radius: 12px; }
+.guide-card.tutorial-caption { background-image: url("Art/TutorialCaption.png"); background-size: 100% 100%; }
+.guide-card .tutorial-icon { position: absolute; left: 34px; top: 26px; width: 96px; height: 96px; }
+.guide-card .tutorial-text { position: absolute; left: 150px; top: 10px; width: 276px; height: 130px; font-size: 21px; color: #392952; -unity-text-align: middle-left; }
 .art-TutorialHand { width: 26px; height: 30px; }
 .guide-card #guide-next { position: absolute; left: 428px; top: 34px; width: 84px; min-width: 84px; height: 84px; margin: 0; padding: 0; border-width: 0; background-color: transparent; }
 .guide-card #guide-next:active { translate: 0 3px; }
@@ -136,7 +141,7 @@
 #pieces .paper-slot.text-slot { width: 136px; height: 42px; }
 #pieces .art-Plus { align-self: center; width: 22px; height: 20px; flex-shrink: 0; }
 #pieces .write-scraps { align-self: center; margin: 4px 0 16px; width: 156px; height: 76px; padding: 0; background-color: transparent; border-width: 0; }
-.guide-card { position: absolute; left: 568px; top: 6px; width: 534px; height: 184px; align-items: center; justify-content: center; }
+.guide-card { position: absolute; width: 534px; height: 184px; align-items: center; justify-content: center; }
 
 
 #goal-flag { position: absolute; right: -26px; bottom: 0; width: 28px; height: 44px; }

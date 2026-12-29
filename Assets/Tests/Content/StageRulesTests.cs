@@ -82,6 +82,7 @@ namespace Kaoline.Tests
             Reject(s => s.letters[0].avatar = "missing", "letters[0].avatar");
             Reject(s => s.rules = "unsupported", "rules");
             Reject(s => s.trend.clueIds = null, "trend.clueIds");
+            Reject(s => s.trend.accepted = new[] { "Emoji09_Berry" }, "trend.accepted");
             Reject(s => s.trend.clueIds = Array.Empty<string>(), "trend.clueIds");
             Reject(s => s.trend.clueIds[1] = s.trend.clueIds[0], "trend.clueIds[1]");
             Reject(s => s.trend.clueIds[0] = "missing", "trend.clueIds[0]");

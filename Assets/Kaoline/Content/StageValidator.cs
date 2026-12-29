@@ -87,6 +87,7 @@ namespace Kaoline
                         "자기 자신을 제외한 게시물 ID를 지정하세요. 예시 " + stage.posts[0].id);
             }
 
+            TextTokenScanner scanner = null;
             for (int i = 0; i < stage.posts.Length; i++)
             {
                 var post = stage.posts[i];
@@ -96,14 +97,39 @@ namespace Kaoline
                     foreach (var comment in post.comments)
                         Words(comment?.words, comment?.body, $"posts[{i}].comments");
                 if (post.clues == null) continue;
+                var anchors = new HashSet<(int row, int start)>();
                 foreach (var clue in post.clues)
                 {
                     string path = $"posts[{i}].clues";
                     Id(clue?.id, path);
                     Require(CuttableScrap.ValidPolygon(clue.polygon), path + "." + clue.id + ".polygon", "정점 좌표를 확인하세요.");
                     Require(clue.kind == ScrapKind.Image || clue.kind == ScrapKind.Text, path, "사진 또는 글자 유형을 지정하세요.");
-                    if (clue.kind == ScrapKind.Image) Picture(clue.media, path + ".media");
-                    else Require(!string.IsNullOrEmpty(clue.words) && hasArt("Words/" + clue.words), path, "글자 그림 누락");
+                    path += "." + clue.id;
+                    if (clue.kind == ScrapKind.Image)
+                    {
+                        Require(clue.anchor is ClueAnchor.Auto or ClueAnchor.Photo, path + ".anchor", "사진 위치를 지정하세요.");
+                        Picture(clue.media, path + ".media");
+                        continue;
+                    }
+                    if (clue.anchor == ClueAnchor.Auto)
+                    {
+                        Require(string.IsNullOrEmpty(clue.tokenText), path + ".anchor", "텍스트 위치를 본문 또는 댓글로 지정하세요.");
+                        Require(!string.IsNullOrEmpty(clue.words) && hasArt("Words/" + clue.words), path, "글자 그림 누락");
+                        continue;
+                    }
+                    Require(clue.anchor is ClueAnchor.Body or ClueAnchor.Comment, path + ".anchor", "본문 또는 댓글을 지정하세요.");
+                    int row = -1;
+                    if (clue.anchor == ClueAnchor.Comment)
+                    {
+                        row = clue.commentIndex;
+                        Require(row >= 0 && row < (post.comments?.Length ?? 0), path + ".commentIndex", "댓글 번호를 확인하세요.");
+                    }
+                    scanner ??= new TextTokenScanner(stage.faces);
+                    string source = row < 0 ? post.body : post.comments[row].body;
+                    Require(scanner.TryFind(source, clue.tokenText, clue.occurrence, out var token), path + ".tokenText",
+                        "카오모지 또는 이모지 하나를 통째로 지정하고 독립된 항목의 순번(0부터)을 확인하세요.");
+                    Require(anchors.Add((row, token.Start)), path + ".occurrence", "이미 사용한 텍스트 위치입니다.");
+                    Words(clue.words, clue.tokenText, path + ".words");
                 }
             }
             for (int i = 0; i < stage.faces.Length; i++)

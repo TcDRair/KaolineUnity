@@ -118,12 +118,16 @@ namespace Kaoline
     }
 
     public enum ScrapKind { Any, Image, Text }
+    public enum ClueAnchor { Auto, Photo, Body, Comment }
 
     [Serializable]
     public sealed class Clue
     {
         public string id, media, words;
         public ScrapKind kind;
+        public ClueAnchor anchor;
+        public int commentIndex, occurrence;
+        public string tokenText;
         public float[] polygon;
         [NonSerialized] public CuttableScrap cut;
     }

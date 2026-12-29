@@ -645,5 +645,108 @@ namespace Kaoline.Tests
 #endif
             }
         }
+
+        [UnityTest]
+        public IEnumerator Sp1ToSp5ShowcaseCaptures()
+        {
+            var catalog = StageCatalog.Load();
+            var controller = Object.FindAnyObjectByType<GameController>();
+            var studio = Object.FindAnyObjectByType<StudioManager>();
+#if UNITY_EDITOR
+            var panel = controller.Document.panelSettings;
+            var original = panel.targetTexture;
+            var target = new RenderTexture(1440, 1080, 24);
+            panel.targetTexture = target;
+#endif
+            IEnumerator Snap(string name)
+            {
+                for (int i = 0; i < 6; i++) yield return null;
+#if UNITY_EDITOR
+                Capture(target, name);
+#endif
+            }
+
+            IEnumerator OpenPreview(int day, ScenePreviewConfig.StartScreen screen)
+            {
+                root.Clear();
+                var desktop = studio.Connect(catalog);
+                var session = new ScenePreviewConfig { day = day, screen = screen, showGuide = false }.Start(catalog);
+                desktop.Show(session);
+                for (int i = 0; i < 6; i++) yield return null;
+            }
+
+            try
+            {
+                // 01. SP1: Settings window with Slot Type Hint toggle
+                Press("title-settings");
+                yield return Snap("01_SP1_Settings_SlotTypeHint");
+                Press("menu-close");
+
+                // 02. SP1: Neutral slots when enforceSlotTypeHint is OFF (Stage 6)
+                SettingsView.SetEnforceSlotTypeHint(false);
+                yield return OpenPreview(6, ScenePreviewConfig.StartScreen.Day);
+                Assert.That(root.Query(className: "neutral-slot").ToList().Count, Is.EqualTo(2));
+                yield return Snap("02_SP1_NeutralSlots_HintOff");
+                SettingsView.SetEnforceSlotTypeHint(true);
+
+                // 03. SP2: Stage 3 text-only post + hashtag highlight + cut toggle
+                yield return OpenPreview(3, ScenePreviewConfig.StartScreen.Day);
+                var m1 = root.Q("post-M1");
+                Assert.That(m1.Q(className: "hashtag-token"), Is.Not.Null);
+                root.Q<ScrollView>("timeline").ScrollTo(m1);
+                yield return null;
+                Press("toggle-cut-M1");
+                yield return Snap("03_SP2_Stage03_Hashtag_TextOnly");
+
+                // 04. SP3: Stage 4 3-level nested replies, author badge, comment photo scrap
+                yield return OpenPreview(4, ScenePreviewConfig.StartScreen.Day);
+                var d2 = root.Q("post-D2");
+                Assert.That(d2.Q(className: "author-badge"), Is.Not.Null);
+                var blankPhoto = d2.Q("piece-s04_blanklabel");
+                Assert.That(blankPhoto, Is.Not.Null);
+                root.Q<ScrollView>("timeline").ScrollTo(blankPhoto);
+                for (int i = 0; i < 4; i++) yield return null;
+                Press("toggle-cut-D2");
+                yield return Snap("04_SP3_Stage04_NestedReplies_CommentPhoto");
+
+                // 05. SP3: Stage 6 crowded comments effect + 999+
+                yield return OpenPreview(6, ScenePreviewConfig.StartScreen.Day);
+                var v3 = root.Q("post-V3");
+                Assert.That(v3.Q("crowded-comments-V3"), Is.Not.Null);
+                root.Q<ScrollView>("timeline").ScrollTo(v3);
+                yield return Snap("05_SP3_Stage06_CrowdedComments");
+
+                // 06. SP4: Stage 2 night quote mini-card (L21)
+                yield return OpenPreview(2, ScenePreviewConfig.StartScreen.Night);
+                var quote = root.Q("letter-quote-L21");
+                Assert.That(quote, Is.Not.Null);
+                root.Q<ScrollView>("night-thread").ScrollTo(root.Q("comment-L21"));
+                yield return Snap("06_SP4_Stage02_Night_QuoteCard");
+
+                // 07. SP4: Stage 5 night attached photo (L51)
+                yield return OpenPreview(5, ScenePreviewConfig.StartScreen.Night);
+                var media = root.Q("letter-media-L51");
+                Assert.That(media, Is.Not.Null);
+                root.Q<ScrollView>("night-thread").ScrollTo(root.Q("comment-L51"));
+                yield return Snap("07_SP4_Stage05_Night_AttachedPhoto");
+
+                // 08. SP5: Debug Resource Source Overlay (F8) on Stage 3
+                yield return OpenPreview(3, ScenePreviewConfig.StartScreen.Day);
+                SettingsView.SetDebugSourceOverlay(true);
+                Assert.That(root.Q("source-overlay-layer"), Is.Not.Null);
+                yield return Snap("08_SP5_DebugSourceOverlay");
+                SettingsView.SetDebugSourceOverlay(false);
+            }
+            finally
+            {
+                SettingsView.SetEnforceSlotTypeHint(true);
+                SettingsView.SetDebugSourceOverlay(false);
+                SaveService.ResetProgress(catalog);
+#if UNITY_EDITOR
+                panel.targetTexture = original;
+                Object.Destroy(target);
+#endif
+            }
+        }
     }
 }

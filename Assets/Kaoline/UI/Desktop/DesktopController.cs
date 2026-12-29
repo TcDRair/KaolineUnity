@@ -47,7 +47,7 @@ namespace Kaoline
                 run.SetEnforceSlotTypeHint(enabled);
                 if (run.CanConnect && timeline?.Panel != null) RefreshFeed(nav?.Post);
             }
-            void OnSourceOverlayChanged(bool enabled) => ResourceSourceOverlay.Refresh(root, enabled);
+            void OnSourceOverlayChanged(bool enabled) => ResourceSourceOverlay.Refresh(root.Q("desktop-frame") ?? root, enabled);
             void OnKeyDown(KeyDownEvent evt)
             {
                 if (evt.keyCode == KeyCode.F8)

@@ -41,15 +41,13 @@ namespace Kaoline
             if (Application.isPlaying) SettingsView.Apply(panelSettings);
             if (Application.isPlaying) panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
             root.name = "desktop";
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (Application.isPlaying) DebugSettingsView.Bind(root, enabled =>
+            if (Application.isPlaying && DebugSettings.Enabled) DebugSettingsView.Bind(root, enabled =>
             {
                 if (run == null) return;
                 run.SetEnforceSlotTypeHint(enabled);
                 if (run.CanConnect && timeline?.Panel?.panel != null && root.Q("puzzle") != null)
                     RefreshFeed(nav?.Post);
             });
-#endif
             screen.Add(root);
             if (preview == null) DesktopTitle();
             else Play(preview);

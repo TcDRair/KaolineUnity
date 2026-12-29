@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -97,4 +96,3 @@ namespace Kaoline
         }
     }
 }
-#endif

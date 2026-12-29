@@ -27,6 +27,7 @@ namespace Kaoline
         // Unity serializes optional inline classes as empty objects in .asset files.
         public bool HasConspiracy => conspiracy != null &&
             (!string.IsNullOrEmpty(conspiracy.title) || conspiracy.clueIds?.Length > 0 ||
+             conspiracy.alternatives?.Length > 0 ||
              !string.IsNullOrEmpty(conspiracy.response) || !string.IsNullOrEmpty(conspiracy.responseWords) ||
              conspiracy.accepted?.Length > 0);
         public bool overrideSpecialRewards;
@@ -161,14 +162,31 @@ namespace Kaoline
     }
 
     [Serializable]
+    public sealed class ClueGroup
+    {
+        public string[] pieceIds;
+    }
+
+    [Serializable]
+    public sealed class ClueCombination
+    {
+        public ClueGroup[] required;
+    }
+
+    [Serializable]
     public sealed class Trend
     {
         public string title, response, responseWords;
         public string resultMedia;
         public ScrapKind[] slots;
-        public string Result(StageDefinition stage) => string.IsNullOrEmpty(resultMedia)
-            ? stage.FindPiece(clueIds[0]).media : resultMedia;
+        public string Result(StageDefinition stage)
+        {
+            if (!string.IsNullOrEmpty(resultMedia)) return resultMedia;
+            var first = clueIds?.Length > 0 ? clueIds[0] : alternatives?[0]?.required?[0]?.pieceIds?[0];
+            return stage.FindPiece(first)?.media;
+        }
         public string[] clueIds;
+        public ClueCombination[] alternatives;
         public string[] accepted;
         internal bool GrantsBonus(Face face) => !face.emoji && Array.IndexOf(accepted, face.id) >= 0;
     }

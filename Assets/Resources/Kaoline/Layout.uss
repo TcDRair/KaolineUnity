@@ -147,6 +147,8 @@
 #pieces .piece-holder { align-items: center; flex-shrink: 1; min-height: 0; }
 #pieces .paper-slot { width: 196px; height: 156px; flex-shrink: 1; min-height: 0; padding: 0; margin: 0; background-color: transparent; border-width: 0; align-items: center; }
 #pieces .paper-slot.text-slot { width: 136px; height: 42px; }
+#pieces .paper-slot.neutral-slot { width: 196px; height: 120px; border-width: 3px; border-color: #9e87d6; border-radius: 8px; background-color: rgba(247, 243, 255, 0.72); justify-content: center; }
+#pieces .paper-slot.neutral-slot.attached-piece { border-width: 0; background-color: transparent; }
 #pieces .art-Plus { align-self: center; width: 22px; height: 20px; flex-shrink: 0; }
 #pieces .write-scraps { align-self: center; margin: 4px 0 16px; width: 156px; height: 76px; padding: 0; background-color: transparent; border-width: 0; }
 .guide-card { position: absolute; width: 534px; height: 184px; align-items: center; justify-content: center; }

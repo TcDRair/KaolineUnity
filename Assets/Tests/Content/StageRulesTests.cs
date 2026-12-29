@@ -92,5 +92,37 @@ namespace Kaoline.Tests
             Reject(s => s.letters[0].superReaction.media = "missing", "letters[0].superReaction.media");
             Reject(s => s.letters = s.letters.Take(0).ToArray(), "letters");
         }
+
+        [Test]
+        public void ValidatorAllowsFourSuperAnswersTextOnlyPostsEmptyLetterMediaAndValidAlternatives()
+        {
+            var index = StageCatalog.Read<WordIndex>("WordIndex");
+            var stage = StageCatalog.Read<StageDefinition>("Demo1");
+            stage.letters[0].best = new[] { "HAPPY", "TEAR", "SWEAT", "RAGE" };
+            stage.letters[0].good = Array.Empty<string>();
+            stage.letters[0].media = "";
+            stage.posts[0].media = "";
+            stage.posts[0].clues = new[]
+            {
+                new Clue { id = "txt0", kind = ScrapKind.Text, anchor = ClueAnchor.Auto, words = stage.posts[0].words, polygon = stage.posts[0].polygon }
+            };
+            stage.trend.clueIds = new[] { "txt0" };
+            stage.trend.slots = new[] { ScrapKind.Text };
+            if (string.IsNullOrEmpty(stage.trend.resultMedia))
+                stage.trend.resultMedia = stage.posts.SelectMany(p => p.clues ?? Array.Empty<Clue>())
+                    .First(c => !string.IsNullOrEmpty(c.media)).media;
+            stage.trend.alternatives = new[]
+            {
+                new ClueCombination
+                {
+                    required = new[] { new ClueGroup { pieceIds = new[] { "txt0" } } }
+                }
+            };
+            Assert.DoesNotThrow(() => StageValidator.Check(stage, index, _ => true));
+
+            stage.trend.alternatives[0].required[0].pieceIds = new[] { "missing" };
+            var err = Assert.Throws<FormatException>(() => StageValidator.Check(stage, index, _ => true));
+            Assert.That(err.Message, Does.Contain("trend.alternatives[0].required[0].pieceIds[0]"));
+        }
     }
 }

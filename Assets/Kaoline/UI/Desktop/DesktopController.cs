@@ -41,6 +41,14 @@ namespace Kaoline
             if (Application.isPlaying) SettingsView.Apply(panelSettings);
             if (Application.isPlaying) panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
             root.name = "desktop";
+            void OnSlotTypeHintChanged(bool enabled)
+            {
+                if (run == null) return;
+                run.SetEnforceSlotTypeHint(enabled);
+                if (run.CanConnect && timeline?.Panel != null) RefreshFeed(nav?.Post);
+            }
+            root.RegisterCallback<AttachToPanelEvent>(_ => SettingsView.SlotTypeHintChanged += OnSlotTypeHintChanged);
+            root.RegisterCallback<DetachFromPanelEvent>(_ => SettingsView.SlotTypeHintChanged -= OnSlotTypeHintChanged);
             screen.Add(root);
             if (preview == null) DesktopTitle();
             else Play(preview);

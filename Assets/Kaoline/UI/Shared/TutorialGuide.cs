@@ -145,6 +145,9 @@ namespace Kaoline
                 else Position();
             }
 
+            void OnGeometry(GeometryChangedEvent _) => Follow();
+            host.RegisterCallback<GeometryChangedEvent>(OnGeometry);
+            layer.RegisterCallback<DetachFromPanelEvent>(_ => host.UnregisterCallback<GeometryChangedEvent>(OnGeometry));
             Advance();
             layer.schedule.Execute(Follow).Every(16);
         }

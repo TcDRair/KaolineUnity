@@ -178,5 +178,119 @@ namespace Kaoline.Tests
                 Assert.That(run.Answered, Is.EqualTo(face.emoji ? 0 : 1));
             }
         }
+
+        [Test]
+        public void AlternativeCombinationsAndEquivalentClueGroupsMatch()
+        {
+            var stage = CampaignFixture.Create();
+            // 2-slot [Image, Text] puzzle with OR combination + equivalent group (like Stage 6)
+            stage.posts[0].clues = new[] { new Clue { id = "parfait", kind = ScrapKind.Image, media = stage.posts[0].media, polygon = stage.posts[0].polygon } };
+            stage.posts[1].clues = new[]
+            {
+                new Clue { id = "villain_img", kind = ScrapKind.Image, media = stage.posts[1].media, polygon = stage.posts[1].polygon },
+                new Clue { id = "villain_txt", kind = ScrapKind.Text, words = stage.posts[1].words, polygon = stage.posts[1].polygon }
+            };
+            stage.posts[2].clues = new[]
+            {
+                new Clue { id = "ice_1", kind = ScrapKind.Text, words = stage.posts[2].words, polygon = stage.posts[2].polygon },
+                new Clue { id = "ice_2", kind = ScrapKind.Text, words = stage.posts[2].words, polygon = stage.posts[2].polygon }
+            };
+            stage.trend.slots = new[] { ScrapKind.Image, ScrapKind.Text };
+            stage.trend.clueIds = new[] { "parfait", "villain_txt" };
+            stage.trend.alternatives = new[]
+            {
+                new ClueCombination
+                {
+                    required = new[]
+                    {
+                        new ClueGroup { pieceIds = new[] { "villain_img" } },
+                        new ClueGroup { pieceIds = new[] { "ice_1", "ice_2" } }
+                    }
+                }
+            };
+
+            // Primary combo matches
+            var runA = new StageRun(stage, enforceSlotTypeHint: true);
+            Assert.That(runA.AddScrap("parfait"), Is.EqualTo(Connection.Partial));
+            Assert.That(runA.AddScrap("villain_txt"), Is.EqualTo(Connection.Found));
+            Assert.That(runA.HasDraft, Is.True);
+
+            // Alternative combo with equivalent piece matches
+            var runB = new StageRun(stage, enforceSlotTypeHint: true);
+            Assert.That(runB.AddScrap("ice_2"), Is.EqualTo(Connection.Partial));
+            Assert.That(runB.AddScrap("villain_img"), Is.EqualTo(Connection.Found));
+            Assert.That(runB.HasDraft, Is.True);
+
+            // Mixed across combos misses
+            var runMiss = new StageRun(stage, enforceSlotTypeHint: true);
+            Assert.That(runMiss.AddScrap("parfait"), Is.EqualTo(Connection.Partial));
+            Assert.That(runMiss.AddScrap("ice_1"), Is.EqualTo(Connection.Miss));
+            Assert.That(runMiss.Scraps.MatchCount, Is.EqualTo(1));
+
+            // Two equivalent pieces from the same group only count as 1 match when hint is OFF
+            var runDup = new StageRun(stage, enforceSlotTypeHint: false);
+            Assert.That(runDup.AddScrap("ice_1"), Is.EqualTo(Connection.Partial));
+            Assert.That(runDup.AddScrap("ice_2"), Is.EqualTo(Connection.Miss));
+            Assert.That(runDup.Scraps.MatchCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SlotTypeHintOptionTogglesTypeEnforcementAndNeutralSlots()
+        {
+            var stage = CampaignFixture.Create();
+            stage.posts[0].clues = new[] { new Clue { id = "img_a", kind = ScrapKind.Image, media = stage.posts[0].media, polygon = stage.posts[0].polygon } };
+            stage.posts[1].clues = new[]
+            {
+                new Clue { id = "img_b", kind = ScrapKind.Image, media = stage.posts[1].media, polygon = stage.posts[1].polygon },
+                new Clue { id = "txt_b", kind = ScrapKind.Text, words = stage.posts[1].words, polygon = stage.posts[1].polygon }
+            };
+            stage.trend.slots = new[] { ScrapKind.Image, ScrapKind.Text };
+            stage.trend.clueIds = new[] { "img_a", "txt_b" };
+
+            var enforced = new StageRun(stage, enforceSlotTypeHint: true);
+            Assert.That(enforced.EnforceSlotTypeHint, Is.True);
+            Assert.That(enforced.Scraps.KindAt(0), Is.EqualTo(ScrapKind.Image));
+            Assert.That(enforced.Scraps.KindAt(1), Is.EqualTo(ScrapKind.Text));
+            Assert.That(enforced.AddScrap("img_a"), Is.EqualTo(Connection.Partial));
+            Assert.That(enforced.Scraps.CanAdd(stage.FindPiece("img_b")), Is.False);
+            Assert.That(enforced.AddScrap("img_b"), Is.EqualTo(Connection.Invalid));
+
+            var relaxed = new StageRun(stage, enforceSlotTypeHint: false);
+            Assert.That(relaxed.EnforceSlotTypeHint, Is.False);
+            Assert.That(relaxed.Scraps.KindAt(0), Is.EqualTo(ScrapKind.Any));
+            Assert.That(relaxed.Scraps.KindAt(1), Is.EqualTo(ScrapKind.Any));
+            Assert.That(relaxed.AddScrap("img_a"), Is.EqualTo(Connection.Partial));
+            Assert.That(relaxed.Scraps.CanAdd(stage.FindPiece("img_b")), Is.True);
+            Assert.That(relaxed.AddScrap("img_b"), Is.EqualTo(Connection.Miss));
+
+            // Re-enabling slot hint evicts incompatible second image
+            relaxed.SetEnforceSlotTypeHint(true);
+            Assert.That(relaxed.Scraps.Items.Count, Is.EqualTo(1));
+            Assert.That(relaxed.Scraps.State, Is.EqualTo(ScrapState.Partial));
+        }
+
+        [Test]
+        public void SharedFaceMasterHas21KaomojiWithUnifiedJoyAndLongestMatchScan()
+        {
+            var stage = StageCatalog.Load().Default;
+            var kaomoji = stage.faces.Where(f => !f.emoji).ToArray();
+            Assert.That(kaomoji.Length, Is.EqualTo(21));
+            Assert.That(stage.FindFace("JOY").body, Is.EqualTo("(°▽°)💡!"));
+
+            var added = new[] { "MAGIC", "DASH", "CHEER", "WRITE", "PAT", "THUMBS", "SIGH", "FURY", "VILLAIN" };
+            foreach (var id in added)
+            {
+                var face = stage.FindFace(id);
+                Assert.That(face, Is.Not.Null, id);
+                Assert.That(face.locked, Is.True, id);
+                Assert.That(face.emoji, Is.False, id);
+            }
+
+            var scanner = new TextTokenScanner(stage.faces);
+            var magic = stage.FindFace("MAGIC").body;
+            var tokens = scanner.Scan("테스트 " + magic + " 끝").ToArray();
+            Assert.That(tokens.Count(t => t.Kind == TextTokenKind.Kaomoji && t.FaceId == "MAGIC"), Is.EqualTo(1));
+            Assert.That(tokens.Any(t => t.Kind == TextTokenKind.Emoji), Is.False);
+        }
     }
 }

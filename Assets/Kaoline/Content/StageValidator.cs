@@ -79,7 +79,7 @@ namespace Kaoline
                         Require(stage.faces.Any(face => face?.id == key && face != null), path + ".reveals", $"미등록 기호 {key}");
                 Required(row.author, path + ".author");
                 Picture(row.avatar, path + ".avatar");
-                if (row is not Post post || post.clues?.Length is not > 0 || !string.IsNullOrEmpty(row.media))
+                if (!string.IsNullOrEmpty(row.media))
                     Picture(row.media, path + ".media");
                 Words(row.words, row.body, path + ".words");
                 if (needsLink || !string.IsNullOrEmpty(row.link))
@@ -92,6 +92,8 @@ namespace Kaoline
             {
                 var post = stage.posts[i];
                 MessageFields(post, $"posts[{i}]", post.reply);
+                if ((post.clues == null || post.clues.Length == 0) && post.cut?.usePhoto == true)
+                    Picture(post.media, $"posts[{i}].media");
                 Require(CuttableScrap.ValidPolygon(post.polygon), $"posts[{i}].polygon", "서로 다른 정점 3개 이상, 좌표 범위 0~1");
                 if (post.comments != null)
                     foreach (var comment in post.comments)
@@ -152,6 +154,20 @@ namespace Kaoline
                 }
             }
 
+            bool SlotsCompatible(ScrapKind[] slots, IEnumerable<ScrapKind> kinds)
+            {
+                if (slots == null || slots.Length == 0) return true;
+                var list = kinds.ToArray();
+                if (slots.Length != list.Length) return false;
+                int slotImg = slots.Count(k => k == ScrapKind.Image);
+                int slotTxt = slots.Count(k => k == ScrapKind.Text);
+                int slotAny = slots.Count(k => k == ScrapKind.Any);
+                int needImg = list.Count(k => k == ScrapKind.Image);
+                int needTxt = list.Count(k => k == ScrapKind.Text);
+                int overflow = Math.Max(0, needImg - slotImg) + Math.Max(0, needTxt - slotTxt);
+                return overflow <= slotAny;
+            }
+
             HashSet<string> CheckTrend(Trend trend, string path)
             {
                 Require(trend != null, path, "정답 조합을 하나 지정하세요.");
@@ -167,8 +183,45 @@ namespace Kaoline
                 if (!string.IsNullOrEmpty(trend.resultMedia)) Picture(trend.resultMedia, path + ".resultMedia");
                 else Picture(trend.Result(stage), path + ".resultMedia");
                 if (trend.slots?.Length > 0)
-                    Require(trend.slots.OrderBy(x => x).SequenceEqual(trend.clueIds.Select(id => stage.FindPiece(id).Kind).OrderBy(x => x)),
+                    Require(SlotsCompatible(trend.slots, trend.clueIds.Select(id => stage.FindPiece(id).Kind)),
                         path + ".slots", "정답 단서와 칸의 유형 및 개수가 다릅니다.");
+                if (trend.alternatives != null)
+                {
+                    for (int a = 0; a < trend.alternatives.Length; a++)
+                    {
+                        var alt = trend.alternatives[a];
+                        string altPath = $"{path}.alternatives[{a}]";
+                        Require(alt?.required?.Length == trend.clueIds.Length, altPath + ".required",
+                            $"기본 조합과 동일한 단서 수({trend.clueIds.Length}개)가 필요합니다.");
+                        var groupKinds = new ScrapKind[alt.required.Length];
+                        for (int g = 0; g < alt.required.Length; g++)
+                        {
+                            var group = alt.required[g];
+                            string groupPath = $"{altPath}.required[{g}].pieceIds";
+                            Require(group?.pieceIds?.Length > 0, groupPath, "동치 단서 ID를 하나 이상 지정하세요.");
+                            var seenPieces = new HashSet<string>();
+                            ScrapKind firstKind = ScrapKind.Any;
+                            for (int p = 0; p < group.pieceIds.Length; p++)
+                            {
+                                var pieceId = group.pieceIds[p];
+                                var piece = stage.FindPiece(pieceId);
+                                Require(piece != null && seenPieces.Add(pieceId), $"{groupPath}[{p}]",
+                                    $"등록된 조각 ID를 중복 없이 지정하세요. 입력값 {pieceId}");
+                                if (p == 0) firstKind = piece.Kind;
+                                else if (trend.slots?.Length > 0 && piece.Kind != firstKind)
+                                    firstKind = ScrapKind.Any;
+                            }
+                            groupKinds[g] = firstKind;
+                        }
+                        if (trend.slots?.Length > 0)
+                        {
+                            Require(SlotsCompatible(trend.slots, groupKinds) &&
+                                alt.required.All(g => g.pieceIds.Select(id => stage.FindPiece(id).Kind).Distinct().Count() == 1 ||
+                                    trend.slots.Contains(ScrapKind.Any)),
+                                altPath + ".required", "대체 정답 조합이 칸의 유형 및 개수와 호환되지 않습니다.");
+                        }
+                    }
+                }
                 Words(trend.responseWords, trend.response, path + ".responseWords");
                 Candidates(trend.accepted, path + ".accepted", new HashSet<string>());
                 return clues;
@@ -179,7 +232,7 @@ namespace Kaoline
             {
                 var alternate = CheckTrend(stage.conspiracy, "conspiracy");
                 if (stage.trend.slots?.Length > 0)
-                    Require(stage.trend.slots.OrderBy(x => x).SequenceEqual(alternate.Select(id => stage.FindPiece(id).Kind).OrderBy(x => x)),
+                    Require(SlotsCompatible(stage.trend.slots, alternate.Select(id => stage.FindPiece(id).Kind)),
                         "conspiracy.slots", "특수 조합도 기본 칸에 들어가야 합니다.");
                 Require(primary.Count == alternate.Count && !primary.SetEquals(alternate),
                     "conspiracy.clueIds", "기본 조합과 단서 수가 같고 구성이 달라야 합니다.");
@@ -204,8 +257,8 @@ namespace Kaoline
                 MessageFields(letter, path, true);
                 Require(letter.cropLeft >= 0, path + ".cropLeft", "왼쪽 여백은 0 이상이어야 합니다.");
                 int n = letter.best?.Length ?? 0;
-                Require(n >= 1 && n <= 3, path + ".best",
-                    "슈퍼 정답 1~3개를 지정하세요.");
+                Require(n >= 1, path + ".best",
+                    "슈퍼 정답을 1개 이상 지정하세요.");
                 var seen = new HashSet<string>();
                 Candidates(letter.best, path + ".best", seen);
                 Candidates(letter.good, path + ".good", seen);

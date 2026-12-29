@@ -74,7 +74,7 @@ MonoBehaviour:
     emoji: 0
     locked: 1
   - id: JOY
-    body: "(\xB0\u25BD\xB0)"
+    body: "(\xB0\u25BD\xB0)\U0001F4A1!"
     words: DemoJOY
     tone: "\uBC18\uAC00\uC6C0"
     emoji: 0
@@ -83,6 +83,60 @@ MonoBehaviour:
     body: "\u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A"
     words: DemoSPARK
     tone: "\uBC18\uC9DD\uC774\uB294 \uAE30\uC068"
+    emoji: 0
+    locked: 1
+  - id: MAGIC
+    body: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+    words: DemoMAGIC
+    tone: "\uB9C8\uBC95\uC18C\uB140\uCC98\uB7FC \uBC18\uC9DD\uC774\uAE30"
+    emoji: 0
+    locked: 1
+  - id: DASH
+    body: "\u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063"
+    words: DemoDASH
+    tone: "\uD5C8\uAC81\uC9C0\uAC81 \uB2EC\uB824\uAC00\uAE30"
+    emoji: 0
+    locked: 1
+  - id: CHEER
+    body: "( \u2267\u15DC\u2266)"
+    words: DemoCHEER
+    tone: "\uC2E0\uB098\uAC8C \uC751\uC6D0\uD558\uAE30"
+    emoji: 0
+    locked: 1
+  - id: WRITE
+    body: "(\u0B68\u02CA \xB3 `)\u1423\u270E \uFE4F"
+    words: DemoWRITE
+    tone: "\uC5F4\uC2EC\uD788 \uC801\uAE30"
+    emoji: 0
+    locked: 1
+  - id: PAT
+    body: "( *\xB4\u30FB\u03C9)/(\uFF1B\u0434\uFF1B )"
+    words: DemoPAT
+    tone: "\uD1A0\uB2E5\uD1A0\uB2E5 \uC704\uB85C\uD558\uAE30"
+    emoji: 0
+    locked: 1
+  - id: THUMBS
+    body: "\u0D26\u0D4D\u0D26\u0D3F*\u02CA\u15DC\u02CB*)"
+    words: DemoTHUMBS
+    tone: "\uC5C4\uC9C0\uCC99 \uCE6D\uCC2C\uD558\uAE30"
+    emoji: 0
+    locked: 1
+  - id: SIGH
+    body: "(\uFFE3\u0434\uFFE3)=3"
+    words: DemoSIGH
+    tone: "\uD55C\uC228 \uC26C\uAE30"
+    emoji: 0
+    locked: 1
+  - id: FURY
+    body: "\u207D\u207D(\u0AED\uA426 \u2022\u0300\u0414\u2022\u0301 )\u0AED*\u207E\u207E"
+    words: DemoFURY
+    tone: "\uC529\uC529\uB300\uBA70 \uD654\uB0B4\uAE30"
+    emoji: 0
+    locked: 1
+  - id: VILLAIN
+    body: "(\u25D5\u1D17\u25D5)\u03C8\u2661\u2606"
+    words: DemoVILLAIN
+    tone: "\uC7A5\uB09C\uAE30 \uB118\uCE58\uB294 \uC545\uC5ED \uBBF8\uC18C"
     emoji: 0
     locked: 1
   - id: Emoji01_Laugh

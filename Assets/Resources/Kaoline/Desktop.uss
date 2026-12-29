@@ -298,13 +298,14 @@
 .art-Photo .close-photo { position: absolute; top: 4px; right: 6px; }
 
 .desk .settings.art-Options { position: absolute; left: 488px; top: 280px; width: 462px; height: 456px; padding: 64px 42px 16px; background-color: transparent; border-width: 0; }
-.option-row, .option-actions { flex-direction: row; align-items: center; justify-content: space-between; height: 84px; }
+.option-row, .option-actions { flex-direction: row; align-items: center; justify-content: space-between; height: 64px; }
 .option-icon { width: 60px; height: 54px; }
-.option-actions { height: 108px; justify-content: space-around; }
+.option-label { font-size: 20px; -unity-font-style: bold; color: #543e7d; }
+.option-actions { height: 96px; justify-content: space-around; }
 .settings.art-Options .control { width: 76px; height: 60px; min-width: 0; min-height: 0; margin: 0; padding: 0; border-width: 0; background-color: transparent; }
 .settings #menu-close { position: absolute; left: 412px; top: 2px; width: 44px; height: 42px; }
-.settings #fullscreen { width: 96px; height: 44px; }
-#fullscreen .art-ToggleKnob { position: absolute; width: 30px; height: 26px; top: 9px; }
+.settings .option-toggle { width: 96px; height: 44px; }
+.option-toggle .art-ToggleKnob { position: absolute; width: 30px; height: 26px; top: 9px; }
 .settings .sound-slider { width: 280px; height: 44px; margin: 0; padding: 0; }
 .sound-slider #unity-tracker { height: 8px; margin: 0; border-width: 0; background-color: #c4b3fb; }
 .sound-slider .volume-fill { height: 8px; background-color: #6444ae; }

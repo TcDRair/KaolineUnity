@@ -99,7 +99,14 @@ namespace Kaoline
 
         public Trend Topic => Scraps.MatchedConspiracy ? Stage.conspiracy : Stage.trend;
         private bool UseSpecialRewards => SpecialRoute && Stage.HasConspiracy;
-        private ScrapSelection NewSelection() => new(Stage.trend, UseSpecialRewards ? Stage.conspiracy : null);
+        private bool enforceSlotTypeHint;
+        public bool EnforceSlotTypeHint => Scraps.EnforceSlotTypeHint;
+        private ScrapSelection NewSelection() => new(Stage.trend, UseSpecialRewards ? Stage.conspiracy : null, enforceSlotTypeHint);
+        internal void SetEnforceSlotTypeHint(bool enforce)
+        {
+            enforceSlotTypeHint = enforce;
+            Scraps.SetEnforceSlotTypeHint(enforce);
+        }
         internal bool PreviouslySpecial { get; }
         internal bool SpecialRoute { get; private set; }
         private static bool SpecialRouteFor(int suspicion) => suspicion >= 50 && suspicion < 100;
@@ -119,10 +126,10 @@ namespace Kaoline
         public int InitialFollowers { get; }
         public int InitialSuspicion { get; }
 
-        public StageRun(StageDefinition stage, StageRun previous = null)
-            : this(stage, previous, null) { }
+        public StageRun(StageDefinition stage, StageRun previous = null, bool? enforceSlotTypeHint = null)
+            : this(stage, previous, null, enforceSlotTypeHint) { }
 
-        internal StageRun(StageDefinition stage, StageRun previous, ScenePreviewConfig preview)
+        internal StageRun(StageDefinition stage, StageRun previous, ScenePreviewConfig preview, bool? enforceSlotTypeHint = null)
         {
             PreviouslySpecial = previous != null && (SpecialRouteFor(previous.Suspicion) || previous.PreviouslySpecial);
             InitialFollowers = Followers = preview?.followers ?? previous?.Followers ?? 0;
@@ -134,6 +141,7 @@ namespace Kaoline
             SpecialRoute = SpecialRouteFor(InitialSuspicion);
             IsPreview = preview != null;
             ShowGuide = preview?.showGuide ?? stage.day == 1;
+            this.enforceSlotTypeHint = enforceSlotTypeHint ?? SettingsView.EnforceSlotTypeHint;
             if (IsPreview) SetPreviewStats(preview);
             Scraps = NewSelection();
         }

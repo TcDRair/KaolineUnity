@@ -17,15 +17,18 @@ namespace Kaoline
                 int number = i + 1;
                 if (i > 0) slots.Add(Box("art-Plus"));
                 var item = scraps.At(i);
-                bool text = scraps.KindAt(i) == ScrapKind.Text;
+                var kind = scraps.KindAt(i);
+                bool neutral = !scraps.EnforceSlotTypeHint;
+                bool text = !neutral && kind == ScrapKind.Text;
                 VisualElement slot = item == null
-                    ? Box(text ? "art-SlotTextEmpty" : "art-SlotImageEmpty")
+                    ? Box(neutral ? "neutral-slot" : text ? "art-SlotTextEmpty" : "art-SlotImageEmpty")
                     : Control("", () => remove(number), "attached-piece", "remove-scrap-" + number);
                 if (item != null) AddPiece(slot, art, item);
                 var holder = Box("piece-holder");
                 holder.name = "scrap-" + number;
                 slot.AddToClassList("paper-slot");
-                slot.EnableInClassList("text-slot", text);
+                slot.EnableInClassList("text-slot", text || (neutral && item?.Kind == ScrapKind.Text));
+                slot.EnableInClassList("neutral-slot", neutral);
                 holder.Add(slot);
                 slots.Add(holder);
             }

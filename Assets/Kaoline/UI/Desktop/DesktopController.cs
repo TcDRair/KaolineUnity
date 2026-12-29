@@ -41,7 +41,7 @@ namespace Kaoline
             if (Application.isPlaying) SettingsView.Apply(panelSettings);
             if (Application.isPlaying) panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
             root.name = "desktop";
-            if (Application.isPlaying && DebugSettings.Enabled) DebugSettingsView.Bind(root, enabled =>
+            if (Application.isPlaying) DebugSettingsView.Bind(root, enabled =>
             {
                 if (run == null) return;
                 run.SetEnforceSlotTypeHint(enabled);

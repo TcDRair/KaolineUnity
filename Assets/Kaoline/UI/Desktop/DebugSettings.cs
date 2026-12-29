@@ -5,12 +5,11 @@ namespace Kaoline
 {
     internal static class DebugSettings
     {
-        internal static bool Enabled => Application.isEditor || Debug.isDebugBuild;
         private const string Hint = "Kaoline.enforceSlotTypeHint";
         private const string Overlay = "Kaoline.debugSourceOverlay";
         internal static event Action Changed;
         internal static event Action<bool> HintChanged;
-        internal static bool EnforceSlotTypeHint => !Enabled || PlayerPrefs.GetInt(Hint, 1) == 1;
+        internal static bool EnforceSlotTypeHint => PlayerPrefs.GetInt(Hint, 1) == 1;
         internal static bool ShowOverlay => PlayerPrefs.GetInt(Overlay, 0) == 1;
         private static string Filter(ResourceOrigin origin) => "Kaoline.debugShow" + origin;
         internal static bool Shows(ResourceOrigin origin) => PlayerPrefs.GetInt(Filter(origin), 1) == 1;

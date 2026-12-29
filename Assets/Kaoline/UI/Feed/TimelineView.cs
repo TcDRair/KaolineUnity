@@ -437,7 +437,9 @@ namespace Kaoline
             card.clicked += open;
             card.Q<Label>("author").text = message.author;
             card.Q<Label>("meta").text = meta;
-            card.Q<Image>("photo").image = art.Load("Media/" + message.media);
+            var cardPhoto = card.Q<Image>("photo");
+            if (!string.IsNullOrEmpty(message.media)) cardPhoto.image = art.Load("Media/" + message.media);
+            else cardPhoto.style.display = DisplayStyle.None;
             card.Q<Image>("words").image = art.Load("Words/" + message.words);
             return card;
         }

@@ -237,6 +237,14 @@
 .thread-name, .thread-likes { font-size: 18px; color: #392952; }
 .thread-heading .art-CommentHeart { width: 22px; height: 22px; margin-right: 6px; }
 .thread-words { height: 44px; width: 294px; align-self: flex-end; }
+.thread-media { margin: 4px 0 6px 44px; align-items: flex-start; flex-shrink: 0; }
+.thread-photo { max-width: 240px; max-height: 160px; padding: 0; border-width: 1px; border-color: #d6c8f2; border-radius: 6px; overflow: hidden; }
+.thread-quote { margin: 4px 0 6px 44px; padding: 6px 8px; border-width: 1px; border-color: #c8b8eb; border-radius: 6px; background-color: #f8f5ff; flex-shrink: 0; }
+.thread-quote-head { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.thread-quote-avatar { width: 18px; height: 18px; border-radius: 9px; margin-right: 6px; flex-shrink: 0; }
+.thread-quote-author { font-size: 12px; -unity-font-style: bold; color: #543e7d; margin-right: 6px; }
+.thread-quote-tag { font-size: 11px; color: #7e57c2; }
+.thread-quote-photo { max-width: 180px; max-height: 110px; padding: 0; border-width: 0; }
 .thread-detail { margin-left: 18px; padding-left: 24px; }
 .thread-detail > .connector { position: absolute; left: 0; top: 0; width: 20px; height: 26px; border-left-width: 2px; border-bottom-width: 2px; border-color: #c4b3fb; }
 

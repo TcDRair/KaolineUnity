@@ -49,7 +49,7 @@ MonoBehaviour:
       link: S1
       body: "(###) (\u02F6\u2661\u203F\u2661\u02F6)"
       words: DemoL20
-      media: Prototype5
+      media: 
       reveals:
       - ADORING
       cropLeft: 0
@@ -76,9 +76,10 @@ MonoBehaviour:
       link: S2
       body: (ToT) (ToT) (ToT) (ToT) (ToT)
       words: DemoL21
-      media: Prototype6
+      media: 
       reveals: []
       cropLeft: 0
+      showQuote: 1
       best:
       - SOB
       good: []
@@ -102,7 +103,7 @@ MonoBehaviour:
       link: S3
       body: "(###) \u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A \U0001F353\U0001F353\U0001F353"
       words: DemoL22
-      media: Prototype7
+      media: 
       reveals:
       - SPARK
       cropLeft: 0

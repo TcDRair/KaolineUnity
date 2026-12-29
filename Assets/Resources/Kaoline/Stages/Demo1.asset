@@ -49,7 +49,7 @@ MonoBehaviour:
       link: R1
       body: "(###) (\xB0\u25BD\xB0) \U0001F4A1!"
       words: DemoL10
-      media: Prototype4
+      media: 
       reveals:
       - JOY
       cropLeft: 0

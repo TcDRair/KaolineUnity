@@ -234,5 +234,38 @@ namespace Kaoline.Tests
             Assert.That(crowdRow.Q("crowded-comments-" + crowded.id), Is.Not.Null);
             Assert.That(crowdRow.Query<Label>(className: "reaction-count").ToList().Any(l => l.text == "999+"), Is.True);
         }
+
+        [Test]
+        public void ReplyViewRendersAttachedMediaZoomAndQuoteCard()
+        {
+            var stage = StageCatalog.Load().OnDay(2);
+            var sampleMedia = stage.posts.SelectMany(p => p.clues ?? Array.Empty<Clue>())
+                .First(c => !string.IsNullOrEmpty(c.media)).media;
+            Assert.That(stage.FindLetter("L20").media, Is.Null.Or.Empty);
+            Assert.That(stage.FindLetter("L21").showQuote, Is.True);
+
+            stage.FindLetter("L20").media = sampleMedia;
+            var game = new GameSession(stage);
+            foreach (var id in stage.trend.clueIds) game.Run.AddScrap(id);
+            Assert.That(game.Run.PublishSymbols(new[] { "HAPPY" }), Is.True);
+            Assert.That(game.Run.OpenEvening(), Is.True);
+
+            var art = new StageArt();
+            var host = new VisualElement();
+            var overlay = new Overlay(host);
+            var posts = new PostView(game.Run, art, true, overlay);
+            var replies = ReplyView.Build(game, art, posts, (_, _) => new VisualElement(), () => { });
+
+            Assert.That(replies.Q("letter-media-L20"), Is.Not.Null);
+            var mediaButton = replies.Q("letter-media-L20").Q<Button>("photo-" + sampleMedia);
+            Assert.That(mediaButton, Is.Not.Null);
+            Assert.That(mediaButton.ClassListContains("thread-photo"), Is.True);
+            Assert.That(mediaButton.Q<Image>(className: "photo-image")?.image, Is.Not.Null);
+            Assert.That(replies.Q("letter-media-L21"), Is.Null);
+            Assert.That(replies.Q("letter-quote-L21"), Is.Not.Null);
+            Assert.That(replies.Q("letter-quote-L21").Q<Label>(className: "thread-quote-author")?.text,
+                Is.EqualTo(stage.FindPost("S2").author));
+            Assert.That(replies.Q("letter-quote-L21").Q<Button>(className: "thread-quote-photo"), Is.Not.Null);
+        }
     }
 }

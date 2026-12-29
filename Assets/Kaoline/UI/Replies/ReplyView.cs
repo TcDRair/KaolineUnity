@@ -48,6 +48,38 @@ namespace Kaoline
                     words.sourceRect = new UnityEngine.Rect(letter.cropLeft, 0, words.image.width - letter.cropLeft, words.image.height);
                 select.Add(words);
                 card.Add(select);
+                if (!string.IsNullOrEmpty(letter.media))
+                {
+                    var mediaWrap = Box("thread-media");
+                    mediaWrap.name = "letter-media-" + letter.id;
+                    var photo = posts.Photo(letter.media);
+                    photo.AddToClassList("thread-photo");
+                    mediaWrap.Add(photo);
+                    card.Add(mediaWrap);
+                }
+                if (letter.showQuote && !string.IsNullOrEmpty(letter.link))
+                {
+                    var linked = stage.FindPost(letter.link);
+                    if (linked != null)
+                    {
+                        var quote = Box("thread-quote");
+                        quote.name = "letter-quote-" + letter.id;
+                        var qHead = Box("thread-quote-head");
+                        qHead.Add(art.Picture("Media/" + linked.avatar, "thread-quote-avatar"));
+                        qHead.Add(Text(linked.author, "thread-quote-author"));
+                        qHead.Add(Text("인용", "thread-quote-tag"));
+                        quote.Add(qHead);
+                        string quoteMedia = !string.IsNullOrEmpty(linked.media) ? linked.media
+                            : linked.clues?.FirstOrDefault(c => c.kind == ScrapKind.Image && !string.IsNullOrEmpty(c.media))?.media;
+                        if (!string.IsNullOrEmpty(quoteMedia))
+                        {
+                            var qPhoto = posts.Photo(quoteMedia);
+                            qPhoto.AddToClassList("thread-quote-photo");
+                            quote.Add(qPhoto);
+                        }
+                        card.Add(quote);
+                    }
+                }
                 var detail = Box("thread-detail");
                 detail.name = "conversation-" + letter.id;
                 if (run.Result(letter.id).grade != Judgment.None)

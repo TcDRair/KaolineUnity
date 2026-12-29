@@ -161,6 +161,7 @@ namespace Kaoline
     public sealed class Letter : Message
     {
         public int cropLeft;
+        public bool showQuote;
         public string[] best, good;
         public Reaction superReaction, goodReaction, wrongReaction;
     }

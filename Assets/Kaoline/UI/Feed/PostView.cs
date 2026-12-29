@@ -143,10 +143,12 @@ namespace Kaoline
             var close = Control("×", overlay.Close, "close-photo", "close-photo");
             close.tooltip = "닫기";
             var post = System.Array.Find(stage.posts, p => p.media == key ||
-                (p.clues != null && System.Array.Exists(p.clues, clue => clue.media == key)));
+                (p.clues != null && System.Array.Exists(p.clues, clue => clue.media == key)) ||
+                (p.comments != null && System.Array.Exists(p.comments, c => c.media == key)));
+            var letter = post != null ? null : System.Array.Find(stage.letters, l => l.media == key);
             var byline = desktop ? dialog.Q(className: "zoom-author") : Box("zoom-author");
-            byline.Add(art.Picture("Media/" + (post?.avatar ?? stage.avatar), "zoom-avatar"));
-            byline.Add(Text(post?.author ?? stage.account, "zoom-name"));
+            byline.Add(art.Picture("Media/" + (post?.avatar ?? letter?.avatar ?? stage.avatar), "zoom-avatar"));
+            byline.Add(Text(post?.author ?? letter?.author ?? stage.account, "zoom-name"));
             dialog.Add(byline);
             dialog.Add(art.Picture("Media/" + key, "zoom-image"));
             var reactions = desktop ? dialog.Q(className: "zoom-reactions") : Box("zoom-reactions");

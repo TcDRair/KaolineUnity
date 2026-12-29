@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using UnityEngine;
 
 namespace Kaoline
@@ -41,8 +40,7 @@ namespace Kaoline
             foreach (var earlier in catalog.Stages)
             {
                 if (earlier.day >= stage.day) continue;
-                foreach (var msg in earlier.posts.Cast<Message>().Concat(earlier.letters))
-                    run.Witness(msg);
+                run.IncludePastStage(earlier);
             }
             var reader = new ReaderNavigation(stage.letters[0]);
             if (screen == StartScreen.Night)

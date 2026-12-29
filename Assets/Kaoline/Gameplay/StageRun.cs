@@ -52,6 +52,20 @@ namespace Kaoline
         private readonly HashSet<string> witnessed = new();
         internal IEnumerable<string> Witnessed => witnessed;
         internal bool Available(Face face) => face != null && (!face.locked || witnessed.Contains(face.id));
+        private readonly HashSet<string> pastReveals = new();
+        // Rebuild opportunities from the campaign, never from the player's unlock list.
+        internal void IncludePastStage(StageDefinition stage)
+        {
+            foreach (var message in stage.posts.Cast<Message>().Concat(stage.letters))
+                if (message.reveals != null) pastReveals.UnionWith(message.reveals);
+        }
+
+        internal bool Listed(Face face) => Available(face) || (!face.emoji &&
+            (pastReveals.Contains(face.id) || Stage.posts.Any(p => p.reveals?.Contains(face.id) == true) ||
+             IsEvening && Stage.letters.Any(l => l.reveals?.Contains(face.id) == true)));
+
+        // Transient across desktop rebuilds. Restoring a save must not replay notifications.
+        internal Queue<(Face face, bool tutorial)> DiscoveryNotices { get; } = new();
 
         internal event Action<Message, IReadOnlyList<Face>> Discovered;
 
@@ -67,6 +81,12 @@ namespace Kaoline
                 (found ??= new List<Face>()).Add(face);
             }
             if (found == null) return Array.Empty<Face>();
+            bool first = witnessed.Count == found.Count && (!IsPreview || ShowGuide);
+            foreach (var face in found)
+            {
+                DiscoveryNotices.Enqueue((face, first));
+                first = false;
+            }
             Discovered?.Invoke(message, found);
             return found;
         }
@@ -137,7 +157,12 @@ namespace Kaoline
             suspicion = InitialSuspicion;
             UploadChange = new ScoreChange(Followers, Followers, Suspicion, Suspicion, 0);
             Stage = stage;
-            if (previous != null) witnessed.UnionWith(previous.witnessed);
+            if (previous != null)
+            {
+                witnessed.UnionWith(previous.witnessed);
+                pastReveals.UnionWith(previous.pastReveals);
+                IncludePastStage(previous.Stage);
+            }
             SpecialRoute = SpecialRouteFor(InitialSuspicion);
             IsPreview = preview != null;
             ShowGuide = preview?.showGuide ?? stage.day == 1;

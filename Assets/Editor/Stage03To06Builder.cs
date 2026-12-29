@@ -13,6 +13,29 @@ public static class Stage03To06Builder
 
     private static readonly float[] DefaultRect = { 0.16f, 0.18f, 0.84f, 0.18f, 0.84f, 0.80f, 0.16f, 0.80f };
 
+    // Source art uses a 160 x 110 pixel grid. Store paths in the same coordinates as the drawings.
+    private static float[] SamplePath(string name)
+    {
+        int[] points = name switch
+        {
+            "WandTV" => new[] { 38, 79, 65, 55, 60, 30, 77, 26, 94, 12, 110, 26, 128, 29, 118, 49, 102, 55, 96, 66, 80, 62, 50, 90, 39, 87 },
+            "Schedule" => new[] { 26, 13, 130, 13, 130, 53, 143, 62, 143, 86, 131, 96, 111, 94, 102, 91, 26, 91 },
+            "Diary" => new[] { 31, 13, 122, 13, 122, 39, 128, 39, 128, 61, 122, 61, 122, 94, 31, 94 },
+            "ShopLabel" => new[] { 28, 26, 110, 26, 133, 46, 133, 65, 111, 84, 28, 84 },
+            "BlankLabel" => new[] { 28, 26, 110, 26, 133, 46, 133, 65, 111, 84, 28, 84 },
+            "UglySticker" => new[] { 42, 27, 84, 26, 104, 33, 112, 49, 107, 71, 89, 81, 64, 80, 42, 68 },
+            "RedrawnArt" => new[] { 48, 42, 59, 28, 77, 23, 98, 28, 109, 41, 108, 63, 93, 80, 68, 83, 51, 69 },
+            "MiniCrane" => new[] { 39, 18, 115, 18, 115, 50, 102, 50, 100, 56, 107, 66, 96, 67, 95, 77, 112, 88, 112, 91, 39, 91 },
+            "MiniCapsule" => new[] { 53, 14, 107, 14, 112, 35, 110, 92, 50, 92, 48, 35 },
+            "TinyDolls" => new[] { 10, 18, 142, 18, 149, 81, 139, 92, 18, 92 },
+            "ArcadeCrane" => new[] { 23, 7, 137, 7, 137, 104, 23, 104 },
+            "PinkParfait" => new[] { 45, 42, 53, 24, 69, 20, 80, 6, 94, 3, 97, 15, 116, 12, 117, 34, 112, 39, 115, 51, 95, 76, 87, 77, 102, 84, 101, 94, 59, 94, 58, 84, 74, 78, 65, 76 },
+            "VillainChar" => new[] { 41, 12, 53, 13, 68, 26, 91, 26, 107, 13, 119, 12, 112, 37, 120, 38, 108, 59, 120, 90, 40, 90, 52, 59, 40, 38, 48, 37 },
+            _ => throw new ArgumentException(name)
+        };
+        return points.Select((value, i) => Mathf.Round(value * 100000f / (i % 2 == 0 ? 160 : 110)) / 100000f).ToArray();
+    }
+
     [MenuItem("Kaoline/Content/Build Stages 03-06 (Samples)")]
     public static void BuildAll()
     {
@@ -59,7 +82,7 @@ public static class Stage03To06Builder
             return asset;
         }
 
-        Reaction React(string text, string desktopText) => new() { text = text, desktopText = desktopText, media = "" };
+        Reaction React(string text) => new() { text = text, desktopText = text, media = "" };
 
         Letter MakeLetter(string id, string time, Author writer, string link, string body, string[] best, string[] good,
             string media = "", string[] reveals = null, bool showQuote = false) => new()
@@ -67,9 +90,9 @@ public static class Stage03To06Builder
             id = id, time = time, writer = writer, link = link, body = body, words = WordKey(body),
             media = media, reveals = reveals ?? Array.Empty<string>(), showQuote = showQuote,
             best = best, good = good,
-            superReaction = React("완전 통했어요!", "완전 통했어요!"),
-            goodReaction = React("고마워요!", "고마워요!"),
-            wrongReaction = React("조금 아쉬워요…", "조금 아쉬워요…")
+            superReaction = React(id.Last() switch { '0' => "(###)!! (^o^)/", '1' => "(###) (*^▽^*)!!", _ => "(###)!! (≧▽≦)" }),
+            goodReaction = React(id.Last() switch { '0' => "(###) (^-^)", '1' => "(###) (^_^)/", _ => "(###) (^_^)" }),
+            wrongReaction = React(id.Last() switch { '0' => "(###)... (T_T)", '1' => "(###)? (·_·)", _ => "(###)... (>_<)" })
         };
 
         Rewards DefaultRewards() => new()
@@ -120,7 +143,7 @@ public static class Stage03To06Builder
             body = "꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． (###)!!!!!!",
             words = WordKey("꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． (###)!!!!!!"),
             reveals = new[] { "DASH" },
-            clues = new[] { new Clue { id = "s03_wand", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S03_WandTV", polygon = DefaultRect } },
+            clues = new[] { new Clue { id = "s03_wand", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S03_WandTV", polygon = SamplePath("WandTV") } },
             comments = new[]
             {
                 new FeedComment { body = "(°▽°)💡!", words = WordKey("(°▽°)💡!"), depth = 0 },
@@ -132,7 +155,7 @@ public static class Stage03To06Builder
             writer = official, id = "M3", time = "09:45", likes = 412, polygon = DefaultRect,
             body = "(###) #(해시태그)",
             words = WordKey("(###) #(해시태그)"),
-            clues = new[] { new Clue { id = "s03_sched", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S03_Schedule", polygon = DefaultRect } }
+            clues = new[] { new Clue { id = "s03_sched", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S03_Schedule", polygon = SamplePath("Schedule") } }
         }, "S03_Schedule");
 
         string[] s3Tags = new[] { s3p1, s3p3 }.SelectMany(p => p.post.clues).Where(c => c.tokenText == "#(해시태그)").Select(c => c.id).ToArray();
@@ -176,7 +199,7 @@ public static class Stage03To06Builder
             body = "(###) (୨ˊ ³ `)ᐣ✎ ﹏",
             words = WordKey("(###) (୨ˊ ³ `)ᐣ✎ ﹏"),
             reveals = new[] { "WRITE", "PAT" },
-            clues = new[] { new Clue { id = "s04_diary", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S04_Diary", polygon = DefaultRect } },
+            clues = new[] { new Clue { id = "s04_diary", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S04_Diary", polygon = SamplePath("Diary") } },
             comments = new[]
             {
                 new FeedComment { body = "(###) ！！(゜ロ゜ノ)ノ ???", words = WordKey("(###) ！！(゜ロ゜ノ)ノ ???"), depth = 0 },
@@ -192,8 +215,8 @@ public static class Stage03To06Builder
             reveals = new[] { "THUMBS" },
             clues = new[]
             {
-                new Clue { id = "s04_shoplabel", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S04_ShopLabel", polygon = DefaultRect },
-                new Clue { id = "s04_blanklabel", kind = ScrapKind.Image, anchor = ClueAnchor.CommentPhoto, commentIndex = 1, media = "S04_BlankLabel", polygon = DefaultRect }
+                new Clue { id = "s04_shoplabel", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S04_ShopLabel", polygon = SamplePath("ShopLabel") },
+                new Clue { id = "s04_blanklabel", kind = ScrapKind.Image, anchor = ClueAnchor.CommentPhoto, commentIndex = 1, media = "S04_BlankLabel", polygon = SamplePath("BlankLabel") }
             },
             comments = new[]
             {
@@ -209,8 +232,8 @@ public static class Stage03To06Builder
             reveals = new[] { "SIGH" },
             clues = new[]
             {
-                new Clue { id = "s04_ugly", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S04_UglySticker", polygon = DefaultRect },
-                new Clue { id = "s04_redrawn", kind = ScrapKind.Image, anchor = ClueAnchor.CommentPhoto, commentIndex = 0, media = "S04_RedrawnArt", polygon = DefaultRect }
+                new Clue { id = "s04_ugly", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S04_UglySticker", polygon = SamplePath("UglySticker") },
+                new Clue { id = "s04_redrawn", kind = ScrapKind.Image, anchor = ClueAnchor.CommentPhoto, commentIndex = 0, media = "S04_RedrawnArt", polygon = SamplePath("RedrawnArt") }
             },
             comments = new[]
             {
@@ -254,8 +277,8 @@ public static class Stage03To06Builder
             words = WordKey("(###) ദ്ദി*ˊᗜˋ*)"),
             clues = new[]
             {
-                new Clue { id = "s05_minicrane", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S05_MiniCrane", polygon = DefaultRect },
-                new Clue { id = "s05_capsule", kind = ScrapKind.Image, anchor = ClueAnchor.CommentPhoto, commentIndex = 0, media = "S05_MiniCapsule", polygon = DefaultRect }
+                new Clue { id = "s05_minicrane", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S05_MiniCrane", polygon = SamplePath("MiniCrane") },
+                new Clue { id = "s05_capsule", kind = ScrapKind.Image, anchor = ClueAnchor.CommentPhoto, commentIndex = 0, media = "S05_MiniCapsule", polygon = SamplePath("MiniCapsule") }
             },
             comments = new[]
             {
@@ -268,7 +291,7 @@ public static class Stage03To06Builder
             writer = fan0, id = "C2", time = "09:33", likes = 194, polygon = DefaultRect,
             body = "(###) (˶♡‿♡˶) (###) (￣д￣)=3",
             words = WordKey("(###) (˶♡‿♡˶) (###) (￣д￣)=3"),
-            clues = new[] { new Clue { id = "s05_tinydolls", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S05_TinyDolls", polygon = DefaultRect } },
+            clues = new[] { new Clue { id = "s05_tinydolls", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S05_TinyDolls", polygon = SamplePath("TinyDolls") } },
             comments = new[]
             {
                 new FeedComment { body = "(###)?!?!?! ﾟ ﾟ ( Д  )", words = WordKey("(###)?!?!?! ﾟ ﾟ ( Д  )"), depth = 0 }
@@ -280,7 +303,7 @@ public static class Stage03To06Builder
             body = "(###)!!!!! ⁽⁽(૭ꐦ •̀Д•́ )૭*⁾⁾",
             words = WordKey("(###)!!!!! ⁽⁽(૭ꐦ •̀Д•́ )૭*⁾⁾"),
             reveals = new[] { "FURY" },
-            clues = new[] { new Clue { id = "s05_arcade", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S05_ArcadeCrane", polygon = DefaultRect } },
+            clues = new[] { new Clue { id = "s05_arcade", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S05_ArcadeCrane", polygon = SamplePath("ArcadeCrane") } },
             comments = new[]
             {
                 new FeedComment { body = "(###) ( *´・ω)/(；д； )", words = WordKey("(###) ( *´・ω)/(；д； )"), depth = 0 }
@@ -329,7 +352,7 @@ public static class Stage03To06Builder
             writer = fan0, id = "V2", time = "09:29", likes = 264, polygon = DefaultRect,
             body = "(###) 🩷🩷🩷 ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡．",
             words = WordKey("(###) 🩷🩷🩷 ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡．"),
-            clues = new[] { new Clue { id = "s06_parfait", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S06_PinkParfait", polygon = DefaultRect } },
+            clues = new[] { new Clue { id = "s06_parfait", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S06_PinkParfait", polygon = SamplePath("PinkParfait") } },
             comments = new[]
             {
                 new FeedComment { body = "(###) ( ˃ ̵ ᗜ˂̵ )ペロ", words = WordKey("(###) ( ˃ ̵ ᗜ˂̵ )ペロ"), depth = 0 },
@@ -344,7 +367,7 @@ public static class Stage03To06Builder
             body = "(###) (◕ᴗ◕)ψ♡☆ #(해시태그)",
             words = WordKey("(###) (◕ᴗ◕)ψ♡☆ #(해시태그)"),
             reveals = new[] { "VILLAIN" },
-            clues = new[] { new Clue { id = "s06_villain", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S06_VillainChar", polygon = DefaultRect } }
+            clues = new[] { new Clue { id = "s06_villain", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S06_VillainChar", polygon = SamplePath("VillainChar") } }
         }, "S06_VillainChar");
 
         string villainTxtId = s6p3.post.clues.First(c => c.tokenText == "(◕ᴗ◕)ψ♡☆").id;

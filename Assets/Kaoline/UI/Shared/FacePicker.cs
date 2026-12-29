@@ -71,21 +71,25 @@ namespace Kaoline
 
             foreach (var face in run.Stage.faces)
             {
-                if (face.emoji || !run.Available(face)) continue;
+                if (face.emoji || !run.Listed(face)) continue;
                 var cell = Control("", () =>
                 {
+                    if (!run.Available(face)) return;
                     choice.Clear();
                     choice.Add(face.id);
                     onPick(face.id);
                     Refresh();
                 }, "reply-cell", "face-" + face.id);
                 cell.userData = face;
+                cell.SetEnabled(run.Available(face));
+                cell.EnableInClassList("face-locked", !run.Available(face));
                 void Hover()
                 {
                     Preview(face);
                     ShowHint(side, cell, face, hint);
                 }
                 cell.Add(art.Picture("Words/" + face.words, "cell-image"));
+                if (!run.Available(face)) cell.Add(Text("미발견", "locked-caption"));
                 cell.RegisterCallback<PointerEnterEvent>(_ => Hover());
                 cell.RegisterCallback<PointerLeaveEvent>(_ => ClearHint());
                 cell.RegisterCallback<FocusInEvent>(_ => Hover());

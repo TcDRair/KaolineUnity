@@ -76,7 +76,7 @@ namespace Kaoline
             }
         }
 
-        private static bool Inside(Vector2[] polygon, float x, float y)
+        internal static bool Inside(Vector2[] polygon, float x, float y)
         {
             bool inside = false;
             var a = polygon[polygon.Length - 1];

@@ -60,16 +60,16 @@ MonoBehaviour:
       - HAPPY
       - ADORING
       superReaction:
-        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
-        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        text: "(###)!! (^o^)/"
+        desktopText: "(###)!! (^o^)/"
         media: 
       goodReaction:
-        text: "\uACE0\uB9C8\uC6CC\uC694!"
-        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        text: "(###) (^-^)"
+        desktopText: "(###) (^-^)"
         media: 
       wrongReaction:
-        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
-        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        text: "(###)... (T_T)"
+        desktopText: "(###)... (T_T)"
         media: 
     - writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
       id: L51
@@ -90,16 +90,16 @@ MonoBehaviour:
       good:
       - HAPPY
       superReaction:
-        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
-        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        text: "(###) (*^\u25bd^*)!!"
+        desktopText: "(###) (*^\u25bd^*)!!"
         media: 
       goodReaction:
-        text: "\uACE0\uB9C8\uC6CC\uC694!"
-        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        text: "(###) (^_^)/"
+        desktopText: "(###) (^_^)/"
         media: 
       wrongReaction:
-        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
-        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        text: "(###)? (\u00b7_\u00b7)"
+        desktopText: "(###)? (\u00b7_\u00b7)"
         media: 
     trend:
       title: "\uBBF8\uB2C8 \uD06C\uB808\uC778 \uC791\uC740 \uC778\uD615 \uBF51\uAE30"

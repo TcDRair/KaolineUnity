@@ -43,6 +43,50 @@ namespace Kaoline
             outline.StretchToParentSize();
             outline.style.display = DisplayStyle.None;
             source.Add(outline);
+            if (post.Kind == ScrapKind.Image)
+            {
+                // Keep the full button for clicks, but paint and hover only the fitted cut.
+                button.style.backgroundColor = Color.clear;
+                var polygon = CuttableScrap.Outline(cut, Vector2.one);
+                outline.generateVisualContent += context =>
+                {
+                    if (!button.ClassListContains("cut-highlight")) return;
+                    var rect = Fitted(source);
+                    var pen = context.painter2D;
+                    pen.fillColor = new Color32(255, 100, 170, button.ClassListContains("cut-hover") ? (byte)77 : (byte)23);
+                    pen.BeginPath();
+                    pen.MoveTo(Rect.NormalizedToPoint(rect, polygon[0]));
+                    for (int i = 1; i < polygon.Length; i++)
+                        pen.LineTo(Rect.NormalizedToPoint(rect, polygon[i]));
+                    pen.ClosePath();
+                    pen.Fill(FillRule.OddEven);
+                };
+                button.RegisterCallback<PointerEnterEvent>(evt => Hover(evt.position));
+                button.RegisterCallback<PointerMoveEvent>(evt => Hover(evt.position));
+                button.RegisterCallback<PointerLeaveEvent>(_ => SetHover(false));
+
+                void Hover(Vector2 position)
+                {
+                    var rect = Fitted(source);
+                    var local = source.WorldToLocal(position);
+                    var point = Rect.PointToNormalized(rect, local);
+                    SetHover(button.ClassListContains("cut-highlight") && rect.Contains(local) &&
+                        PolygonScrapMasker.Inside(polygon, point.x, point.y));
+                }
+
+                void SetHover(bool hovered)
+                {
+                    if (hovered == button.ClassListContains("cut-hover")) return;
+                    button.EnableInClassList("cut-hover", hovered);
+                    outline.MarkDirtyRepaint();
+                }
+            }
+            else
+            {
+                button.RegisterCallback<PointerEnterEvent>(_ =>
+                    button.EnableInClassList("cut-hover", button.ClassListContains("cut-highlight")));
+                button.RegisterCallback<PointerLeaveEvent>(_ => button.RemoveFromClassList("cut-hover"));
+            }
             if (cut?.preview && post.Kind != ScrapKind.Text) outline.style.backgroundImage = cut.preview;
             else outline.generateVisualContent += Draw;
             if (post.Kind == ScrapKind.Text)
@@ -72,9 +116,6 @@ namespace Kaoline
                 }
                 pen.Stroke();
             }
-            button.RegisterCallback<PointerEnterEvent>(_ =>
-                button.EnableInClassList("cut-hover", button.ClassListContains("cut-highlight")));
-            button.RegisterCallback<PointerLeaveEvent>(_ => button.RemoveFromClassList("cut-hover"));
             source.userData = (original, cut);
         }
 

@@ -61,16 +61,16 @@ MonoBehaviour:
       good:
       - HAPPY
       superReaction:
-        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
-        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        text: "(###)!! (^o^)/"
+        desktopText: "(###)!! (^o^)/"
         media: 
       goodReaction:
-        text: "\uACE0\uB9C8\uC6CC\uC694!"
-        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        text: "(###) (^-^)"
+        desktopText: "(###) (^-^)"
         media: 
       wrongReaction:
-        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
-        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        text: "(###)... (T_T)"
+        desktopText: "(###)... (T_T)"
         media: 
     - writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
       id: L61
@@ -92,16 +92,16 @@ MonoBehaviour:
       good:
       - HAPPY
       superReaction:
-        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
-        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        text: "(###) (*^\u25bd^*)!!"
+        desktopText: "(###) (*^\u25bd^*)!!"
         media: 
       goodReaction:
-        text: "\uACE0\uB9C8\uC6CC\uC694!"
-        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        text: "(###) (^_^)/"
+        desktopText: "(###) (^_^)/"
         media: 
       wrongReaction:
-        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
-        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        text: "(###)? (\u00b7_\u00b7)"
+        desktopText: "(###)? (\u00b7_\u00b7)"
         media: 
     - writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
       id: L62
@@ -124,16 +124,16 @@ MonoBehaviour:
       - SOB
       - TEAR
       superReaction:
-        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
-        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        text: "(###)!! (\u2267\u25bd\u2266)"
+        desktopText: "(###)!! (\u2267\u25bd\u2266)"
         media: 
       goodReaction:
-        text: "\uACE0\uB9C8\uC6CC\uC694!"
-        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        text: "(###) (^_^)"
+        desktopText: "(###) (^_^)"
         media: 
       wrongReaction:
-        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
-        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        text: "(###)... (>_<)"
+        desktopText: "(###)... (>_<)"
         media: 
     trend:
       title: "\uBCF4\uB77C \uD1A4 \uC545\uC5ED \uCEE8\uC149 \uD30C\uB974\uD398"

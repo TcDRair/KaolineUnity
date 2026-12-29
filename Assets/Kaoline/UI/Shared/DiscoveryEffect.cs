@@ -72,6 +72,41 @@ namespace Kaoline
             }
         }
 
+        internal static void ShowNext(VisualElement layer, StageRun run, StageArt art)
+        {
+            var queue = run.DiscoveryNotices;
+            if (queue.Count == 0 || layer.Q("discovery-notice") != null) return;
+            var (face, tutorial) = queue.Peek();
+            var card = Box("discovery-notice");
+            card.name = "discovery-notice";
+            // Keep the scissors tutorial and its Next button unobstructed.
+            if (layer.parent?.Q("tutorial-layer") != null)
+            {
+                card.style.top = StyleKeyword.Auto;
+                card.style.bottom = 96;
+            }
+            card.pickingMode = PickingMode.Ignore;
+            card.userData = face.id;
+            card.Add(art.Picture("Words/" + face.words, "notice-face"));
+            var copy = Box("discovery-copy");
+            copy.pickingMode = PickingMode.Ignore;
+            copy.Add(Text("새 카오모지를 발견했어요!", "notice-title"));
+            if (tutorial)
+                copy.Add(Text("피드와 댓글을 천천히 살펴보세요.\n발견한 카오모지는 글과 답장에 쓸 수 있어요.\n놓친 카오모지는 입력창에 ‘미발견’으로 남아요.", "notice-help", "discovery-guide"));
+            card.Add(copy);
+            void Advance()
+            {
+                if (card.parent != layer) return;
+                card.RemoveFromHierarchy();
+                queue.Dequeue();
+                ShowNext(layer, run, art);
+            }
+            if (tutorial) card.Add(Control("", Advance, "art-TutorialNext", "discovery-next"));
+            layer.Add(card);
+            layer.BringToFront();
+            card.schedule.Execute(Advance).StartingIn(tutorial ? 7000 : 2400);
+        }
+
         internal static void Bind(VisualElement frame, StageRun run, StageArt art)
         {
             frame.Q("discovery-layer")?.RemoveFromHierarchy();
@@ -80,6 +115,7 @@ namespace Kaoline
             layer.pickingMode = PickingMode.Ignore;
             layer.StretchToParentSize();
             frame.Add(layer);
+            ShowNext(layer, run, art);
             var profile = frame.Q("profile");
             var anchor = profile.Q(className: "character-absorb-anchor") ?? profile;
             var task = frame.Q("show-profile");
@@ -137,6 +173,7 @@ namespace Kaoline
             }
             void Discovered(Message message, IReadOnlyList<Face> faces)
             {
+                ShowNext(layer, run, art);
                 foreach (var face in faces)
                 {
                     if (message is Post post)

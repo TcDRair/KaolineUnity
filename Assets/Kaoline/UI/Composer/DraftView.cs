@@ -124,17 +124,19 @@ namespace Kaoline
                 foreach (var button in buttons)
                 {
                     button.EnableInClassList("chosen", selected.Contains((string)button.userData));
-                    button.SetEnabled(selected.Count < StageDefinition.UploadLimit);
+                    bool available = run.Available(stage.FindFace((string)button.userData));
+                    button.EnableInClassList("face-locked", !available);
+                    button.SetEnabled(available && selected.Count < StageDefinition.UploadLimit);
                 }
                 Filter(category);
             }
 
             foreach (var face in stage.faces)
             {
-                if (!run.Available(face)) continue;
+                if (!run.Listed(face)) continue;
                 var cell = Control("", () =>
                 {
-                    if (selected.Count >= StageDefinition.UploadLimit) return;
+                    if (!run.Available(face) || selected.Count >= StageDefinition.UploadLimit) return;
                     recent.Add(face.id);
                     selected.Add(face.id);
                     onPick(face.id);
@@ -143,6 +145,7 @@ namespace Kaoline
                 cell.userData = face.id;
                 buttons.Add(cell);
                 cell.Add(art.Picture("Words/" + face.words, "cell-image"));
+                if (!run.Available(face)) cell.Add(Text("미발견", "locked-caption"));
                 void Hover()
                 {
                     ShowFace(face);
@@ -162,6 +165,14 @@ namespace Kaoline
             }
             erase.clicked += () => Remove(selected.Count - 1);
             tabs.Add(erase);
+            // The feed may still be visible while the composer is open.
+            void OnDiscovery(Message _, IReadOnlyList<Face> found) => Refresh();
+            panel.RegisterCallback<AttachToPanelEvent>(_ =>
+            {
+                run.Discovered += OnDiscovery;
+                Refresh();
+            });
+            panel.RegisterCallback<DetachFromPanelEvent>(_ => run.Discovered -= OnDiscovery);
             Refresh();
             if (run.ShowGuide && !nav.EmojiGuideSeen && run.Upload == null)
                 TutorialGuide.Emoji(panel, pad, run, nav);

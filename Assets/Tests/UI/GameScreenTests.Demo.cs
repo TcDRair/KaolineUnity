@@ -171,6 +171,65 @@ namespace Kaoline.Tests
             Assert.That(restored.Run.Scraps.Items.Select(piece => piece.id), Is.EqualTo(stage.trend.clueIds));
         }
 
+        [UnityTest]
+        public IEnumerator DiscoveryQueueShowsOneGuideAndRefreshesAnOpenDraft()
+        {
+            root.Clear();
+            var stage = StageDefinition.Load();
+            var game = new GameSession(stage);
+            var run = game.Run;
+            var post = stage.FindPost("R3");
+            post.reveals = new[] { "BUN", "JOY" };
+            foreach (var id in stage.trend.clueIds) run.AddScrap(id);
+            var art = new StageArt();
+            art.Bind(stage);
+            var draft = DraftView.Build(art, run, game.Reader, new Button(), () => { }, _ => { });
+            root.Add(draft);
+            var bun = draft.Q<Button>("face-BUN");
+            Assert.That(bun.enabledSelf, Is.False);
+            Assert.That(run.PublishSymbols(new[] { "BUN" }), Is.False);
+            var layer = new VisualElement();
+            root.Add(layer);
+            run.Witness(post);
+            Assert.That(bun.enabledSelf, Is.True);
+            DiscoveryEffect.ShowNext(layer, run, art);
+            DiscoveryEffect.ShowNext(layer, run, art);
+            Assert.That(layer.Query("discovery-notice").ToList().Count, Is.EqualTo(1));
+            Assert.That(layer.Q("discovery-notice").userData, Is.EqualTo("BUN"));
+            Assert.That(layer.Q("discovery-guide"), Is.Not.Null);
+            Press("discovery-next");
+            Assert.That(layer.Q("discovery-notice").userData, Is.EqualTo("JOY"));
+            Assert.That(layer.Q("discovery-guide"), Is.Null);
+            yield return new WaitForSecondsRealtime(2.7f);
+            Assert.That(layer.Q("discovery-notice"), Is.Null);
+            Assert.That(run.DiscoveryNotices, Is.Empty);
+        }
+
+        [Test]
+        public void NightPickerShowsMissedDayFacesAndRestoredProgressSkipsTheGuide()
+        {
+            var catalog = StageCatalog.Load();
+            var game = new ScenePreviewConfig { screen = ScenePreviewConfig.StartScreen.Night }.Start(catalog);
+            var letter = game.Reader.Letter;
+            var art = new StageArt();
+            art.Bind(game.Run.Stage);
+            game.Run.Witness(letter);
+            var picker = new FacePicker(art).Build(game.Run, letter, game.Reader.ReplyTo(letter),
+                new VisualElement(), () => { }, _ => { });
+            Assert.That(picker.Q<Button>("face-BUN").enabledSelf, Is.False);
+            Assert.That(picker.Q<Button>("face-JOY").enabledSelf, Is.True);
+            Assert.That(game.Run.Reply(letter.id, "BUN"), Is.EqualTo(Judgment.None));
+
+            var day = new GameSession(catalog.Default);
+            day.Run.Witness(day.Run.Stage.FindPost("R3"));
+            Assert.That(SaveService.TryDecode(SaveService.Encode(day), day.Run.Stage, out var saved), Is.True);
+            foreach (var id in saved.Run.Stage.trend.clueIds) saved.Run.AddScrap(id);
+            Assert.That(saved.Run.PublishSymbols(new[] { "BUN" }), Is.True);
+            Assert.That(saved.Run.OpenEvening(), Is.True);
+            saved.Run.Witness(saved.Reader.Letter);
+            Assert.That(saved.Run.DiscoveryNotices.Single().tutorial, Is.False);
+        }
+
         [Test]
         public void ClueIdsAreUnambiguousAcrossSaveVersions()
         {
@@ -185,6 +244,7 @@ namespace Kaoline.Tests
             Assert.That(SaveService.TryDecode(JsonUtility.ToJson(data), stage, out var copy), Is.True);
             Assert.That(copy.Run.Scraps.At(0).id, Is.EqualTo("photo2"));
             Assert.That(copy.Run.Available(stage.FindFace("BUN")), Is.True);
+            Assert.That(copy.Run.DiscoveryNotices, Is.Empty);
             data.saveVersion = 5;
             data.scraps[0] = "R3";
             Assert.That(SaveService.TryDecode(JsonUtility.ToJson(data), stage, out _), Is.False);
@@ -287,6 +347,14 @@ namespace Kaoline.Tests
                 var hit = root.panel.Pick(button.worldBound.center);
                 Assert.That(hit == button || button.Contains(hit), Is.True, id + " hit test");
             }
+            var textTarget = row.Q<Button>("connect-prayer");
+            Assert.That(textTarget.resolvedStyle.backgroundColor.a, Is.GreaterThan(0f));
+            using (var enter = PointerEnterEvent.GetPooled())
+            {
+                enter.target = textTarget;
+                textTarget.SendEvent(enter);
+            }
+            Assert.That(textTarget.ClassListContains("cut-hover"), Is.True);
             {
                 using var escape = KeyDownEvent.GetPooled('\0', KeyCode.Escape, EventModifiers.None);
                 escape.target = row;
@@ -750,7 +818,40 @@ namespace Kaoline.Tests
                 root.Q<ScrollView>("timeline").ScrollTo(blankPhoto);
                 for (int i = 0; i < 4; i++) yield return null;
                 Press("toggle-cut-D2");
+                using (var hover = PointerMoveEvent.GetPooled(new Event
+                    { type = EventType.MouseMove, mousePosition = blankPhoto.worldBound.center }))
+                {
+                    var button = root.Q<Button>("connect-s04_blanklabel");
+                    hover.target = button;
+                    button.SendEvent(hover);
+                    Assert.That(button.ClassListContains("cut-hover"), Is.True);
+                }
                 yield return Snap("04_SP3_Stage04_NestedReplies_CommentPhoto");
+                yield return TakeCommentPhoto("s04_blanklabel");
+                yield return TakeCommentPhoto("s04_redrawn");
+                Press("write-scraps");
+                Press("judge-next");
+                Assert.That(root.Q("submit-face"), Is.Not.Null);
+                yield return Snap("10_LockedComposer");
+
+                yield return OpenPreview(5, ScenePreviewConfig.StartScreen.Day);
+                yield return TakeCommentPhoto("s05_capsule");
+
+                IEnumerator TakeCommentPhoto(string id)
+                {
+                    var image = root.Q<Image>("piece-" + id);
+                    Assert.That(image.image, Is.Not.Null, id);
+                    var target = root.Q<Button>("connect-" + id);
+                    RevealPiece(target);
+                    for (int i = 0; i < 4; i++) yield return null;
+                    Assert.That(image.worldBound.width, Is.GreaterThan(150f), id);
+                    Assert.That(image.worldBound.height, Is.GreaterThan(100f), id);
+                    if (!target.enabledSelf) Press(ToggleFor(target).name);
+                    yield return null;
+                    Assert.That(root.panel.Pick(image.worldBound.center), Is.SameAs(target), id);
+                    Press(target.name);
+                    yield return null;
+                }
 
                 // 05. SP3: Stage 6 crowded comments effect + 999+
                 yield return OpenPreview(6, ScenePreviewConfig.StartScreen.Day);
@@ -794,6 +895,14 @@ namespace Kaoline.Tests
                 Assert.That(Badges(ResourceOrigin.Sample), Is.Positive);
                 Assert.That(Badges(ResourceOrigin.DraftUI), Is.Zero);
                 yield return Snap("09_SP6_SampleOnly");
+                Key(KeyCode.F9);
+                Key(KeyCode.F8);
+                root.Clear();
+                var first = new GameSession(catalog.Default);
+                studio.Connect(catalog).Show(first);
+                first.Run.Witness(first.Run.Stage.FindPost("R3"));
+                yield return Snap("11_FirstDiscovery");
+                Assert.That(root.Q("discovery-guide"), Is.Not.Null);
             }
             finally
             {

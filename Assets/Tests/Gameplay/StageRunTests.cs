@@ -6,6 +6,18 @@ namespace Kaoline.Tests
     public sealed class StageRunTests
     {
         [Test]
+        public void SampleNightReactionsUseMaskedTextOnBothLayouts()
+        {
+            foreach (var stage in StageCatalog.Load().Stages.Where(s => s.day >= 3 && s.day <= 6))
+            foreach (var letter in stage.letters)
+            foreach (var reaction in new[] { letter.superReaction, letter.goodReaction, letter.wrongReaction })
+            {
+                Assert.That(reaction.text, Does.StartWith("(###)").And.Not.Match("[가-힣]"), letter.id);
+                Assert.That(reaction.desktopText, Is.EqualTo(reaction.text), letter.id);
+            }
+        }
+
+        [Test]
         public void DiscoveryReportsOnlyNewLockedFacesAndNeverReplaysRestoredOnes()
         {
             var stage = StageDefinition.Load();
@@ -21,13 +33,36 @@ namespace Kaoline.Tests
             };
             Assert.That(run.Witness(post).Count, Is.EqualTo(2));
             Assert.That(run.Witness(post), Is.Empty);
+            CollectionAssert.AreEqual(new[] { ("BUN", true), ("JOY", false) },
+                run.DiscoveryNotices.Select(n => (n.face.id, n.tutorial)));
             var restored = new StageRun(stage);
             restored.Discovered += (_, _) => events++;
             Assert.That(restored.RestoreWitnesses(run.Witnessed.ToArray(), false), Is.True);
             Assert.That(restored.Witness(post), Is.Empty);
+            Assert.That(restored.DiscoveryNotices, Is.Empty);
             var next = new StageRun(stage, run);
             Assert.That(next.Witness(post), Is.Empty);
             Assert.That(events, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SkippingDaysListsMissedRevealsWithoutGrantingThem()
+        {
+            var catalog = StageCatalog.Load();
+            var preview = new ScenePreviewConfig { day = 2, screen = ScenePreviewConfig.StartScreen.Day };
+            var skipped = preview.Start(catalog).Run;
+            var continued = new StageRun(catalog.OnDay(2), new StageRun(catalog.Default));
+            foreach (var run in new[] { skipped, continued })
+            {
+                foreach (var id in new[] { "BUN", "JOY" })
+                {
+                    var face = run.Stage.FindFace(id);
+                    Assert.That(run.Listed(face), Is.True, id);
+                    Assert.That(run.Available(face), Is.False, id);
+                }
+                Assert.That(run.Witnessed, Is.Empty);
+                Assert.That(run.DiscoveryNotices, Is.Empty);
+            }
         }
 
         [TestCase(1, 49, 115, "Standard")]

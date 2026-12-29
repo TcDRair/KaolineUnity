@@ -646,6 +646,21 @@ namespace Kaoline.Tests
             }
         }
 
+        [Test]
+        public void OriginRulesPreferExplicitPathsAndDefaultToSample()
+        {
+            Assert.That(ResourceOriginManifest.Classify("Assets/Final/DraftUI_icon.png", true), Is.EqualTo(ResourceOrigin.Official));
+            Assert.That(ResourceOriginManifest.Classify("Assets/Words/Drafts/word.png"), Is.EqualTo(ResourceOrigin.Draft));
+            Assert.That(ResourceOriginManifest.Classify("Assets/Draft_word.png", true), Is.EqualTo(ResourceOrigin.DraftUI));
+            Assert.That(ResourceOriginManifest.Classify("Assets/Prototype8.png"), Is.EqualTo(ResourceOrigin.Sample));
+            Assert.That(ResourceOriginManifest.Classify("Assets/Words/avatar.png"), Is.EqualTo(ResourceOrigin.Sample));
+            var ui = Resources.Load<Texture>("Kaoline/Art/Figma/Emoji01_Laugh");
+            var word = Resources.Load<Texture>("Kaoline/Words/Emoji01_Laugh");
+            Assert.That(ui.name, Is.EqualTo(word.name));
+            Assert.That(ResourceOriginManifest.Resolve(ui), Is.EqualTo(ResourceOrigin.DraftUI));
+            Assert.That(ResourceOriginManifest.Resolve(word), Is.EqualTo(ResourceOrigin.Sample));
+        }
+
         [UnityTest]
         public IEnumerator Sp1ToSp5ShowcaseCaptures()
         {
@@ -658,6 +673,14 @@ namespace Kaoline.Tests
             var target = new RenderTexture(1440, 1080, 24);
             panel.targetTexture = target;
 #endif
+            void Key(KeyCode code)
+            {
+                using var key = KeyDownEvent.GetPooled('\0', code, EventModifiers.None);
+                root.SendEvent(key);
+            }
+            bool oldHint = DebugSettings.EnforceSlotTypeHint, oldOverlay = DebugSettings.ShowOverlay;
+            var origins = (ResourceOrigin[])System.Enum.GetValues(typeof(ResourceOrigin));
+            var filters = origins.ToDictionary(o => o, DebugSettings.Shows);
             IEnumerator Snap(string name)
             {
                 for (int i = 0; i < 6; i++) yield return null;
@@ -677,17 +700,37 @@ namespace Kaoline.Tests
 
             try
             {
-                // 01. SP1: Settings window with Slot Type Hint toggle
+                DebugSettings.SetDebugSourceOverlay(false);
+                DebugSettings.SetEnforceSlotTypeHint(true);
                 Press("title-settings");
-                yield return Snap("01_SP1_Settings_SlotTypeHint");
+                Assert.That(root.Q("slot-type-hint"), Is.Null);
+                Assert.That(root.Query(className: "option-row").ToList().Count, Is.EqualTo(3));
+                Key(KeyCode.F9);
+                Assert.That(root.Q("debug-settings-layer"), Is.Not.Null);
+                yield return Snap("01_SP6_Settings_Debug");
+                Key(KeyCode.F9);
+                Assert.That(root.Q("debug-settings-layer"), Is.Null);
                 Press("menu-close");
 
-                // 02. SP1: Neutral slots when enforceSlotTypeHint is OFF (Stage 6)
-                SettingsView.SetEnforceSlotTypeHint(false);
                 yield return OpenPreview(6, ScenePreviewConfig.StartScreen.Day);
+                Key(KeyCode.F9);
+                Press("debug-hint");
                 Assert.That(root.Query(className: "neutral-slot").ToList().Count, Is.EqualTo(2));
+                Key(KeyCode.F9);
                 yield return Snap("02_SP1_NeutralSlots_HintOff");
-                SettingsView.SetEnforceSlotTypeHint(true);
+                DebugSettings.SetEnforceSlotTypeHint(true);
+                Assert.That(root.Q(className: "neutral-slot"), Is.Null);
+                Press("connect-V1-text-0-6");
+                var secondText = root.Q<Button>("connect-V1-text-0-8");
+                RevealPiece(secondText);
+                yield return null;
+                Key(KeyCode.F9);
+                Press("debug-hint");
+                Press("toggle-cut-V1");
+                Assert.That(secondText.ClassListContains("cut-highlight"), Is.True);
+                Press("debug-hint");
+                Assert.That(secondText.ClassListContains("cut-highlight"), Is.False);
+                Key(KeyCode.F9);
 
                 // 03. SP2: Stage 3 text-only post + hashtag highlight + cut toggle
                 yield return OpenPreview(3, ScenePreviewConfig.StartScreen.Day);
@@ -730,17 +773,33 @@ namespace Kaoline.Tests
                 root.Q<ScrollView>("night-thread").ScrollTo(root.Q("comment-L51"));
                 yield return Snap("07_SP4_Stage05_Night_AttachedPhoto");
 
-                // 08. SP5: Debug Resource Source Overlay (F8) on Stage 3
                 yield return OpenPreview(3, ScenePreviewConfig.StartScreen.Day);
-                SettingsView.SetDebugSourceOverlay(true);
+                foreach (var origin in origins) DebugSettings.SetFilter(origin, true);
+                Key(KeyCode.F8);
+                Key(KeyCode.F9);
                 Assert.That(root.Q("source-overlay-layer"), Is.Not.Null);
-                yield return Snap("08_SP5_DebugSourceOverlay");
-                SettingsView.SetDebugSourceOverlay(false);
+                yield return Snap("08_SP6_DebugSourceOverlay");
+                int Badges(ResourceOrigin origin) => root.Q("source-overlay-layer").Query(className: "source-" + origin).ToList().Count;
+                Assert.That(Badges(ResourceOrigin.Sample), Is.Positive);
+                Assert.That(Badges(ResourceOrigin.DraftUI), Is.Positive);
+                foreach (var origin in origins)
+                {
+                    Press("debug-" + origin);
+                    Assert.That(Badges(origin), Is.Zero);
+                }
+                Press("debug-Sample");
+                Key(KeyCode.F8);
+                Assert.That(root.Q("source-overlay-layer"), Is.Null);
+                Key(KeyCode.F8);
+                Assert.That(Badges(ResourceOrigin.Sample), Is.Positive);
+                Assert.That(Badges(ResourceOrigin.DraftUI), Is.Zero);
+                yield return Snap("09_SP6_SampleOnly");
             }
             finally
             {
-                SettingsView.SetEnforceSlotTypeHint(true);
-                SettingsView.SetDebugSourceOverlay(false);
+                DebugSettings.SetEnforceSlotTypeHint(oldHint);
+                DebugSettings.SetDebugSourceOverlay(oldOverlay);
+                foreach (var origin in origins) DebugSettings.SetFilter(origin, filters[origin]);
                 SaveService.ResetProgress(catalog);
 #if UNITY_EDITOR
                 panel.targetTexture = original;

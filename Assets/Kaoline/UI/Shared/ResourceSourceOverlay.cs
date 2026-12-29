@@ -1,77 +1,96 @@
-using System;
-using System.Linq;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using UnityEngine;
 using UnityEngine.UIElements;
 using static Kaoline.Ui;
 
 namespace Kaoline
 {
-    // Debug overlay that tags visible images/UI parts with their resource origin (UI Draft / Sample / Final).
-    internal static class ResourceSourceOverlay
+    internal sealed class ResourceSourceOverlay
     {
-        internal static void Refresh(VisualElement root, bool enabled)
-        {
-            if (root == null) return;
-            root.Q("source-overlay-layer")?.RemoveFromHierarchy();
-            if (!enabled) return;
+        private static readonly string[] Names = { "샘플", "시안", "시안(UI)", "정식" };
+        internal static string LabelFor(ResourceOrigin origin) => Names[(int)origin];
 
-            var layer = Box("source-overlay-layer");
+        private readonly VisualElement layer = Box("source-overlay-layer");
+        private readonly int[] counts = new int[Names.Length];
+        private readonly bool[] filters = new bool[Names.Length];
+        private int used;
+
+        internal ResourceSourceOverlay()
+        {
             layer.name = "source-overlay-layer";
             layer.pickingMode = PickingMode.Ignore;
             layer.StretchToParentSize();
+        }
 
-            int uiDraft = 0, sample = 0, finalCount = 0;
-            foreach (var el in root.Query<VisualElement>().ToList())
+        internal void Refresh(VisualElement root, Label summary)
+        {
+            bool show = DebugSettings.ShowOverlay;
+            if (!show) layer.RemoveFromHierarchy();
+            if (!show && summary == null) return;
+            for (int i = 0; i < counts.Length; i++)
             {
-                if (el == layer || el.resolvedStyle.display == DisplayStyle.None ||
-                    el.resolvedStyle.visibility != Visibility.Visible) continue;
-                var rect = el.worldBound;
-                if (rect.width < 28 || rect.height < 28) continue;
-
-                Texture tex = null;
-                if (el is Image img) tex = img.image;
-                else if (el.resolvedStyle.backgroundImage.texture != null)
-                    tex = el.resolvedStyle.backgroundImage.texture;
-                else if (el.resolvedStyle.backgroundImage.sprite != null)
-                    tex = el.resolvedStyle.backgroundImage.sprite.texture;
-                if (tex == null) continue;
-
-                string name = tex.name ?? "";
-                string tag, cls;
-                if (name.StartsWith("Sample_", StringComparison.OrdinalIgnoreCase) ||
-                    name.StartsWith("Prototype", StringComparison.OrdinalIgnoreCase))
-                {
-                    tag = "샘플";
-                    cls = "source-badge-sample";
-                    sample++;
-                }
-                else if (el.GetClasses().Any(c => c.StartsWith("art-", StringComparison.Ordinal)) ||
-                         name.StartsWith("DraftUI_", StringComparison.OrdinalIgnoreCase))
-                {
-                    tag = "시안";
-                    cls = "source-badge-ui";
-                    uiDraft++;
-                }
-                else
-                {
-                    tag = "최종";
-                    cls = "source-badge-final";
-                    finalCount++;
-                }
-
-                var local = root.WorldToLocal(rect.position);
-                var badge = Text(tag, "source-badge " + cls);
-                badge.pickingMode = PickingMode.Ignore;
-                badge.style.left = local.x + 2;
-                badge.style.top = local.y + 2;
-                layer.Add(badge);
+                counts[i] = 0;
+                filters[i] = show && DebugSettings.Shows((ResourceOrigin)i);
             }
+            used = 0;
+            Scan(root, root, root.worldBound);
+            while (layer.childCount > used) layer.RemoveAt(layer.childCount - 1);
+            if (show)
+            {
+                if (layer.parent == null) root.Add(layer);
+                int index = root.childCount - 1;
+                if (root[index].name == "debug-settings-layer") index--;
+                if (root[index] != layer) layer.BringToFront();
+            }
+            if (summary != null)
+                summary.text = $"샘플 {counts[0]}  ·  시안 {counts[1]}  ·  시안(UI) {counts[2]}  ·  정식 {counts[3]}";
+        }
 
-            var summary = Text($"출처 오버레이 · 시안 {uiDraft} · 샘플 {sample} · 최종 {finalCount} (F8)", "source-overlay-summary", "source-overlay-summary");
-            summary.pickingMode = PickingMode.Ignore;
-            layer.Add(summary);
-            root.Add(layer);
-            layer.BringToFront();
+        private void Scan(VisualElement root, VisualElement node, Rect clip)
+        {
+            if (node == layer || node.name == "debug-settings-layer") return;
+            var style = node.resolvedStyle;
+            if (style.display == DisplayStyle.None || style.opacity <= 0) return;
+            var rect = node.worldBound;
+            bool intersects = rect.Overlaps(clip);
+            if (intersects && rect.width >= 12 && rect.height >= 12 && style.visibility == Visibility.Visible)
+            {
+                var bg = style.backgroundImage;
+                Texture background = bg.sprite ? bg.sprite.texture : bg.texture;
+                var position = root.WorldToLocal(Vector2.Max(rect.min, clip.min));
+                if (background) Mark(background, position);
+                if (node is Image image)
+                {
+                    Texture texture = image.sprite ? image.sprite.texture : image.image;
+                    if (texture && texture != background) Mark(texture, position + (background ? Vector2.up * 18 : Vector2.zero));
+                }
+            }
+            if (style.overflow == Overflow.Hidden)
+            {
+                if (!intersects) return;
+                clip = Rect.MinMaxRect(Mathf.Max(clip.xMin, rect.xMin), Mathf.Max(clip.yMin, rect.yMin),
+                    Mathf.Min(clip.xMax, rect.xMax), Mathf.Min(clip.yMax, rect.yMax));
+            }
+            for (int i = 0; i < node.hierarchy.childCount; i++) Scan(root, node.hierarchy[i], clip);
+        }
+
+        private void Mark(Texture texture, Vector2 position)
+        {
+            var origin = ResourceOriginManifest.Resolve(texture);
+            counts[(int)origin]++;
+            if (!filters[(int)origin]) return;
+            if (used == layer.childCount) layer.Add(Text("", "source-badge"));
+            var badge = (Label)layer[used++];
+            if (badge.text != LabelFor(origin))
+            {
+                badge.ClearClassList();
+                badge.AddToClassList("source-badge");
+                badge.AddToClassList("source-" + origin);
+                badge.text = LabelFor(origin);
+            }
+            badge.style.left = position.x + 1;
+            badge.style.top = position.y + 1;
         }
     }
 }
+#endif

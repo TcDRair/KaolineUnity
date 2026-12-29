@@ -46,7 +46,7 @@ namespace Kaoline
             if (active == null) return;
             for (var node = evt.target as VisualElement; node != null; node = node.parent)
                 if (node.ClassListContains("post-cut-toggle") || node.ClassListContains("cut-highlight") ||
-                    node == scroll.verticalScroller) return;
+                    node.name == "debug-settings-layer" || node == scroll.verticalScroller) return;
             Close();
         }
 

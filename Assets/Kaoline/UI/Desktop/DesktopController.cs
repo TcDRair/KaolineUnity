@@ -41,33 +41,15 @@ namespace Kaoline
             if (Application.isPlaying) SettingsView.Apply(panelSettings);
             if (Application.isPlaying) panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
             root.name = "desktop";
-            void OnSlotTypeHintChanged(bool enabled)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (Application.isPlaying) DebugSettingsView.Bind(root, enabled =>
             {
                 if (run == null) return;
                 run.SetEnforceSlotTypeHint(enabled);
-                if (run.CanConnect && timeline?.Panel != null) RefreshFeed(nav?.Post);
-            }
-            void OnSourceOverlayChanged(bool enabled) => ResourceSourceOverlay.Refresh(root.Q("desktop-frame") ?? root, enabled);
-            void OnKeyDown(KeyDownEvent evt)
-            {
-                if (evt.keyCode == KeyCode.F8)
-                {
-                    SettingsView.SetDebugSourceOverlay(!SettingsView.DebugSourceOverlay);
-                    evt.StopPropagation();
-                }
-            }
-            root.RegisterCallback<AttachToPanelEvent>(_ =>
-            {
-                SettingsView.SlotTypeHintChanged += OnSlotTypeHintChanged;
-                SettingsView.DebugSourceOverlayChanged += OnSourceOverlayChanged;
-                root.panel?.visualTree.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+                if (run.CanConnect && timeline?.Panel?.panel != null && root.Q("puzzle") != null)
+                    RefreshFeed(nav?.Post);
             });
-            root.RegisterCallback<DetachFromPanelEvent>(_ =>
-            {
-                SettingsView.SlotTypeHintChanged -= OnSlotTypeHintChanged;
-                SettingsView.DebugSourceOverlayChanged -= OnSourceOverlayChanged;
-                root.panel?.visualTree.UnregisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
-            });
+#endif
             screen.Add(root);
             if (preview == null) DesktopTitle();
             else Play(preview);

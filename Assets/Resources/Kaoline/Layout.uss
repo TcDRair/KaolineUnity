@@ -154,12 +154,6 @@
 .guide-card { position: absolute; width: 534px; height: 184px; align-items: center; justify-content: center; }
 .hashtag-token { background-color: rgba(91, 110, 245, 0.14); border-bottom-width: 2px; border-bottom-color: #5b6ef5; border-radius: 6px; padding: 1px 6px; }
 .hashtag-token:hover { background-color: rgba(91, 110, 245, 0.24); }
-.source-overlay-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.source-badge { position: absolute; font-size: 10px; -unity-font-style: bold; color: #ffffff; padding: 1px 5px; border-radius: 4px; }
-.source-badge-ui { background-color: rgba(124, 58, 237, 0.82); }
-.source-badge-sample { background-color: rgba(234, 88, 12, 0.88); }
-.source-badge-final { background-color: rgba(22, 163, 74, 0.82); }
-.source-overlay-summary { position: absolute; right: 12px; top: 8px; font-size: 13px; -unity-font-style: bold; color: #ffffff; background-color: rgba(28, 20, 48, 0.86); padding: 4px 10px; border-radius: 8px; }
 
 
 #goal-flag { position: absolute; right: -26px; bottom: 0; width: 28px; height: 44px; }

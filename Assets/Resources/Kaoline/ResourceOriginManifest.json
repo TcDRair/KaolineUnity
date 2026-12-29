@@ -1,0 +1,1744 @@
+{
+    "entries": [
+        {
+            "name": "Alert",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Alert.png",
+            "origin": 2
+        },
+        {
+            "name": "App",
+            "path": "Assets/Resources/Kaoline/Art/Figma/App.png",
+            "origin": 2
+        },
+        {
+            "name": "Back",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Back.png",
+            "origin": 2
+        },
+        {
+            "name": "BackDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BackDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "BackDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BackDown.png",
+            "origin": 2
+        },
+        {
+            "name": "BackHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BackHover.png",
+            "origin": 2
+        },
+        {
+            "name": "Bar",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Bar.png",
+            "origin": 2
+        },
+        {
+            "name": "BedIcon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BedIcon.png",
+            "origin": 2
+        },
+        {
+            "name": "BgmIcon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BgmIcon.png",
+            "origin": 2
+        },
+        {
+            "name": "BigPreview",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BigPreview.png",
+            "origin": 2
+        },
+        {
+            "name": "BigUnderline",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BigUnderline.png",
+            "origin": 2
+        },
+        {
+            "name": "Broken",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Broken.png",
+            "origin": 2
+        },
+        {
+            "name": "BubbleDone",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BubbleDone.png",
+            "origin": 2
+        },
+        {
+            "name": "BubbleLeft",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BubbleLeft.png",
+            "origin": 2
+        },
+        {
+            "name": "BubbleNow",
+            "path": "Assets/Resources/Kaoline/Art/Figma/BubbleNow.png",
+            "origin": 2
+        },
+        {
+            "name": "Calendar",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Calendar.png",
+            "origin": 2
+        },
+        {
+            "name": "CalendarFlag",
+            "path": "Assets/Resources/Kaoline/Art/Figma/CalendarFlag.png",
+            "origin": 2
+        },
+        {
+            "name": "ChartGrid",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ChartGrid.png",
+            "origin": 2
+        },
+        {
+            "name": "Closed",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Closed.png",
+            "origin": 2
+        },
+        {
+            "name": "CommentHeart",
+            "path": "Assets/Resources/Kaoline/Art/Figma/CommentHeart.png",
+            "origin": 2
+        },
+        {
+            "name": "Continue",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Continue.png",
+            "origin": 2
+        },
+        {
+            "name": "ContinueDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ContinueDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "CountRing",
+            "path": "Assets/Resources/Kaoline/Art/Figma/CountRing.png",
+            "origin": 2
+        },
+        {
+            "name": "CutLine",
+            "path": "Assets/Resources/Kaoline/Art/Figma/CutLine.png",
+            "origin": 2
+        },
+        {
+            "name": "Dark",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Dark.png",
+            "origin": 2
+        },
+        {
+            "name": "DateCircle",
+            "path": "Assets/Resources/Kaoline/Art/Figma/DateCircle.png",
+            "origin": 2
+        },
+        {
+            "name": "DaySheet",
+            "path": "Assets/Resources/Kaoline/Art/Figma/DaySheet.png",
+            "origin": 2
+        },
+        {
+            "name": "DetachedSlot",
+            "path": "Assets/Resources/Kaoline/Art/Figma/DetachedSlot.png",
+            "origin": 2
+        },
+        {
+            "name": "0",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/0.png",
+            "origin": 2
+        },
+        {
+            "name": "1",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/1.png",
+            "origin": 2
+        },
+        {
+            "name": "2",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/2.png",
+            "origin": 2
+        },
+        {
+            "name": "3",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/3.png",
+            "origin": 2
+        },
+        {
+            "name": "4",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/4.png",
+            "origin": 2
+        },
+        {
+            "name": "5",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/5.png",
+            "origin": 2
+        },
+        {
+            "name": "6",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/6.png",
+            "origin": 2
+        },
+        {
+            "name": "7",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/7.png",
+            "origin": 2
+        },
+        {
+            "name": "8",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/8.png",
+            "origin": 2
+        },
+        {
+            "name": "9",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/9.png",
+            "origin": 2
+        },
+        {
+            "name": "Comma",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/Comma.png",
+            "origin": 2
+        },
+        {
+            "name": "Eok",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/Eok.png",
+            "origin": 2
+        },
+        {
+            "name": "Man",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/Man.png",
+            "origin": 2
+        },
+        {
+            "name": "Minus",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/Minus.png",
+            "origin": 2
+        },
+        {
+            "name": "Plus",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Digits/Plus.png",
+            "origin": 2
+        },
+        {
+            "name": "Double",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Double.png",
+            "origin": 2
+        },
+        {
+            "name": "Draft",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Draft.png",
+            "origin": 2
+        },
+        {
+            "name": "Edit",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Edit.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji01_Laugh",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji01_Laugh.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji02_Cry",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji02_Cry.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji03_Heart",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji03_Heart.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji04_Fire",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji04_Fire.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji05_Star",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji05_Star.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji06_Drop",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji06_Drop.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji07_Pudding",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji07_Pudding.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji08_Cake",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji08_Cake.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji09_Berry",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji09_Berry.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji10_Cup",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji10_Cup.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji11_Spoon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji11_Spoon.png",
+            "origin": 2
+        },
+        {
+            "name": "Emoji12_Moon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Emoji12_Moon.png",
+            "origin": 2
+        },
+        {
+            "name": "EmojiPad",
+            "path": "Assets/Resources/Kaoline/Art/Figma/EmojiPad.png",
+            "origin": 2
+        },
+        {
+            "name": "EndDay",
+            "path": "Assets/Resources/Kaoline/Art/Figma/EndDay.png",
+            "origin": 2
+        },
+        {
+            "name": "EndDayDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/EndDayDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "EndDayDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/EndDayDown.png",
+            "origin": 2
+        },
+        {
+            "name": "EndDayHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/EndDayHover.png",
+            "origin": 2
+        },
+        {
+            "name": "Erase",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Erase.png",
+            "origin": 2
+        },
+        {
+            "name": "Exit",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Exit.png",
+            "origin": 2
+        },
+        {
+            "name": "ExitDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ExitDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "ExitDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ExitDown.png",
+            "origin": 2
+        },
+        {
+            "name": "ExitHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ExitHover.png",
+            "origin": 2
+        },
+        {
+            "name": "Feed",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Feed.png",
+            "origin": 2
+        },
+        {
+            "name": "Flag",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Flag.png",
+            "origin": 2
+        },
+        {
+            "name": "Floor",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Floor.png",
+            "origin": 2
+        },
+        {
+            "name": "FollowerUnderline",
+            "path": "Assets/Resources/Kaoline/Art/Figma/FollowerUnderline.png",
+            "origin": 2
+        },
+        {
+            "name": "FullscreenIcon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/FullscreenIcon.png",
+            "origin": 2
+        },
+        {
+            "name": "Heart",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Heart.png",
+            "origin": 2
+        },
+        {
+            "name": "Home",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Home.png",
+            "origin": 2
+        },
+        {
+            "name": "HomeDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/HomeDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "HomeDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/HomeDown.png",
+            "origin": 2
+        },
+        {
+            "name": "HomeHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/HomeHover.png",
+            "origin": 2
+        },
+        {
+            "name": "InputCard",
+            "path": "Assets/Resources/Kaoline/Art/Figma/InputCard.png",
+            "origin": 2
+        },
+        {
+            "name": "Judge",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Judge.png",
+            "origin": 2
+        },
+        {
+            "name": "JudgeBoard",
+            "path": "Assets/Resources/Kaoline/Art/Figma/JudgeBoard.png",
+            "origin": 2
+        },
+        {
+            "name": "JudgeBroken",
+            "path": "Assets/Resources/Kaoline/Art/Figma/JudgeBroken.png",
+            "origin": 2
+        },
+        {
+            "name": "JudgeHeart",
+            "path": "Assets/Resources/Kaoline/Art/Figma/JudgeHeart.png",
+            "origin": 2
+        },
+        {
+            "name": "KaomojiSlip",
+            "path": "Assets/Resources/Kaoline/Art/Figma/KaomojiSlip.png",
+            "origin": 2
+        },
+        {
+            "name": "Letter",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Letter.png",
+            "origin": 2
+        },
+        {
+            "name": "Light",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Light.png",
+            "origin": 2
+        },
+        {
+            "name": "Memory",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Memory.png",
+            "origin": 2
+        },
+        {
+            "name": "Moon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Moon.png",
+            "origin": 2
+        },
+        {
+            "name": "MoonDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/MoonDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "MoonDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/MoonDown.png",
+            "origin": 2
+        },
+        {
+            "name": "MoonHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/MoonHover.png",
+            "origin": 2
+        },
+        {
+            "name": "Next",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Next.png",
+            "origin": 2
+        },
+        {
+            "name": "NextDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/NextDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "NextDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/NextDown.png",
+            "origin": 2
+        },
+        {
+            "name": "NextHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/NextHover.png",
+            "origin": 2
+        },
+        {
+            "name": "Night",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Night.png",
+            "origin": 2
+        },
+        {
+            "name": "Note",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Note.png",
+            "origin": 2
+        },
+        {
+            "name": "Options",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Options.png",
+            "origin": 2
+        },
+        {
+            "name": "People",
+            "path": "Assets/Resources/Kaoline/Art/Figma/People.png",
+            "origin": 2
+        },
+        {
+            "name": "Photo",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Photo.png",
+            "origin": 2
+        },
+        {
+            "name": "PhotoIcon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/PhotoIcon.png",
+            "origin": 2
+        },
+        {
+            "name": "Plus",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Plus.png",
+            "origin": 2
+        },
+        {
+            "name": "PostComment",
+            "path": "Assets/Resources/Kaoline/Art/Figma/PostComment.png",
+            "origin": 2
+        },
+        {
+            "name": "PostHeart",
+            "path": "Assets/Resources/Kaoline/Art/Figma/PostHeart.png",
+            "origin": 2
+        },
+        {
+            "name": "PostShare",
+            "path": "Assets/Resources/Kaoline/Art/Figma/PostShare.png",
+            "origin": 2
+        },
+        {
+            "name": "Profile",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Profile.png",
+            "origin": 2
+        },
+        {
+            "name": "ProfileKey",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ProfileKey.png",
+            "origin": 2
+        },
+        {
+            "name": "ProfileSpotlight",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ProfileSpotlight.png",
+            "origin": 2
+        },
+        {
+            "name": "RemovePhoto",
+            "path": "Assets/Resources/Kaoline/Art/Figma/RemovePhoto.png",
+            "origin": 2
+        },
+        {
+            "name": "Reply",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Reply.png",
+            "origin": 2
+        },
+        {
+            "name": "ReplyInputBox",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ReplyInputBox.png",
+            "origin": 2
+        },
+        {
+            "name": "ResizeGrip",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ResizeGrip.png",
+            "origin": 2
+        },
+        {
+            "name": "ResultBrace",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ResultBrace.png",
+            "origin": 2
+        },
+        {
+            "name": "Scissors",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Scissors.png",
+            "origin": 2
+        },
+        {
+            "name": "ScoreBox",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ScoreBox.png",
+            "origin": 2
+        },
+        {
+            "name": "ScrollThumb",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ScrollThumb.png",
+            "origin": 2
+        },
+        {
+            "name": "Send",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Send.png",
+            "origin": 2
+        },
+        {
+            "name": "SendDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/SendDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "SendDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/SendDown.png",
+            "origin": 2
+        },
+        {
+            "name": "SendHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/SendHover.png",
+            "origin": 2
+        },
+        {
+            "name": "Settings",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Settings.png",
+            "origin": 2
+        },
+        {
+            "name": "SfxIcon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/SfxIcon.png",
+            "origin": 2
+        },
+        {
+            "name": "Sky",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Sky.png",
+            "origin": 2
+        },
+        {
+            "name": "SliderKnob",
+            "path": "Assets/Resources/Kaoline/Art/Figma/SliderKnob.png",
+            "origin": 2
+        },
+        {
+            "name": "SlotImageEmpty",
+            "path": "Assets/Resources/Kaoline/Art/Figma/SlotImageEmpty.png",
+            "origin": 2
+        },
+        {
+            "name": "SlotTextEmpty",
+            "path": "Assets/Resources/Kaoline/Art/Figma/SlotTextEmpty.png",
+            "origin": 2
+        },
+        {
+            "name": "SmileIcon",
+            "path": "Assets/Resources/Kaoline/Art/Figma/SmileIcon.png",
+            "origin": 2
+        },
+        {
+            "name": "Start",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Start.png",
+            "origin": 2
+        },
+        {
+            "name": "StartCircle",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartCircle.png",
+            "origin": 2
+        },
+        {
+            "name": "StartCircleDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartCircleDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "StartCircleDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartCircleDown.png",
+            "origin": 2
+        },
+        {
+            "name": "StartCircleHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartCircleHover.png",
+            "origin": 2
+        },
+        {
+            "name": "StartDay",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartDay.png",
+            "origin": 2
+        },
+        {
+            "name": "StartDayDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartDayDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "StartDayDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartDayDown.png",
+            "origin": 2
+        },
+        {
+            "name": "StartDayHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartDayHover.png",
+            "origin": 2
+        },
+        {
+            "name": "StartDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "StartDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartDown.png",
+            "origin": 2
+        },
+        {
+            "name": "StartHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StartHover.png",
+            "origin": 2
+        },
+        {
+            "name": "StatArrow",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StatArrow.png",
+            "origin": 2
+        },
+        {
+            "name": "Status",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Status.png",
+            "origin": 2
+        },
+        {
+            "name": "StatusKey",
+            "path": "Assets/Resources/Kaoline/Art/Figma/StatusKey.png",
+            "origin": 2
+        },
+        {
+            "name": "Sticker",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Sticker.png",
+            "origin": 2
+        },
+        {
+            "name": "Sticker1",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Sticker1.png",
+            "origin": 2
+        },
+        {
+            "name": "Sticker2",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Sticker2.png",
+            "origin": 2
+        },
+        {
+            "name": "Summary",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Summary.png",
+            "origin": 2
+        },
+        {
+            "name": "Sun",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Sun.png",
+            "origin": 2
+        },
+        {
+            "name": "TabFace",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TabFace.png",
+            "origin": 2
+        },
+        {
+            "name": "TabFood",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TabFood.png",
+            "origin": 2
+        },
+        {
+            "name": "TabHeart",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TabHeart.png",
+            "origin": 2
+        },
+        {
+            "name": "TabRecent",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TabRecent.png",
+            "origin": 2
+        },
+        {
+            "name": "TabStar",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TabStar.png",
+            "origin": 2
+        },
+        {
+            "name": "Tape",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Tape.png",
+            "origin": 2
+        },
+        {
+            "name": "TearBack",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TearBack.png",
+            "origin": 2
+        },
+        {
+            "name": "TearFront",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TearFront.png",
+            "origin": 2
+        },
+        {
+            "name": "Title",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Title.png",
+            "origin": 2
+        },
+        {
+            "name": "TitleSettings",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TitleSettings.png",
+            "origin": 2
+        },
+        {
+            "name": "TitleSettingsDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TitleSettingsDown.png",
+            "origin": 2
+        },
+        {
+            "name": "TitleSettingsHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TitleSettingsHover.png",
+            "origin": 2
+        },
+        {
+            "name": "ToggleKnob",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ToggleKnob.png",
+            "origin": 2
+        },
+        {
+            "name": "ToggleOff",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ToggleOff.png",
+            "origin": 2
+        },
+        {
+            "name": "ToggleOn",
+            "path": "Assets/Resources/Kaoline/Art/Figma/ToggleOn.png",
+            "origin": 2
+        },
+        {
+            "name": "Totals",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Totals.png",
+            "origin": 2
+        },
+        {
+            "name": "Trend",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Trend.png",
+            "origin": 2
+        },
+        {
+            "name": "TrendKey",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TrendKey.png",
+            "origin": 2
+        },
+        {
+            "name": "Triple",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Triple.png",
+            "origin": 2
+        },
+        {
+            "name": "TutorialBar",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TutorialBar.png",
+            "origin": 2
+        },
+        {
+            "name": "TutorialBox",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TutorialBox.png",
+            "origin": 2
+        },
+        {
+            "name": "TutorialFocus",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TutorialFocus.png",
+            "origin": 2
+        },
+        {
+            "name": "TutorialHand",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TutorialHand.png",
+            "origin": 2
+        },
+        {
+            "name": "TutorialMove",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TutorialMove.png",
+            "origin": 2
+        },
+        {
+            "name": "TutorialNext",
+            "path": "Assets/Resources/Kaoline/Art/Figma/TutorialNext.png",
+            "origin": 2
+        },
+        {
+            "name": "Upload",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Upload.png",
+            "origin": 2
+        },
+        {
+            "name": "WatchAlert1",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WatchAlert1.png",
+            "origin": 2
+        },
+        {
+            "name": "WatchAlert2",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WatchAlert2.png",
+            "origin": 2
+        },
+        {
+            "name": "WatchAlert3",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WatchAlert3.png",
+            "origin": 2
+        },
+        {
+            "name": "WatchAlert4",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WatchAlert4.png",
+            "origin": 2
+        },
+        {
+            "name": "WatchAlert5",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WatchAlert5.png",
+            "origin": 2
+        },
+        {
+            "name": "WatchAlert6",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WatchAlert6.png",
+            "origin": 2
+        },
+        {
+            "name": "Watching",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Watching.png",
+            "origin": 2
+        },
+        {
+            "name": "Write",
+            "path": "Assets/Resources/Kaoline/Art/Figma/Write.png",
+            "origin": 2
+        },
+        {
+            "name": "WriteDisabled",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WriteDisabled.png",
+            "origin": 2
+        },
+        {
+            "name": "WriteDown",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WriteDown.png",
+            "origin": 2
+        },
+        {
+            "name": "WriteHover",
+            "path": "Assets/Resources/Kaoline/Art/Figma/WriteHover.png",
+            "origin": 2
+        },
+        {
+            "name": "Alert",
+            "path": "Assets/Resources/Kaoline/Art/Mockup/Alert.png",
+            "origin": 2
+        },
+        {
+            "name": "Broken",
+            "path": "Assets/Resources/Kaoline/Art/Mockup/Broken.png",
+            "origin": 2
+        },
+        {
+            "name": "Closed",
+            "path": "Assets/Resources/Kaoline/Art/Mockup/Closed.png",
+            "origin": 2
+        },
+        {
+            "name": "Heart",
+            "path": "Assets/Resources/Kaoline/Art/Mockup/Heart.png",
+            "origin": 2
+        },
+        {
+            "name": "Moon",
+            "path": "Assets/Resources/Kaoline/Art/Mockup/Moon.png",
+            "origin": 2
+        },
+        {
+            "name": "Scissors",
+            "path": "Assets/Resources/Kaoline/Art/Mockup/Scissors.png",
+            "origin": 2
+        },
+        {
+            "name": "Super",
+            "path": "Assets/Resources/Kaoline/Art/Mockup/Super.png",
+            "origin": 2
+        },
+        {
+            "name": "Watching",
+            "path": "Assets/Resources/Kaoline/Art/Mockup/Watching.png",
+            "origin": 2
+        },
+        {
+            "name": "TutorialCaption",
+            "path": "Assets/Resources/Kaoline/Art/TutorialCaption.png",
+            "origin": 0
+        },
+        {
+            "name": "cal",
+            "path": "Assets/Resources/Kaoline/Desk/cal.png",
+            "origin": 0
+        },
+        {
+            "name": "day",
+            "path": "Assets/Resources/Kaoline/Desk/day.png",
+            "origin": 0
+        },
+        {
+            "name": "eye",
+            "path": "Assets/Resources/Kaoline/Desk/eye.png",
+            "origin": 0
+        },
+        {
+            "name": "feed",
+            "path": "Assets/Resources/Kaoline/Desk/feed.png",
+            "origin": 0
+        },
+        {
+            "name": "heart",
+            "path": "Assets/Resources/Kaoline/Desk/heart.png",
+            "origin": 0
+        },
+        {
+            "name": "moon",
+            "path": "Assets/Resources/Kaoline/Desk/moon.png",
+            "origin": 0
+        },
+        {
+            "name": "night",
+            "path": "Assets/Resources/Kaoline/Desk/night.png",
+            "origin": 0
+        },
+        {
+            "name": "star",
+            "path": "Assets/Resources/Kaoline/Desk/star.png",
+            "origin": 0
+        },
+        {
+            "name": "start",
+            "path": "Assets/Resources/Kaoline/Desk/start.png",
+            "origin": 0
+        },
+        {
+            "name": "sun",
+            "path": "Assets/Resources/Kaoline/Desk/sun.png",
+            "origin": 0
+        },
+        {
+            "name": "GowunDodum-Regular",
+            "path": "Assets/Resources/Kaoline/GowunDodum-Regular.ttf",
+            "origin": 0
+        },
+        {
+            "name": "Prototype0",
+            "path": "Assets/Resources/Kaoline/Media/Prototype0.png",
+            "origin": 0
+        },
+        {
+            "name": "Prototype1",
+            "path": "Assets/Resources/Kaoline/Media/Prototype1.png",
+            "origin": 0
+        },
+        {
+            "name": "Prototype2",
+            "path": "Assets/Resources/Kaoline/Media/Prototype2.png",
+            "origin": 0
+        },
+        {
+            "name": "Prototype3",
+            "path": "Assets/Resources/Kaoline/Media/Prototype3.png",
+            "origin": 0
+        },
+        {
+            "name": "Prototype4",
+            "path": "Assets/Resources/Kaoline/Media/Prototype4.png",
+            "origin": 0
+        },
+        {
+            "name": "Prototype5",
+            "path": "Assets/Resources/Kaoline/Media/Prototype5.png",
+            "origin": 0
+        },
+        {
+            "name": "Prototype6",
+            "path": "Assets/Resources/Kaoline/Media/Prototype6.png",
+            "origin": 0
+        },
+        {
+            "name": "Prototype7",
+            "path": "Assets/Resources/Kaoline/Media/Prototype7.png",
+            "origin": 0
+        },
+        {
+            "name": "Prototype8",
+            "path": "Assets/Resources/Kaoline/Media/Prototype8.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_0",
+            "path": "Assets/Resources/Kaoline/Media/avatar_0.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_1",
+            "path": "Assets/Resources/Kaoline/Media/avatar_1.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_2",
+            "path": "Assets/Resources/Kaoline/Media/avatar_2.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_3",
+            "path": "Assets/Resources/Kaoline/Media/avatar_3.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_4",
+            "path": "Assets/Resources/Kaoline/Media/avatar_4.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_5",
+            "path": "Assets/Resources/Kaoline/Media/avatar_5.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_6",
+            "path": "Assets/Resources/Kaoline/Media/avatar_6.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_7",
+            "path": "Assets/Resources/Kaoline/Media/avatar_7.png",
+            "origin": 0
+        },
+        {
+            "name": "avatar_player",
+            "path": "Assets/Resources/Kaoline/Media/avatar_player.png",
+            "origin": 0
+        },
+        {
+            "name": "Theme",
+            "path": "Assets/Resources/Kaoline/Theme.tss",
+            "origin": 0
+        },
+        {
+            "name": "DemoADORING",
+            "path": "Assets/Resources/Kaoline/Words/DemoADORING.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoBUN",
+            "path": "Assets/Resources/Kaoline/Words/DemoBUN.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoBerry",
+            "path": "Assets/Resources/Kaoline/Words/DemoBerry.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoCHEER",
+            "path": "Assets/Resources/Kaoline/Words/DemoCHEER.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoDASH",
+            "path": "Assets/Resources/Kaoline/Words/DemoDASH.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoFURY",
+            "path": "Assets/Resources/Kaoline/Words/DemoFURY.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoGASP",
+            "path": "Assets/Resources/Kaoline/Words/DemoGASP.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoHAPPY",
+            "path": "Assets/Resources/Kaoline/Words/DemoHAPPY.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoJOY",
+            "path": "Assets/Resources/Kaoline/Words/DemoJOY.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoL10",
+            "path": "Assets/Resources/Kaoline/Words/DemoL10.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoL20",
+            "path": "Assets/Resources/Kaoline/Words/DemoL20.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoL21",
+            "path": "Assets/Resources/Kaoline/Words/DemoL21.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoL22",
+            "path": "Assets/Resources/Kaoline/Words/DemoL22.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoMAGIC",
+            "path": "Assets/Resources/Kaoline/Words/DemoMAGIC.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoPAT",
+            "path": "Assets/Resources/Kaoline/Words/DemoPAT.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR1",
+            "path": "Assets/Resources/Kaoline/Words/DemoR1.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR2",
+            "path": "Assets/Resources/Kaoline/Words/DemoR2.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR2Reply0",
+            "path": "Assets/Resources/Kaoline/Words/DemoR2Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR2Reply1",
+            "path": "Assets/Resources/Kaoline/Words/DemoR2Reply1.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR3",
+            "path": "Assets/Resources/Kaoline/Words/DemoR3.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR3Reply0",
+            "path": "Assets/Resources/Kaoline/Words/DemoR3Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoRAGE",
+            "path": "Assets/Resources/Kaoline/Words/DemoRAGE.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS1",
+            "path": "Assets/Resources/Kaoline/Words/DemoS1.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS1Reply0",
+            "path": "Assets/Resources/Kaoline/Words/DemoS1Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS2",
+            "path": "Assets/Resources/Kaoline/Words/DemoS2.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS2Reply0",
+            "path": "Assets/Resources/Kaoline/Words/DemoS2Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS2Reply1",
+            "path": "Assets/Resources/Kaoline/Words/DemoS2Reply1.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS3",
+            "path": "Assets/Resources/Kaoline/Words/DemoS3.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS3Reply0",
+            "path": "Assets/Resources/Kaoline/Words/DemoS3Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSHOCK",
+            "path": "Assets/Resources/Kaoline/Words/DemoSHOCK.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSIGH",
+            "path": "Assets/Resources/Kaoline/Words/DemoSIGH.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSOB",
+            "path": "Assets/Resources/Kaoline/Words/DemoSOB.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSPARK",
+            "path": "Assets/Resources/Kaoline/Words/DemoSPARK.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSWEAT",
+            "path": "Assets/Resources/Kaoline/Words/DemoSWEAT.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoTEAR",
+            "path": "Assets/Resources/Kaoline/Words/DemoTEAR.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoTHUMBS",
+            "path": "Assets/Resources/Kaoline/Words/DemoTHUMBS.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoVILLAIN",
+            "path": "Assets/Resources/Kaoline/Words/DemoVILLAIN.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoWRITE",
+            "path": "Assets/Resources/Kaoline/Words/DemoWRITE.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoYUM",
+            "path": "Assets/Resources/Kaoline/Words/DemoYUM.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji01_Laugh",
+            "path": "Assets/Resources/Kaoline/Words/Emoji01_Laugh.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji02_Cry",
+            "path": "Assets/Resources/Kaoline/Words/Emoji02_Cry.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji03_Heart",
+            "path": "Assets/Resources/Kaoline/Words/Emoji03_Heart.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji04_Fire",
+            "path": "Assets/Resources/Kaoline/Words/Emoji04_Fire.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji05_Star",
+            "path": "Assets/Resources/Kaoline/Words/Emoji05_Star.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji06_Drop",
+            "path": "Assets/Resources/Kaoline/Words/Emoji06_Drop.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji07_Pudding",
+            "path": "Assets/Resources/Kaoline/Words/Emoji07_Pudding.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji08_Cake",
+            "path": "Assets/Resources/Kaoline/Words/Emoji08_Cake.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji09_Berry",
+            "path": "Assets/Resources/Kaoline/Words/Emoji09_Berry.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji10_Cup",
+            "path": "Assets/Resources/Kaoline/Words/Emoji10_Cup.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji11_Spoon",
+            "path": "Assets/Resources/Kaoline/Words/Emoji11_Spoon.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji12_Moon",
+            "path": "Assets/Resources/Kaoline/Words/Emoji12_Moon.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_Dress",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_Dress.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_Halo",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_Halo.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_HeartEyes",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_HeartEyes.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_Hot",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_Hot.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_Huff",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_Huff.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_IceCream",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_IceCream.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_MoneyWings",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_MoneyWings.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_PinkHeart",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_PinkHeart.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_PurpleHeart",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_PurpleHeart.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_RedHeart",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_RedHeart.png",
+            "origin": 0
+        },
+        {
+            "name": "Emoji_Smirk",
+            "path": "Assets/Resources/Kaoline/Words/Emoji_Smirk.png",
+            "origin": 0
+        },
+        {
+            "name": "Hashtag_Magic",
+            "path": "Assets/Resources/Kaoline/Words/Hashtag_Magic.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_L1",
+            "path": "Assets/Resources/Kaoline/Words/S03_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_L2",
+            "path": "Assets/Resources/Kaoline/Words/S03_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_L3",
+            "path": "Assets/Resources/Kaoline/Words/S03_L3.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P1",
+            "path": "Assets/Resources/Kaoline/Words/S03_P1.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P1_C2",
+            "path": "Assets/Resources/Kaoline/Words/S03_P1_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P1_C3",
+            "path": "Assets/Resources/Kaoline/Words/S03_P1_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P2",
+            "path": "Assets/Resources/Kaoline/Words/S03_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P2_C2",
+            "path": "Assets/Resources/Kaoline/Words/S03_P2_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P3",
+            "path": "Assets/Resources/Kaoline/Words/S03_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_Resp",
+            "path": "Assets/Resources/Kaoline/Words/S03_Resp.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_L1",
+            "path": "Assets/Resources/Kaoline/Words/S04_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_L2",
+            "path": "Assets/Resources/Kaoline/Words/S04_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_L3",
+            "path": "Assets/Resources/Kaoline/Words/S04_L3.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P1",
+            "path": "Assets/Resources/Kaoline/Words/S04_P1.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P1_C1",
+            "path": "Assets/Resources/Kaoline/Words/S04_P1_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P1_C2",
+            "path": "Assets/Resources/Kaoline/Words/S04_P1_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P1_C3",
+            "path": "Assets/Resources/Kaoline/Words/S04_P1_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P2",
+            "path": "Assets/Resources/Kaoline/Words/S04_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P2_C1",
+            "path": "Assets/Resources/Kaoline/Words/S04_P2_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P2_C2",
+            "path": "Assets/Resources/Kaoline/Words/S04_P2_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P3",
+            "path": "Assets/Resources/Kaoline/Words/S04_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P3_C3",
+            "path": "Assets/Resources/Kaoline/Words/S04_P3_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_L1",
+            "path": "Assets/Resources/Kaoline/Words/S05_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_L2",
+            "path": "Assets/Resources/Kaoline/Words/S05_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P1_C1",
+            "path": "Assets/Resources/Kaoline/Words/S05_P1_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P2",
+            "path": "Assets/Resources/Kaoline/Words/S05_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P2_C1",
+            "path": "Assets/Resources/Kaoline/Words/S05_P2_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P3",
+            "path": "Assets/Resources/Kaoline/Words/S05_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P3_C1",
+            "path": "Assets/Resources/Kaoline/Words/S05_P3_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_L1",
+            "path": "Assets/Resources/Kaoline/Words/S06_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_L2",
+            "path": "Assets/Resources/Kaoline/Words/S06_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_L3",
+            "path": "Assets/Resources/Kaoline/Words/S06_L3.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P1",
+            "path": "Assets/Resources/Kaoline/Words/S06_P1.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P1_C2",
+            "path": "Assets/Resources/Kaoline/Words/S06_P1_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P1_C3",
+            "path": "Assets/Resources/Kaoline/Words/S06_P1_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P2",
+            "path": "Assets/Resources/Kaoline/Words/S06_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P2_C1",
+            "path": "Assets/Resources/Kaoline/Words/S06_P2_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P2_C2",
+            "path": "Assets/Resources/Kaoline/Words/S06_P2_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P2_C3",
+            "path": "Assets/Resources/Kaoline/Words/S06_P2_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P3",
+            "path": "Assets/Resources/Kaoline/Words/S06_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_Resp",
+            "path": "Assets/Resources/Kaoline/Words/S06_Resp.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_Avatar_MagicalOfficial",
+            "path": "Assets/StageContent/Media/Samples/Sample_Avatar_MagicalOfficial.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S03_Night3",
+            "path": "Assets/StageContent/Media/Samples/Sample_S03_Night3.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S03_Result",
+            "path": "Assets/StageContent/Media/Samples/Sample_S03_Result.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S03_Schedule",
+            "path": "Assets/StageContent/Media/Samples/Sample_S03_Schedule.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S03_WandTV",
+            "path": "Assets/StageContent/Media/Samples/Sample_S03_WandTV.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S04_BlankLabel",
+            "path": "Assets/StageContent/Media/Samples/Sample_S04_BlankLabel.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S04_Diary",
+            "path": "Assets/StageContent/Media/Samples/Sample_S04_Diary.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S04_Night2",
+            "path": "Assets/StageContent/Media/Samples/Sample_S04_Night2.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S04_RedrawnArt",
+            "path": "Assets/StageContent/Media/Samples/Sample_S04_RedrawnArt.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S04_Result",
+            "path": "Assets/StageContent/Media/Samples/Sample_S04_Result.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S04_ShopLabel",
+            "path": "Assets/StageContent/Media/Samples/Sample_S04_ShopLabel.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S04_UglySticker",
+            "path": "Assets/StageContent/Media/Samples/Sample_S04_UglySticker.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S05_ArcadeCrane",
+            "path": "Assets/StageContent/Media/Samples/Sample_S05_ArcadeCrane.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S05_MiniCapsule",
+            "path": "Assets/StageContent/Media/Samples/Sample_S05_MiniCapsule.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S05_MiniCrane",
+            "path": "Assets/StageContent/Media/Samples/Sample_S05_MiniCrane.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S05_Night2",
+            "path": "Assets/StageContent/Media/Samples/Sample_S05_Night2.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S05_Result",
+            "path": "Assets/StageContent/Media/Samples/Sample_S05_Result.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S05_TinyDolls",
+            "path": "Assets/StageContent/Media/Samples/Sample_S05_TinyDolls.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S06_PinkParfait",
+            "path": "Assets/StageContent/Media/Samples/Sample_S06_PinkParfait.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S06_Result",
+            "path": "Assets/StageContent/Media/Samples/Sample_S06_Result.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_S06_VillainChar",
+            "path": "Assets/StageContent/Media/Samples/Sample_S06_VillainChar.png",
+            "origin": 0
+        }
+    ]
+}

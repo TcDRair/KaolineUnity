@@ -1,0 +1,17 @@
+.source-badge { position: absolute; font-size: 12px; -unity-font-style: bold; color: white; padding: 1px 5px; border-radius: 4px; }
+.source-Sample { background-color: #ea580c; }
+.source-Draft { background-color: #0284c7; }
+.source-DraftUI { background-color: #7c3aed; }
+.source-Official { background-color: #16a34a; }
+.debug-settings {
+    position: absolute; right: 24px; top: 54px; width: 404px;
+    background-color: #251f40; border-width: 2px; border-color: #9985d6;
+    border-radius: 16px; padding: 16px 22px 22px; color: #fffaff; font-size: 17px;
+}
+.debug-settings .debug-row { flex-direction: row; align-items: center; justify-content: space-between; height: 48px; }
+.debug-settings .debug-title { color: #d3c3ff; font-size: 21px; -unity-font-style: bold; margin-top: 5px; margin-bottom: 5px; }
+.debug-settings .debug-tag { color: white; padding: 3px 10px; border-radius: 5px; }
+.debug-settings .debug-summary { color: #e2dbff; font-size: 15px; margin-top: 8px; padding: 10px 0; border-top-width: 1px; border-top-color: #5a507b; }
+.debug-settings .debug-switch { width: 88px; height: 34px; background-color: #50476e; color: white; border-radius: 8px; -unity-text-align: middle-center; font-size: 15px; }
+.debug-settings .debug-switch.active { background-color: #96ecd6; color: #192c37; }
+.debug-settings .debug-switch:hover { border-width: 2px; border-color: white; }

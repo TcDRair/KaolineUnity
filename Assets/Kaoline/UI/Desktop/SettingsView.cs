@@ -11,26 +11,7 @@ namespace Kaoline
         internal const string MusicKey = "Kaoline.music";
         internal static float MusicVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 1f));
         internal const string FullscreenKey = "Kaoline.fullscreen";
-        internal const string SlotTypeHintKey = "Kaoline.enforceSlotTypeHint";
-        internal static bool EnforceSlotTypeHint => PlayerPrefs.GetInt(SlotTypeHintKey, 1) == 1;
-        internal const string DebugSourceOverlayKey = "Kaoline.debugSourceOverlay";
-        internal static bool DebugSourceOverlay => PlayerPrefs.GetInt(DebugSourceOverlayKey, 0) == 1;
-
         internal static event Action<float> MusicChanged;
-        internal static event Action<bool> SlotTypeHintChanged;
-        internal static event Action<bool> DebugSourceOverlayChanged;
-
-        internal static void SetEnforceSlotTypeHint(bool enabled)
-        {
-            PlayerPrefs.SetInt(SlotTypeHintKey, enabled ? 1 : 0);
-            SlotTypeHintChanged?.Invoke(enabled);
-        }
-
-        internal static void SetDebugSourceOverlay(bool enabled)
-        {
-            PlayerPrefs.SetInt(DebugSourceOverlayKey, enabled ? 1 : 0);
-            DebugSourceOverlayChanged?.Invoke(enabled);
-        }
 
 #if UNITY_STANDALONE && !UNITY_EDITOR
         private static Vector2Int windowSize;
@@ -119,29 +100,6 @@ namespace Kaoline
             row.Add(toggle);
             menu.Add(row);
 
-            var hintRow = Box("option-row");
-            hintRow.Add(Text("칸 유형 힌트", "option-label"));
-            var hintToggle = Control("", null, "option-toggle", "slot-type-hint");
-            hintToggle.tooltip = "스크랩 칸 유형 힌트";
-            var hintKnob = Box("art-ToggleKnob");
-            hintKnob.pickingMode = PickingMode.Ignore;
-            hintToggle.Add(hintKnob);
-            bool hint = EnforceSlotTypeHint;
-            void RefreshHint()
-            {
-                hintToggle.EnableInClassList("art-ToggleOn", hint);
-                hintToggle.EnableInClassList("art-ToggleOff", !hint);
-                hintKnob.style.left = hint ? 58 : 8;
-            }
-            RefreshHint();
-            hintToggle.clicked += () =>
-            {
-                hint = !hint;
-                SetEnforceSlotTypeHint(hint);
-                RefreshHint();
-            };
-            hintRow.Add(hintToggle);
-            menu.Add(hintRow);
             menu.Add(Box("stat-divider"));
             var actions = menu.Q(className: "option-actions");
             var home = Control("", title, "art-Home", "to-title");

@@ -141,7 +141,7 @@ namespace Kaoline
             SpecialRoute = SpecialRouteFor(InitialSuspicion);
             IsPreview = preview != null;
             ShowGuide = preview?.showGuide ?? stage.day == 1;
-            this.enforceSlotTypeHint = enforceSlotTypeHint ?? SettingsView.EnforceSlotTypeHint;
+            this.enforceSlotTypeHint = enforceSlotTypeHint ?? DebugSettings.EnforceSlotTypeHint;
             if (IsPreview) SetPreviewStats(preview);
             Scraps = NewSelection();
         }

@@ -167,14 +167,18 @@ namespace Kaoline
             }
         }
 
-        private VisualElement TextPiece(ScrapPiece piece, float height)
+        private VisualElement TextPiece(ScrapPiece piece, float height, bool hashtag = false)
         {
             var image = art.Picture("Words/" + piece.words, "token-art");
             image.name = "piece-" + piece.id;
             image.style.width = Mathf.Clamp(height * image.image.width / image.image.height, height, 380);
             image.style.height = height;
-            if (!run.CanConnect) return image;
-            var button = Control("", null, "scrap-target text-scrap-target", "connect-" + piece.id);
+            if (!run.CanConnect)
+            {
+                if (hashtag) image.AddToClassList("hashtag-token");
+                return image;
+            }
+            var button = Control("", null, hashtag ? "scrap-target text-scrap-target hashtag-token" : "scrap-target text-scrap-target", "connect-" + piece.id);
             button.Add(image);
             return button;
         }
@@ -182,7 +186,7 @@ namespace Kaoline
         private bool AddInline(VisualElement parent, Post post, int row, string body)
         {
             if (post.clues == null) return false;
-            var spans = new System.Collections.Generic.SortedDictionary<int, (int length, ScrapPiece piece)>();
+            var spans = new System.Collections.Generic.SortedDictionary<int, (int length, ScrapPiece piece, bool hashtag)>();
             for (int i = 0; i < post.clues.Length; i++)
             {
                 var clue = post.clues[i];
@@ -190,7 +194,7 @@ namespace Kaoline
                     clue.anchor != ClueAnchor.Comment || clue.commentIndex != row) continue;
                 scanner ??= new TextTokenScanner(run.Stage.faces);
                 if (scanner.TryFind(body, clue.tokenText, clue.occurrence, out var token))
-                    spans.Add(token.Start, (token.Length, post.Piece(i)));
+                    spans.Add(token.Start, (token.Length, post.Piece(i), token.Kind == TextTokenKind.Hashtag));
             }
             if (spans.Count == 0) return false;
             var line = Box("post-rich-line");
@@ -198,7 +202,7 @@ namespace Kaoline
             foreach (var span in spans)
             {
                 if (span.Key > cursor) line.Add(Text(body.Substring(cursor, span.Key - cursor), "masked-text"));
-                line.Add(TextPiece(span.Value.piece, row < 0 ? 40 : 32));
+                line.Add(TextPiece(span.Value.piece, row < 0 ? 40 : 32, span.Value.hashtag));
                 cursor = span.Key + span.Value.length;
             }
             if (cursor < body.Length) line.Add(Text(body.Substring(cursor), "masked-text"));

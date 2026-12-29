@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Kaoline
 {
-    public enum TextTokenKind { Text, Kaomoji, Emoji }
+    public enum TextTokenKind { Text, Kaomoji, Emoji, Hashtag }
 
     public readonly struct TextToken
     {
@@ -54,27 +54,72 @@ namespace Kaoline
             }
             elements.Add((text.Length, buffer.Length, false));
             string normalized = buffer.ToString();
-            int plain = 0;
-            for (int i = 0; i < elements.Count - 1;)
+            string MatchKaomoji(int index, out int limit)
             {
-                var (start, offset, emoji) = elements[i];
-                int next = i + 1;
-                string id = null;
+                int offset = elements[index].offset;
                 foreach (var face in faces)
                 {
                     // Only accept a match ending on a complete original grapheme.
-                    if (!boundaries.TryGetValue(offset + face.key.Length, out int limit) ||
+                    if (!boundaries.TryGetValue(offset + face.key.Length, out limit) ||
                         string.CompareOrdinal(normalized, offset, face.key, 0, face.key.Length) != 0) continue;
-                    next = limit;
-                    id = face.id;
-                    break;
+                    return face.id;
+                }
+                limit = index + 1;
+                return null;
+            }
+
+            bool TryMatchHashtag(int index, out int limit)
+            {
+                limit = index + 1;
+                var (start, _, emoji) = elements[index];
+                int end = elements[index + 1].start;
+                if (emoji || end != start + 1 || text[start] != '#') return false;
+                if (start > 0 && !char.IsWhiteSpace(text[start - 1])) return false;
+
+                int j = index + 1;
+                bool hasNonHash = false;
+                while (j < elements.Count - 1)
+                {
+                    var (s, _, isEmoji) = elements[j];
+                    int e = elements[j + 1].start;
+                    if (isEmoji || char.IsWhiteSpace(text[s])) break;
+                    if (MatchKaomoji(j, out _) != null) break;
+                    if (e != s + 1 || text[s] != '#') hasNonHash = true;
+                    j++;
+                }
+                if (!hasNonHash) return false;
+                limit = j;
+                return true;
+            }
+
+            int plain = 0;
+            for (int i = 0; i < elements.Count - 1;)
+            {
+                var (start, _, emoji) = elements[i];
+                string id = MatchKaomoji(i, out int next);
+                TextTokenKind kind = TextTokenKind.Text;
+                if (id != null)
+                {
+                    kind = TextTokenKind.Kaomoji;
+                }
+                else if (TryMatchHashtag(i, out next))
+                {
+                    kind = TextTokenKind.Hashtag;
+                }
+                else if (emoji)
+                {
+                    kind = TextTokenKind.Emoji;
+                    next = i + 1;
+                }
+                else
+                {
+                    i++;
+                    continue;
                 }
                 i = next;
-                if (id == null && !emoji) continue;
                 if (plain < start) yield return new TextToken(TextTokenKind.Text, text, plain, start);
                 plain = elements[i].start;
-                yield return new TextToken(id != null ? TextTokenKind.Kaomoji : TextTokenKind.Emoji,
-                    text, start, plain, id);
+                yield return new TextToken(kind, text, start, plain, id);
             }
             if (plain < text.Length) yield return new TextToken(TextTokenKind.Text, text, plain, text.Length);
         }

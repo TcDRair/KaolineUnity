@@ -126,6 +126,15 @@ public sealed class PostAssetEditor : ContentEditor
     private Clue[] candidates;
     private bool[] selected;
     private string snapshot;
+    private string batchStatus;
+
+    private static Face[] FacesFor(PostAsset asset)
+    {
+        var owner = StageArtMigration.Stages.FirstOrDefault(s => s.sharedContent && s.posts.Contains(asset));
+        var library = owner ? owner.symbols : AssetDatabase.LoadAssetAtPath<FaceLibrary>("Assets/StageContent/Faces.asset");
+        return library ? library.faces.Where(f => !owner || !owner.disabledFaces.Contains(f.id)).ToArray()
+            : Array.Empty<Face>();
+    }
 
     public override void OnInspectorGUI()
     {
@@ -133,16 +142,33 @@ public sealed class PostAssetEditor : ContentEditor
         var asset = (PostAsset)target;
         var post = asset.post;
         if (candidates != null && snapshot != JsonUtility.ToJson(post)) candidates = null;
-        if (GUILayout.Button("본문·댓글에서 텍스트 조각 후보 추출"))
+        using (new EditorGUILayout.HorizontalScope())
         {
-            var owner = StageArtMigration.Stages.FirstOrDefault(s => s.sharedContent && s.posts.Contains(asset));
-            var library = owner ? owner.symbols : AssetDatabase.LoadAssetAtPath<FaceLibrary>("Assets/StageContent/Faces.asset");
-            var faces = library ? library.faces.Where(f => !owner || !owner.disabledFaces.Contains(f.id)).ToArray()
-                : Array.Empty<Face>();
-            candidates = TextClueCandidates.Extract(post, faces);
-            selected = new bool[candidates.Length];
-            snapshot = JsonUtility.ToJson(post);
+            if (GUILayout.Button("본문·댓글에서 텍스트 조각 후보 추출"))
+            {
+                candidates = TextClueCandidates.Extract(post, FacesFor(asset));
+                selected = new bool[candidates.Length];
+                snapshot = JsonUtility.ToJson(post);
+                batchStatus = null;
+            }
+            if (GUILayout.Button("본문·댓글의 모든 텍스트 객체 일괄 등록"))
+            {
+                Undo.RecordObject(asset, "모든 텍스트 객체 일괄 등록");
+                var added = TextClueCandidates.RegisterAll(post, FacesFor(asset), out var missing);
+                if (added.Length > 0)
+                {
+                    EditorUtility.SetDirty(asset);
+                    StudioPreview.Queue();
+                }
+                candidates = null;
+                batchStatus = added.Length == 0 && missing.Length == 0
+                    ? "이미 모든 텍스트 객체가 등록되어 있습니다."
+                    : $"{added.Length}개 등록 완료" + (missing.Length > 0
+                        ? $" · 문장 그림 미등록 {missing.Length}개 ({string.Join(", ", missing.Select(m => m.tokenText).Distinct())})"
+                        : "");
+            }
         }
+        if (!string.IsNullOrEmpty(batchStatus)) EditorGUILayout.HelpBox(batchStatus, MessageType.Info);
         if (candidates == null) return;
         if (candidates.Length == 0) EditorGUILayout.HelpBox("추가할 텍스트 조각이 없습니다.", MessageType.Info);
         for (int i = 0; i < candidates.Length; i++)
@@ -234,6 +260,22 @@ public sealed class StageAssetEditor : ContentEditor
             serializedObject.ApplyModifiedProperties();
             StageLibrary.AddPost(Asset);
             GUIUtility.ExitGUI();
+        }
+        if (Asset.stage.day >= 3 && GUILayout.Button("모든 게시물 텍스트 객체 일괄 등록"))
+        {
+            var library = Asset.symbols;
+            var faces = library ? library.faces.Where(f => !Asset.disabledFaces.Contains(f.id)).ToArray() : Array.Empty<Face>();
+            int totalAdded = 0, totalMissing = 0;
+            foreach (var item in Asset.posts.Where(p => p).Distinct())
+            {
+                Undo.RecordObject(item, "모든 텍스트 객체 일괄 등록");
+                var added = TextClueCandidates.RegisterAll(item.post, faces, out var missing);
+                totalAdded += added.Length;
+                totalMissing += missing.Length;
+                if (added.Length > 0) EditorUtility.SetDirty(item);
+            }
+            if (totalAdded > 0) StudioPreview.Queue();
+            Debug.Log($"[{Asset.stage.id}] 텍스트 객체 일괄 등록: {totalAdded}개 추가, 문장 그림 미등록 {totalMissing}개");
         }
         for (int i = 0; i < Asset.posts.Count; i++)
         {

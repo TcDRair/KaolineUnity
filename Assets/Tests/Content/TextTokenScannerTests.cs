@@ -133,5 +133,56 @@ namespace Kaoline.Tests
             Assert.That(replies.Q<Image>(className: "thread-symbol").image, Is.SameAs(texture));
             Assert.That(replies.Q(className: "thread-emoji"), Is.Null);
         }
+
+        [Test]
+        public void ScansHashtagsWithoutMisreadingMaskedRunsOrKeycapEmoji()
+        {
+            const string magic = "꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡．";
+            const string text = "(###) " + magic + " #(해시태그) 😍 ### #️⃣ #(해시태그)🍓";
+            var scanner = Scanner(magic);
+            var tokens = scanner.Scan(text).ToArray();
+            var nonText = tokens.Where(t => t.Kind != TextTokenKind.Text).ToArray();
+            CollectionAssert.AreEqual(
+                new[] { magic, "#(해시태그)", "😍", "#️⃣", "#(해시태그)", "🍓" },
+                nonText.Select(t => t.Text));
+            CollectionAssert.AreEqual(
+                new[] { TextTokenKind.Kaomoji, TextTokenKind.Hashtag, TextTokenKind.Emoji, TextTokenKind.Emoji, TextTokenKind.Hashtag, TextTokenKind.Emoji },
+                nonText.Select(t => t.Kind));
+            Assert.That(string.Concat(tokens.Select(t => t.Text)), Is.EqualTo(text));
+            Assert.That(scanner.TryFind(text, "#(해시태그)", 0, out var first), Is.True);
+            Assert.That(first.Kind, Is.EqualTo(TextTokenKind.Hashtag));
+            Assert.That(scanner.TryFind(text, "#(해시태그)", 1, out var second), Is.True);
+            Assert.That(second.Start, Is.GreaterThan(first.Start));
+            Assert.That(scanner.TryFind(text, "###", 0, out _), Is.False);
+        }
+
+        [Test]
+        public void TimelineRendersHashtagClueWithHighlightClass()
+        {
+            var stage = StageCatalog.Load().Default;
+            var post = stage.posts[0];
+            post.body = "(###) #(해시태그) (###)";
+            post.clues = new[]
+            {
+                new Clue
+                {
+                    id = "tag0",
+                    kind = ScrapKind.Text,
+                    anchor = ClueAnchor.Body,
+                    tokenText = "#(해시태그)",
+                    occurrence = 0,
+                    words = "DemoHAPPY",
+                    polygon = post.polygon
+                }
+            };
+            var run = new StageRun(stage);
+            var art = new StageArt();
+            var posts = new PostView(run, art, true, new Overlay(new VisualElement()));
+            var timeline = new TimelineView(art, run, true, true, desktop: true);
+            timeline.Build(true, _ => { }, () => { }, () => { }, _ => { }, _ => { }, _ => { }, () => { }, posts.Photo);
+            var tagButton = timeline.Panel.Q<Button>("connect-tag0");
+            Assert.That(tagButton, Is.Not.Null);
+            Assert.That(tagButton.ClassListContains("hashtag-token"), Is.True);
+        }
     }
 }

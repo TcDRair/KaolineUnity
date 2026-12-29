@@ -129,7 +129,7 @@ namespace Kaoline
                     scanner ??= new TextTokenScanner(stage.faces);
                     string source = row < 0 ? post.body : post.comments[row].body;
                     Require(scanner.TryFind(source, clue.tokenText, clue.occurrence, out var token), path + ".tokenText",
-                        "카오모지 또는 이모지 하나를 통째로 지정하고 독립된 항목의 순번(0부터)을 확인하세요.");
+                        "카오모지, 해시태그 또는 이모지 하나를 통째로 지정하고 독립된 항목의 순번(0부터)을 확인하세요.");
                     Require(anchors.Add((row, token.Start)), path + ".occurrence", "이미 사용한 텍스트 위치입니다.");
                     Words(clue.words, clue.tokenText, path + ".words");
                 }

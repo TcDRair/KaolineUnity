@@ -45,15 +45,27 @@ internal static class TextClueCandidates
         return result.ToArray();
     }
 
+    internal static Clue[] RegisterAll(Post post, Face[] faces, out Clue[] missingArt)
+    {
+        var extracted = Extract(post, faces);
+        var ready = extracted.Where(c => !string.IsNullOrEmpty(c.words)).ToArray();
+        missingArt = extracted.Where(c => string.IsNullOrEmpty(c.words)).ToArray();
+        if (ready.Length > 0)
+            post.clues = (post.clues ?? Array.Empty<Clue>()).Concat(ready).ToArray();
+        return ready;
+    }
+
     internal static void Verify()
     {
         var stage = StageCatalog.Load().Default;
         var face = stage.FindFace("HAPPY");
-        var post = new Post { id = "test", body = face.body + " 🍓🍓",
-            comments = new[] { new FeedComment { body = "🍓" } } };
+        var post = new Post { id = "test", body = "(###) " + face.body + " #(해시태그) 🍓🍓",
+            comments = new[] { new FeedComment { body = "🍓 #(해시태그)" } } };
         var clues = Extract(post, stage.faces);
-        if (clues.Length != 4 || clues[0].words != face.words || clues[1].words != "Emoji09_Berry" ||
-            clues[2].occurrence != 1 || clues[3].occurrence != 0 || clues[3].anchor != ClueAnchor.Comment ||
+        if (clues.Length != 6 || clues[0].words != face.words || clues[1].tokenText != "#(해시태그)" ||
+            clues[2].words != "Emoji09_Berry" || clues[3].occurrence != 1 ||
+            clues[4].occurrence != 0 || clues[4].anchor != ClueAnchor.Comment ||
+            clues[5].tokenText != "#(해시태그)" || clues[5].anchor != ClueAnchor.Comment ||
             clues.Select(c => c.id).Distinct().Count() != clues.Length)
             throw new Exception("텍스트 조각 추출 오류");
         post.clues = clues;

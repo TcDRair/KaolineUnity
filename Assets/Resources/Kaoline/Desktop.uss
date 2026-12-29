@@ -239,6 +239,9 @@
 .desk .write-scraps:hover { background-color: #ffd1eb; }
 .retry-scraps { background-color: #eee6ff; }
 .cut-curtain { position: absolute; }
+/* Blocking the desktop during a cut must not dim it or its normally available buttons. */
+.desktop-frame.cut-blocked:disabled, .cut-blocked .control:disabled { opacity: 1; }
+.cut-blocked .control.unity-disabled { opacity: 0.5; }
 #skip-cut { margin: 0; padding: 0; border-width: 0; background-color: transparent; }
 
 .judgment { position: absolute; left: 444px; top: 206px; width: 550px; height: 530px; padding: 78px 28px 40px; align-items: center; justify-content: space-between; }

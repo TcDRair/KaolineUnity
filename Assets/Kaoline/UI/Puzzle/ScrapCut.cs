@@ -150,6 +150,7 @@ namespace Kaoline
             curtain.Add(scissors);
             curtain.Add(piece);
             curtain.Add(skip);
+            frame.AddToClassList("cut-blocked");
             frame.SetEnabled(false);
             root.Add(curtain);
             skip.Focus();
@@ -166,6 +167,7 @@ namespace Kaoline
                 if (curtain.parent == null) return;
                 curtain.RemoveFromHierarchy();
                 frame.SetEnabled(true);
+                frame.RemoveFromClassList("cut-blocked");
                 done();
             }
 

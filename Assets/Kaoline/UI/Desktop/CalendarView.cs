@@ -36,21 +36,14 @@ namespace Kaoline
                 cell.EnableInClassList("last-column", i % 5 == 0);
                 cell.EnableInClassList("last-row", i > catalog.calendarDays - 5);
                 cell.Add(Number(i, 32));
-                if (i < previewDay)
+                var picture = i < previewDay
+                    ? PreviewImage(catalog.OnDay(i) ?? current.Stage)
+                    : date?.Complete == true && date.Upload != null
+                        ? date.Stage.ResolveArt("Media/" + date.Upload.Media)
+                        : null;
+                if (picture)
                 {
-                    var example = catalog.OnDay(i) ?? current.Stage;
-                    var picture = example.ResolveArt("Media/" + example.trend.Result(example));
-                    if (picture)
-                    {
-                        var thumb = new Image { image = picture, pickingMode = PickingMode.Ignore };
-                        thumb.AddToClassList("day-thumb");
-                        cell.Add(thumb);
-                    }
-                    cell.Add(Decor("art-Tape"));
-                }
-                else if (date?.Complete == true && date.Upload != null)
-                {
-                    cell.Add(art.Picture("Media/" + date.Upload.Media, "day-thumb"));
+                    cell.Add(Picture(picture, "day-thumb"));
                     cell.Add(Decor("art-Tape"));
                 }
                 if (i == catalog.calendarDays) cell.Add(Decor("art-CalendarFlag"));
@@ -67,22 +60,13 @@ namespace Kaoline
                 var outcome = data.ResolveNight(catalog);
                 info.tooltip = NightScene.IsEnding(outcome) ? NightScene.Title(outcome) : "";
 
-                if (day < previewDay)
+                var thumb = grid.ElementAt(day - 1).Q<Image>(className: "day-thumb");
+                if (thumb != null) info.Add(Picture(thumb.image, "day-art"));
+                if (day >= previewDay && data.Complete && data.Upload != null)
                 {
-                    var thumb = grid.ElementAt(day - 1).Q<Image>(className: "day-thumb");
-                    if (thumb != null)
-                    {
-                        var picture = new Image { image = thumb.image, pickingMode = PickingMode.Ignore };
-                        picture.AddToClassList("day-art");
-                        info.Add(picture);
-                    }
-                }
-                else if (data.Complete && data.Upload != null)
-                {
-                    info.Add(art.Picture("Media/" + data.Upload.Media, "day-art"));
                     var symbols = Box("symbol-row day-symbols");
                     foreach (var symbol in data.Upload.Symbols)
-                        symbols.Add(art.Picture("Words/" + symbol.words, "mini-symbol"));
+                        symbols.Add(Picture(data.Stage.ResolveArt("Words/" + symbol.words), "mini-symbol"));
                     info.Add(symbols);
                 }
                 stats.Clear();
@@ -100,6 +84,16 @@ namespace Kaoline
             Select(current ?? history[history.Count - 1]);
             root.Add(calendar);
             (current != null ? play : home).Focus();
+        }
+
+        private static UnityEngine.Texture PreviewImage(StageDefinition stage) =>
+            stage.ResolveArt("Media/" + stage.trend.Result(stage));
+
+        private static Image Picture(UnityEngine.Texture texture, string style)
+        {
+            var image = new Image { image = texture, pickingMode = PickingMode.Ignore };
+            image.AddToClassList(style);
+            return image;
         }
 
         private static VisualElement Decor(string style)

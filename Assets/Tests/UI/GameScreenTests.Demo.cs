@@ -439,8 +439,19 @@ namespace Kaoline.Tests
             }
             Assert.That(root.Q("cut-animation"), Is.Not.Null);
             Assert.That(root.Q<Button>("skip-cut").text, Is.Empty);
+            yield return null;
+            yield return null;
+            var frame = root.Q("desktop-frame");
+            Assert.That(frame.enabledInHierarchy, Is.False);
+            Assert.That(frame.resolvedStyle.opacity, Is.EqualTo(1f));
+            Assert.That(root.Q("photo-Prototype0").resolvedStyle.opacity, Is.EqualTo(1f));
+            Assert.That(root.Q("toggle-cut-R1").resolvedStyle.opacity, Is.EqualTo(1f));
+            Assert.That(root.Q("start-menu").enabledInHierarchy, Is.False);
+            Assert.That(root.Q("skip-cut").enabledInHierarchy, Is.True);
             yield return new WaitForSecondsRealtime(1.6f);
             Assert.That(root.Q("cut-animation"), Is.Null);
+            Assert.That(frame.enabledInHierarchy, Is.True);
+            Assert.That(frame.ClassListContains("cut-blocked"), Is.False);
             Assert.That(button.enabledSelf, Is.False);
             button = ToggleFor(button);
             Assert.That(button.Q(className: "scissors").resolvedStyle.visibility, Is.EqualTo(Visibility.Hidden));

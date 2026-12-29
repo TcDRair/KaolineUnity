@@ -9,6 +9,44 @@ namespace Kaoline.Tests
 {
     public sealed partial class GameScreenTests
     {
+        [UnityTest]
+        public IEnumerator CalendarResolvesEveryCompletedUploadFromItsOwnDay()
+        {
+            var catalog = StageCatalog.Load();
+            var history = new System.Collections.Generic.List<StageRun>();
+            for (int day = 1; day <= 6; day++)
+            {
+                var stage = catalog.OnDay(day);
+                var run = new StageRun(stage, history.LastOrDefault());
+                foreach (var post in stage.posts) run.Witness(post);
+                foreach (var id in stage.trend.clueIds) run.AddScrap(id);
+                Assert.That(run.PublishSymbols(new[] { stage.trend.accepted.First() }), Is.True);
+                Assert.That(run.OpenEvening(), Is.True);
+                foreach (var letter in stage.letters)
+                {
+                    run.Witness(letter);
+                    run.Reply(letter.id, letter.best[0]);
+                }
+                Assert.That(run.Complete, Is.True);
+                history.Add(run);
+            }
+
+            var art = new StageArt();
+            art.Bind(history.Last().Stage);
+            CalendarView.Show(root.Q("desktop"), art, catalog, history, null, () => { }, () => { });
+            yield return null;
+            foreach (var run in history)
+            {
+                string id = "day-" + run.Stage.day;
+                var expected = run.Stage.ResolveArt("Media/" + run.Upload.Media);
+                Assert.That(expected, Is.Not.Null, id);
+                Assert.That(root.Q(id).Q<Image>(className: "day-thumb").image, Is.SameAs(expected), id);
+                Press(id);
+                Assert.That(root.Q<Image>(className: "day-art").image, Is.SameAs(expected), id);
+                Assert.That(root.Q<Image>(className: "mini-symbol").image, Is.Not.Null, id);
+            }
+        }
+
 
         private static IEnumerator DragWindow(VisualElement handle, Vector2 delta)
         {

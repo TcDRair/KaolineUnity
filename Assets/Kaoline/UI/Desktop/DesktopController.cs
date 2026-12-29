@@ -202,6 +202,7 @@ namespace Kaoline
             var page = nav.Page;
             var post = nav.Post;
             BuildDesktop();
+            if (Application.isPlaying) DiscoveryEffect.Bind(root.Q("desktop-frame"), run, art);
             SwitchTimeline(page != Page.Letter);
             if (page != Page.Feed && page != Page.Letter) Navigate(page, post);
             if (run.CanOpenEvening) ShowEveningButton(root.Q("desktop-frame"));
@@ -238,6 +239,7 @@ namespace Kaoline
             var post = nav.Post;
             layout = next;
             BuildDesktop();
+            if (Application.isPlaying) DiscoveryEffect.Bind(root.Q("desktop-frame"), run, art);
             SwitchTimeline(page != Page.Letter);
             if (page != Page.Feed && page != Page.Letter) Navigate(page, post);
             if (anchor != null) timeline.RestoreFirst(anchor);

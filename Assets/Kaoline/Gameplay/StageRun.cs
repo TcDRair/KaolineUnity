@@ -53,10 +53,22 @@ namespace Kaoline
         internal IEnumerable<string> Witnessed => witnessed;
         internal bool Available(Face face) => face != null && (!face.locked || witnessed.Contains(face.id));
 
-        internal void Witness(Message message)
+        internal event Action<Message, IReadOnlyList<Face>> Discovered;
+
+        internal IReadOnlyList<Face> Witness(Message message, Func<Face, bool> visible = null)
         {
-            if (message.reveals == null) return;
-            foreach (var id in message.reveals) witnessed.Add(id);
+            if (message?.reveals == null) return Array.Empty<Face>();
+            List<Face> found = null;
+            foreach (var id in message.reveals)
+            {
+                var face = Stage.FindFace(id);
+                if (face == null || face.emoji || !face.locked || visible?.Invoke(face) == false ||
+                    !witnessed.Add(id)) continue;
+                (found ??= new List<Face>()).Add(face);
+            }
+            if (found == null) return Array.Empty<Face>();
+            Discovered?.Invoke(message, found);
+            return found;
         }
 
         internal bool RestoreWitnesses(string[] ids, bool evening)

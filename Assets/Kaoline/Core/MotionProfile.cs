@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Kaoline
 {
-    public enum StudioMotion { Cut, Attach, Drop, Tear }
+    public enum StudioMotion { Cut, Attach, Drop, Tear, Discover }
 
     public sealed class MotionProfile : ScriptableObject
     {
@@ -15,7 +15,7 @@ namespace Kaoline
         public static MotionProfile Load(StudioMotion motion)
         {
             var map = StudioResources.Current;
-            return map ? map.motions[(int)motion] : Resources.Load<MotionProfile>("Kaoline/Motions/" + motion);
+            return map && (int)motion < map.motions.Length ? map.motions[(int)motion] : Resources.Load<MotionProfile>("Kaoline/Motions/" + motion);
         }
 
         public float Total => delay + duration;
@@ -28,6 +28,7 @@ namespace Kaoline
 
         public Vector2 Position(StudioMotion motion, float t)
         {
+            if (motion == StudioMotion.Discover) return offset * (4 * t * (1 - t));
             if (motion == StudioMotion.Attach) return offset * Mathf.Sin(Mathf.PI * t);
             if (motion == StudioMotion.Tear) return new Vector2(offset.x * t, offset.y * t * t);
             return offset * t;
@@ -35,6 +36,6 @@ namespace Kaoline
 
         public float Rotation(StudioMotion motion, float t) =>
             (motion == StudioMotion.Tear ? -12 : 0) +
-            degrees * (motion == StudioMotion.Attach ? Mathf.Sin(Mathf.PI * t) : t);
+            degrees * (motion is StudioMotion.Attach or StudioMotion.Discover ? Mathf.Sin(Mathf.PI * t) : t);
     }
 }

@@ -5,6 +5,31 @@ namespace Kaoline.Tests
 {
     public sealed class StageRunTests
     {
+        [Test]
+        public void DiscoveryReportsOnlyNewLockedFacesAndNeverReplaysRestoredOnes()
+        {
+            var stage = StageDefinition.Load();
+            var post = stage.FindPost("R3");
+            post.reveals = new[] { "HAPPY", "Emoji09_Berry", "BUN", "BUN", "unknown", "JOY" };
+            var run = new StageRun(stage);
+            int events = 0;
+            run.Discovered += (message, faces) =>
+            {
+                events++;
+                Assert.That(message, Is.SameAs(post));
+                CollectionAssert.AreEqual(new[] { "BUN", "JOY" }, faces.Select(f => f.id));
+            };
+            Assert.That(run.Witness(post).Count, Is.EqualTo(2));
+            Assert.That(run.Witness(post), Is.Empty);
+            var restored = new StageRun(stage);
+            restored.Discovered += (_, _) => events++;
+            Assert.That(restored.RestoreWitnesses(run.Witnessed.ToArray(), false), Is.True);
+            Assert.That(restored.Witness(post), Is.Empty);
+            var next = new StageRun(stage, run);
+            Assert.That(next.Witness(post), Is.Empty);
+            Assert.That(events, Is.EqualTo(1));
+        }
+
         [TestCase(1, 49, 115, "Standard")]
         [TestCase(1, 50, 115, "Special")]
         [TestCase(1, 99, 115, "Special")]

@@ -142,18 +142,8 @@ namespace Kaoline
                     }
                     if (desktop && item.reply) row.AddToClassList("thread-reply");
                     Scroll.Add(row);
-                    if (desktop && item.reveals?.Length > 0)
-                    {
-                        var viewport = Scroll;
-                        void Observe()
-                        {
-                            if (row.panel != null && row.layout.height > 0 &&
-                                textBounds().Overlaps(viewport.contentViewport.worldBound)) run.Witness(item);
-                        }
-                        Rect textBounds() => row.Q("body-" + item.id).worldBound;
-                        row.RegisterCallback<GeometryChangedEvent>(_ => Observe());
-                        viewport.verticalScroller.valueChanged += _ => Observe();
-                    }
+                    if (desktop && item.reveals?.Length > 0 && !run.IsEvening && Application.isPlaying)
+                        DiscoveryEffect.Observe(run, item, row, Scroll);
                 }
                 if (desktop && run.Upload != null)
                 {
@@ -223,8 +213,13 @@ namespace Kaoline
             for (int i = 0; i < (post.comments?.Length ?? 0); i++)
             {
                 var comment = post.comments[i];
-                if (AddInline(replies, post, i, comment.body)) continue;
+                if (AddInline(replies, post, i, comment.body))
+                {
+                    replies.ElementAt(replies.childCount - 1).name = "feed-comment-" + i;
+                    continue;
+                }
                 var reply = art.Picture("Words/" + comment.words, "feed-comment");
+                reply.name = "feed-comment-" + i;
                 reply.style.width = 32f * reply.image.width / reply.image.height;
                 replies.Add(reply);
             }

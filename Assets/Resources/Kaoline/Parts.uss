@@ -184,3 +184,4 @@
 .art-TutorialHand { background-image: url("Art/Figma/TutorialHand.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TutorialMove { background-image: url("Art/Figma/TutorialMove.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TutorialNext { background-image: url("Art/Figma/TutorialNext.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.character-absorb-fx { background-image: url("Art/Figma/Emoji05_Star.png"); }

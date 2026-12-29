@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed class MotionInspector
 {
-    static readonly string[] Labels = { "가위 이동", "조각 부착", "오답 탈락", "달력 찢기" };
+    static readonly string[] Labels = { "가위 이동", "조각 부착", "오답 탈락", "달력 찢기", "카오모지 발견" };
     StudioMotion kind;
     SerializedObject settings;
     float time;
@@ -22,6 +22,12 @@ public sealed class MotionInspector
             var p = ScriptableObject.CreateInstance<MotionProfile>();
             switch (id)
             {
+                case StudioMotion.Discover:
+                    p.duration = .75f;
+                    p.offset = new Vector2(0, -120);
+                    p.degrees = -12;
+                    p.curve = AnimationCurve.EaseInOut(0, 0, 1, 1);
+                    break;
                 case StudioMotion.Attach:
                     p.duration = .32f;
                     p.offset = new Vector2(0, -60);
@@ -42,12 +48,22 @@ public sealed class MotionInspector
             }
             AssetDatabase.CreateAsset(p, folder + "/" + id + ".asset");
         }
+        var map = StudioResources.Current;
+        if (map && map.motions.Length != Labels.Length)
+        {
+            var motions = new MotionProfile[Labels.Length];
+            foreach (StudioMotion id in Enum.GetValues(typeof(StudioMotion))) motions[(int)id] = MotionProfile.Load(id);
+            map.motions = motions;
+            EditorUtility.SetDirty(map);
+        }
         AssetDatabase.SaveAssets();
         Validate();
     }
 
     public static void Validate()
     {
+        if (StudioResources.Current && StudioResources.Current.motions.Length != Enum.GetValues(typeof(StudioMotion)).Length)
+            throw new InvalidOperationException("작업실 연출 목록을 동기화하세요.");
         foreach (StudioMotion id in Enum.GetValues(typeof(StudioMotion)))
         {
             var p = MotionProfile.Load(id);
@@ -97,7 +113,7 @@ public sealed class MotionInspector
             if (kind != StudioMotion.Cut)
             {
                 EditorGUILayout.PropertyField(settings.FindProperty("offset"),
-                    new GUIContent(kind == StudioMotion.Attach ? "중간 지점 변위 (px)" : "이동 거리 (px)"));
+                    new GUIContent(kind is StudioMotion.Attach or StudioMotion.Discover ? "중간 지점 변위 (px)" : "이동 거리 (px)"));
                 EditorGUILayout.PropertyField(settings.FindProperty("degrees"));
             }
             EditorGUILayout.PropertyField(settings.FindProperty("curve"));
@@ -152,6 +168,11 @@ public sealed class MotionInspector
                     new Vector3(Mathf.Lerp(-62, 62, phase - i), -62));
             }
             if (kind == StudioMotion.Attach) position.x += Mathf.Lerp(-.32f, .32f, t) * rect.width;
+            if (kind == StudioMotion.Discover)
+            {
+                path = "Words/DemoBUN";
+                position.x += Mathf.Lerp(.32f, -.32f, t) * rect.width;
+            }
             if (kind == StudioMotion.Tear)
             {
                 path = "Art/Figma/TearFront";

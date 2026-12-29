@@ -231,8 +231,9 @@ namespace Kaoline.Tests
             var face = stage.FindFace("HAPPY");
             stage.faces = stage.faces.Append(new Face
             {
-                id = "SUN_PRAYER", body = comment.body, words = comment.words, tone = "기도"
+                id = "SUN_PRAYER", body = comment.body, words = comment.words, tone = "기도", locked = true
             }).ToArray();
+            post.reveals = new[] { "SUN_PRAYER" };
             post.clues = post.clues.Concat(new[]
             {
                 new Clue { id = "happy", kind = ScrapKind.Text, anchor = ClueAnchor.Body,
@@ -254,6 +255,13 @@ namespace Kaoline.Tests
             var width = token.layout.width;
             Assert.That(row.Query(className: "post-cut-toggle").ToList().Count, Is.EqualTo(1));
             Assert.That(row.Query(className: "text-scrap-target").ToList().Count, Is.EqualTo(2));
+            Assert.That(row.Q("connect-prayer").enabledSelf, Is.False);
+            Press("minimize");
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(root.Q("discover-SUN_PRAYER"), Is.Null);
+            Press("sns");
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(root.Q("discover-SUN_PRAYER"), Is.Not.Null);
             Assert.That(row.Q("connect-prayer").enabledSelf, Is.False);
             var photo = row.Q<Button>("photo-Prototype0");
             Assert.That(photo.Contains(root.panel.Pick(photo.worldBound.center)) ||
@@ -309,10 +317,43 @@ namespace Kaoline.Tests
             Press("play-day");
             yield return null;
             token = root.Q<Image>("piece-prayer");
+            yield return new WaitForSecondsRealtime(.38f);
+            Assert.That(root.Q("discover-SUN_PRAYER"), Is.Null);
             Assert.That(token.ClassListContains("scrap-hole"), Is.True);
             Press("remove-scrap-1");
             Assert.That(token.image, Is.SameAs(original));
             Assert.That(token.ClassListContains("scrap-hole"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator DiscoveryRequiresContinuousCommentExposureAndFollowsMinimizedProfile()
+        {
+            Press("start-run");
+            Press("play-day");
+            for (int i = 0; i < 6; i++) yield return null;
+            var scroll = root.Q<ScrollView>("timeline");
+            var comment = root.Q("post-R3").Q("feed-comment-0");
+            scroll.ScrollTo(comment);
+            yield return new WaitForSecondsRealtime(.08f);
+            scroll.scrollOffset = Vector2.zero;
+            yield return new WaitForSecondsRealtime(.32f);
+            Assert.That(root.Q("discover-BUN"), Is.Null);
+            Press("profile-minimize");
+            scroll.ScrollTo(comment);
+            yield return new WaitForSecondsRealtime(.36f);
+            var orb = root.Q("discover-BUN");
+            Assert.That(orb, Is.Not.Null);
+            Assert.That(orb.pickingMode, Is.EqualTo(PickingMode.Ignore));
+            Assert.That(root.Q("desktop-frame").enabledInHierarchy, Is.True);
+            yield return new WaitForSecondsRealtime(MotionProfile.Load(StudioMotion.Discover).Total);
+            Assert.That(root.Q("discover-BUN"), Is.Null);
+            Assert.That(root.Q("show-profile").ClassListContains("absorb-pulse"), Is.True);
+            scroll.scrollOffset = Vector2.zero;
+            yield return null;
+            scroll.ScrollTo(comment);
+            yield return new WaitForSecondsRealtime(.55f);
+            Assert.That(root.Q("show-profile").ClassListContains("absorb-pulse"), Is.False);
+            Assert.That(root.Q("discover-BUN"), Is.Null);
         }
 
         [UnityTest]
@@ -477,7 +518,13 @@ namespace Kaoline.Tests
                 Press("toggle-cut-R3");
                 Assert.That(root.Q("connect-photo3").enabledSelf, Is.True);
                 Press("toggle-cut-R3");
+                timeline.ScrollTo(root.Q("post-R3").Q("feed-comment-0"));
+                yield return new WaitForSecondsRealtime(.48f);
+                Assert.That(root.Q("discover-BUN"), Is.Not.Null);
                 yield return Frame("Rabbit");
+                yield return new WaitForSecondsRealtime(.6f);
+                Assert.That(root.Q("profile").ClassListContains("absorbing"), Is.True);
+                yield return Frame("Absorb");
                 yield return DragWindow(root.Q("puzzle-bar"), new Vector2(-264, 130));
                 yield return new WaitForSecondsRealtime(.08f);
                 yield return Frame("Moved");
@@ -499,6 +546,9 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("tutorial-layer"), Is.Null);
                 Assert.That(root.Q("letter-L10"), Is.Null);
                 Press("open-evening");
+                yield return new WaitForSecondsRealtime(.2f);
+                Assert.That(root.Q("discover-JOY"), Is.Not.Null);
+                yield return Frame("NightDiscovery");
                 Press("face-HAPPY");
                 Press("submit-face");
                 Assert.That(root.Q("today"), Is.Not.Null);
@@ -525,6 +575,12 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("scrap-1").worldBound.center.y, Is.EqualTo(slotArea.center.y).Within(1));
                 Assert.That(root.Q("connect-photo5").enabledSelf, Is.False);
                 timeline = root.Q<ScrollView>("timeline");
+                timeline.ScrollTo(root.Q("post-S2").Q("feed-comment-1"));
+                yield return new WaitForSecondsRealtime(.4f);
+                Assert.That(root.Q("discover-SOB"), Is.Not.Null);
+                Assert.That(root.Q("discover-YUM"), Is.Not.Null);
+                timeline.scrollOffset = Vector2.zero;
+                yield return null;
                 timeline.ScrollTo(root.Q("connect-berry"));
                 Press("toggle-cut-S1");
                 Assert.That(root.Q("connect-photo5").enabledSelf, Is.False);

@@ -247,3 +247,12 @@
 #today > * { position: absolute; left: 18px; top: 44px; width: 88px; justify-content: center; }
 #today:hover { background-image: url("Art/Figma/EndDayHover.png"); }
 #today:active { background-image: url("Art/Figma/EndDayDown.png"); }
+
+.character-absorb-anchor { position: absolute; left: 50%; top: 53%; width: 0; height: 0; }
+.character-absorb-fx { display: none; position: absolute; left: -56px; top: -56px; width: 112px; height: 112px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.absorbing .character-absorb-fx { display: flex; }
+#profile.absorbing .art-ProfileSpotlight { -unity-background-image-tint-color: #ffacd9; }
+#show-profile.absorb-pulse { background-color: #ffadd3; scale: 1.12 1.12; }
+.discover-orb { position: absolute; width: 136px; height: 64px; border-radius: 32px; border-width: 3px; border-color: #ec68a5; background-color: #fffafd; align-items: center; justify-content: center; }
+.discover-face { width: 108px; height: 44px; }
+.discover-spark { position: absolute; width: 30px; height: 30px; top: -12px; right: -5px; }

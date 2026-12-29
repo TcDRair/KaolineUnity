@@ -292,5 +292,73 @@ namespace Kaoline.Tests
             Assert.That(tokens.Count(t => t.Kind == TextTokenKind.Kaomoji && t.FaceId == "MAGIC"), Is.EqualTo(1));
             Assert.That(tokens.Any(t => t.Kind == TextTokenKind.Emoji), Is.False);
         }
+
+        [Test]
+        public void SixDayCampaignUnlocksAll21KaomojiAndSupportsAllStageMechanics()
+        {
+            var catalog = StageCatalog.Load();
+            int[] expectedTotals = { 6, 12, 15, 19, 20, 21 };
+            StageRun previous = null;
+
+            for (int day = 1; day <= 6; day++)
+            {
+                var stage = catalog.OnDay(day);
+                Assert.That(stage, Is.Not.Null, $"Day {day} missing");
+                var run = new StageRun(stage, previous, enforceSlotTypeHint: true);
+
+                // Witness all day posts
+                foreach (var post in stage.posts) run.Witness(post);
+
+                // Day 3 & Day 6: also verify alternative OR combinations on a separate probe run
+                if (day == 3)
+                {
+                    var altRun = new StageRun(stage, previous, enforceSlotTypeHint: true);
+                    var magicClue = stage.posts.SelectMany(p => p.clues ?? System.Array.Empty<Clue>())
+                        .First(c => c.tokenText == stage.FindFace("MAGIC").body);
+                    Assert.That(altRun.AddScrap(magicClue.id), Is.EqualTo(Connection.Found));
+                }
+                else if (day == 6)
+                {
+                    var altRun = new StageRun(stage, previous, enforceSlotTypeHint: true);
+                    var iceClue = stage.posts.SelectMany(p => p.clues ?? System.Array.Empty<Clue>())
+                        .First(c => c.tokenText == "🍨");
+                    Assert.That(altRun.AddScrap("s06_villain"), Is.EqualTo(Connection.Partial));
+                    Assert.That(altRun.AddScrap(iceClue.id), Is.EqualTo(Connection.Found));
+                }
+
+                // Solve primary trend
+                foreach (var id in stage.trend.clueIds)
+                    Assert.That(run.AddScrap(id), Is.Not.EqualTo(Connection.Invalid), $"Day {day} scrap {id}");
+                Assert.That(run.HasDraft, Is.True, $"Day {day} draft");
+
+                // Publish with bonus face
+                var bonusFace = stage.trend.accepted.First();
+                Assert.That(run.PublishSymbols(new[] { bonusFace }), Is.True, $"Day {day} publish {bonusFace}");
+                Assert.That(run.UploadChange.Bonus, Is.GreaterThan(0), $"Day {day} bonus");
+                Assert.That(run.OpenEvening(), Is.True, $"Day {day} evening");
+
+                // Witness all night letters and reply with first super answer
+                foreach (var letter in stage.letters)
+                {
+                    run.Witness(letter);
+                    Assert.That(run.Reply(letter.id, letter.best[0]), Is.EqualTo(Judgment.Super),
+                        $"Day {day} reply {letter.id}");
+                }
+                Assert.That(run.Complete, Is.True, $"Day {day} complete");
+
+                int unlocked = stage.faces.Count(f => !f.emoji && run.Available(f));
+                Assert.That(unlocked, Is.EqualTo(expectedTotals[day - 1]), $"Day {day} cumulative kaomoji");
+
+                // Verify save/load round-trip on day 6
+                if (day == 6)
+                {
+                    var encoded = SaveService.Encode(new GameSession(run, new ReaderNavigation(stage.letters[0])));
+                    Assert.That(SaveService.TryDecode(encoded, stage, out var restored, previous), Is.True);
+                    Assert.That(restored.Run.Complete, Is.True);
+                    Assert.That(restored.Run.Followers, Is.EqualTo(run.Followers));
+                }
+                previous = run;
+            }
+        }
     }
 }

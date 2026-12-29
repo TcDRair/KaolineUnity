@@ -1,0 +1,189 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f975d66cae88cc545ab8278e1e36d7c3, type: 3}
+  m_Name: Stage06
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.StageAsset
+  cuts: []
+  stage:
+    id: villain-parfait
+    title: "\uC545\uC5ED \uCEE8\uC149 \uD30C\uB974\uD398"
+    version: 1
+    theme: twitter
+    account: 
+    avatar: 
+    uploadTime: 10:35
+    rules: pilot-v1
+    order: 6
+    day: 6
+    commentCount: 3
+    rewards:
+      upload:
+        followers: 40
+        suspicion: 0
+      superReply:
+        followers: 15
+        suspicion: -5
+      goodReply:
+        followers: 5
+        suspicion: 0
+      wrongReply:
+        followers: 0
+        suspicion: 10
+      bonus: 20
+    posts: []
+    letters:
+    - writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+      id: L60
+      time: 19:10
+      author: 
+      avatar: 
+      link: V3
+      body: "(###) !!!!!!!!!!!!!!!!!\u2026 \u2020(###)\u2020"
+      words: S06_L1
+      media: 
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - ADORING
+      - CHEER
+      - VILLAIN
+      - THUMBS
+      good:
+      - HAPPY
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    - writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
+      id: L61
+      time: 19:19
+      author: 
+      avatar: 
+      link: V1
+      body: "(###)???? \u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063"
+      words: S06_L2
+      media: 
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - ADORING
+      - CHEER
+      - VILLAIN
+      - THUMBS
+      good:
+      - HAPPY
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    - writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+      id: L62
+      time: 19:28
+      author: 
+      avatar: 
+      link: V2
+      body: "(###) \U0001FA77\U0001FA77 \U0001F624\U0001F624\U0001F624"
+      words: S06_L3
+      media: 
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - SIGH
+      - FURY
+      good:
+      - SWEAT
+      - RAGE
+      - SOB
+      - TEAR
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    trend:
+      title: "\uBCF4\uB77C \uD1A4 \uC545\uC5ED \uCEE8\uC149 \uD30C\uB974\uD398"
+      response: "(###) (\u25D5\u1D17\u25D5)\u03C8\u2661\u2606"
+      responseWords: S06_Resp
+      resultMedia: S06_Result
+      slots: 0100000002000000i
+      clueIds:
+      - s06_parfait
+      - V3-text-0-6
+      alternatives:
+      - required:
+        - pieceIds:
+          - s06_villain
+        - pieceIds:
+          - V1-text-0-6
+          - V1-text-0-8
+          - V1-text-0-10
+      accepted:
+      - VILLAIN
+    conspiracy:
+      title: 
+      response: 
+      responseWords: 
+      resultMedia: 
+      slots: 
+      clueIds: []
+      alternatives: []
+      accepted: []
+    overrideSpecialRewards: 0
+    specialRewards:
+      trendUpload:
+        followers: 40
+        suspicion: -20
+      conspiracyUpload:
+        followers: 100
+        suspicion: 20
+      wrongReply:
+        followers: 17
+        suspicion: 10
+      bonus: 20
+    faces: []
+  media:
+  - key: S06_Result
+    image: {fileID: 2800000, guid: 5544b5fdfd9333742b37ccefae5e8577, type: 3}
+  sharedContent: 1
+  player: {fileID: 11400000, guid: 13ec4f563757f064aa66617d3c122ebb, type: 2}
+  posts:
+  - {fileID: 11400000, guid: a28e029e22c6497459e7606143475953, type: 2}
+  - {fileID: 11400000, guid: ecdbc4ac02911014181f8fdfd23eadfa, type: 2}
+  - {fileID: 11400000, guid: 7a30478e2438d2d4da465444ae240ffd, type: 2}
+  symbols: {fileID: 11400000, guid: 1c67ffe99cc4e754d819cc1d4b8fe658, type: 2}
+  disabledFaces: []

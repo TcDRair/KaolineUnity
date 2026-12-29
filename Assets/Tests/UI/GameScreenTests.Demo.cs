@@ -625,14 +625,14 @@ namespace Kaoline.Tests
                 yield return Frame("AfterTear");
                 Press("summary-next");
                 yield return Frame("Calendar");
-                Assert.That(root.Q("day-3"), Is.Null);
+                Assert.That(root.Q("day-3"), Is.Not.Null);
                 Press("day-1");
                 Assert.That(root.Q("play-day").enabledSelf, Is.False);
                 Assert.That(root.Q("day-1").Q(className: "art-DateCircle"), Is.Not.Null);
                 Assert.That(root.Query(className: "day-thumb").ToList().Count, Is.EqualTo(2));
                 Assert.That(root.Q(className: "day-art"), Is.Not.Null);
                 Assert.That(SaveService.TryReadCalendar(catalog, out var days, out var current), Is.True);
-                Assert.That(current, Is.Null);
+                Assert.That(current?.Run.Stage.day, Is.EqualTo(3));
                 Assert.That(days.Count, Is.EqualTo(2));
                 Assert.That(days[1].ReplyOrder.All(id => days[1].Result(id).grade == Judgment.Super), Is.True);
             }

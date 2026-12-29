@@ -13,14 +13,23 @@ namespace Kaoline
         internal const string FullscreenKey = "Kaoline.fullscreen";
         internal const string SlotTypeHintKey = "Kaoline.enforceSlotTypeHint";
         internal static bool EnforceSlotTypeHint => PlayerPrefs.GetInt(SlotTypeHintKey, 1) == 1;
+        internal const string DebugSourceOverlayKey = "Kaoline.debugSourceOverlay";
+        internal static bool DebugSourceOverlay => PlayerPrefs.GetInt(DebugSourceOverlayKey, 0) == 1;
 
         internal static event Action<float> MusicChanged;
         internal static event Action<bool> SlotTypeHintChanged;
+        internal static event Action<bool> DebugSourceOverlayChanged;
 
         internal static void SetEnforceSlotTypeHint(bool enabled)
         {
             PlayerPrefs.SetInt(SlotTypeHintKey, enabled ? 1 : 0);
             SlotTypeHintChanged?.Invoke(enabled);
+        }
+
+        internal static void SetDebugSourceOverlay(bool enabled)
+        {
+            PlayerPrefs.SetInt(DebugSourceOverlayKey, enabled ? 1 : 0);
+            DebugSourceOverlayChanged?.Invoke(enabled);
         }
 
 #if UNITY_STANDALONE && !UNITY_EDITOR

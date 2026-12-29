@@ -1,0 +1,173 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage06_P1
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: 4df552898183dd44293765cbcec5cf58, type: 2}
+    id: V1
+    time: 09:11
+    author: 
+    avatar: 
+    link: 
+    body: "(###) \U0001F368\U0001F368\U0001F368 \uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E #(\uD574\uC2DC\uD0DC\uADF8)"
+    words: S06_P1
+    media: 
+    reveals: []
+    polygon:
+    - 0.16
+    - 0.18
+    - 0.84
+    - 0.18
+    - 0.84
+    - 0.8
+    - 0.16
+    - 0.8
+    reply: 0
+    likes: 510
+    displayCommentCount: 0
+    crowdedComments: 0
+    clues:
+    - id: V1-text-0-6
+      media: 
+      words: Emoji_IceCream
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\U0001F368"
+      polygon: []
+    - id: V1-text-0-8
+      media: 
+      words: Emoji_IceCream
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 1
+      tokenText: "\U0001F368"
+      polygon: []
+    - id: V1-text-0-10
+      media: 
+      words: Emoji_IceCream
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 2
+      tokenText: "\U0001F368"
+      polygon: []
+    - id: V1-text-0-13
+      media: 
+      words: DemoMAGIC
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+      polygon: []
+    - id: V1-text-0-32
+      media: 
+      words: Hashtag_Magic
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "#(\uD574\uC2DC\uD0DC\uADF8)"
+      polygon: []
+    - id: V1-text-1-6
+      media: 
+      words: DemoADORING
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\u02F6\u2661\u203F\u2661\u02F6)"
+      polygon: []
+    - id: V1-text-2-0
+      media: 
+      words: DemoDASH
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063"
+      polygon: []
+    - id: V1-text-3-6
+      media: 
+      words: Emoji_PurpleHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 0
+      tokenText: "\U0001F49C"
+      polygon: []
+    - id: V1-text-3-8
+      media: 
+      words: Emoji_PurpleHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 1
+      tokenText: "\U0001F49C"
+      polygon: []
+    - id: V1-text-3-12
+      media: 
+      words: Emoji_Huff
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 0
+      tokenText: "\U0001F624"
+      polygon: []
+    - id: V1-text-3-14
+      media: 
+      words: Emoji_Huff
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 1
+      tokenText: "\U0001F624"
+      polygon: []
+    - id: V1-text-3-16
+      media: 
+      words: Emoji_Huff
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 2
+      tokenText: "\U0001F624"
+      polygon: []
+    comments:
+    - body: "(###) (\u02F6\u2661\u203F\u2661\u02F6)"
+      words: DemoL20
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+    - body: "\u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063 (###)!!!"
+      words: S06_P1_C2
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+    - body: "(###) \U0001F49C\U0001F49C? \U0001F624\U0001F624\U0001F624"
+      words: S06_P1_C3
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+  media: []

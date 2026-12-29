@@ -1,0 +1,189 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f975d66cae88cc545ab8278e1e36d7c3, type: 3}
+  m_Name: Stage03
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.StageAsset
+  cuts: []
+  stage:
+    id: magic-premiere
+    title: "\uB9C8\uBC95\uC18C\uB140 \uC560\uB2C8 \uCCAB \uBC29\uC601"
+    version: 1
+    theme: twitter
+    account: 
+    avatar: 
+    uploadTime: 10:35
+    rules: pilot-v1
+    order: 3
+    day: 3
+    commentCount: 3
+    rewards:
+      upload:
+        followers: 40
+        suspicion: 0
+      superReply:
+        followers: 15
+        suspicion: -5
+      goodReply:
+        followers: 5
+        suspicion: 0
+      wrongReply:
+        followers: 0
+        suspicion: 10
+      bonus: 20
+    posts: []
+    letters:
+    - writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+      id: L30
+      time: 19:10
+      author: 
+      avatar: 
+      link: M1
+      body: "(###)!!! ( \u2267\u15DC\u2266)"
+      words: S03_L1
+      media: 
+      reveals:
+      - CHEER
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - MAGIC
+      good:
+      - SPARK
+      - HAPPY
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    - writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
+      id: L31
+      time: 19:18
+      author: 
+      avatar: 
+      link: M2
+      body: "(###) \U0001F457\U0001F60F\U0001F60F\U0001F975\U0001F975\U0001F457"
+      words: S03_L2
+      media: 
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - SWEAT
+      good:
+      - RAGE
+      - GASP
+      - SHOCK
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    - writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+      id: L32
+      time: 19:26
+      author: 
+      avatar: 
+      link: M3
+      body: "(###) \U0001FA77\U0001FA77\U0001FA77"
+      words: S03_L3
+      media: S03_Night3
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - ADORING
+      - CHEER
+      good:
+      - HAPPY
+      - MAGIC
+      - SPARK
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    trend:
+      title: "\uB9C8\uBC95\uC18C\uB140 \uCCAB \uD654 \uC2DC\uCCAD \uC778\uC99D"
+      response: "(###) \uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+      responseWords: S03_Resp
+      resultMedia: S03_Result
+      slots: 02000000i
+      clueIds:
+      - M1-text-0-25
+      alternatives:
+      - required:
+        - pieceIds:
+          - M1-text-0-25
+          - M3-text-0-6
+      - required:
+        - pieceIds:
+          - M1-text-0-6
+          - M1-text-2-0
+          - M2-text-0-0
+      accepted:
+      - MAGIC
+    conspiracy:
+      title: 
+      response: 
+      responseWords: 
+      resultMedia: 
+      slots: 
+      clueIds: []
+      alternatives: []
+      accepted: []
+    overrideSpecialRewards: 0
+    specialRewards:
+      trendUpload:
+        followers: 40
+        suspicion: -20
+      conspiracyUpload:
+        followers: 100
+        suspicion: 20
+      wrongReply:
+        followers: 17
+        suspicion: 10
+      bonus: 20
+    faces: []
+  media:
+  - key: S03_Result
+    image: {fileID: 2800000, guid: bf174ff3d18c0da4097f62b654eb973b, type: 3}
+  - key: S03_Night3
+    image: {fileID: 2800000, guid: 08e8d086d30b1d04caab6b0f1adec2ab, type: 3}
+  sharedContent: 1
+  player: {fileID: 11400000, guid: 13ec4f563757f064aa66617d3c122ebb, type: 2}
+  posts:
+  - {fileID: 11400000, guid: a1b889109db469d4bae4569450f83de3, type: 2}
+  - {fileID: 11400000, guid: 9ed8cf49d6bc595498b57490b0e0b709, type: 2}
+  - {fileID: 11400000, guid: fdba591a67655e940a9a4b5634b2df18, type: 2}
+  symbols: {fileID: 11400000, guid: 1c67ffe99cc4e754d819cc1d4b8fe658, type: 2}
+  disabledFaces: []

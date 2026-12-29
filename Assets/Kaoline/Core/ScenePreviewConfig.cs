@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace Kaoline
@@ -37,6 +38,12 @@ namespace Kaoline
                 stage.theme = "layout-test";
             }
             var run = new StageRun(stage, null, preview: this);
+            foreach (var earlier in catalog.Stages)
+            {
+                if (earlier.day >= stage.day) continue;
+                foreach (var msg in earlier.posts.Cast<Message>().Concat(earlier.letters))
+                    run.Witness(msg);
+            }
             var reader = new ReaderNavigation(stage.letters[0]);
             if (screen == StartScreen.Night)
             {

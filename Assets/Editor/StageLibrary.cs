@@ -178,7 +178,9 @@ internal static class StageLibrary
     {
         var original = File.ReadAllBytes(ListPath);
         var stages = StageCatalog.Load().Stages;
-        if (stages.Length != 2) throw new InvalidOperationException("Two-day fixture required");
+        if (stages.Length < 2) throw new InvalidOperationException("At least two-day fixture required");
+        int count = stages.Length;
+        int nextDay = count + 1;
         var prior = StudioPreview.Selected;
         var saved = Registered;
         var draft = Duplicate(saved[1]);
@@ -208,15 +210,15 @@ internal static class StageLibrary
             EditorUtility.SetDirty(draft);
             AssetDatabase.SaveAssetIfDirty(draft);
             var sample = new ScenePreviewConfig { draft = draft, screen = ScenePreviewConfig.StartScreen.Day };
-            if (sample.Start(StageCatalog.Load()).Run.Stage.day != 3) throw new Exception("Draft preview");
+            if (sample.Start(StageCatalog.Load()).Run.Stage.day != nextDay) throw new Exception("Draft preview");
             ChangeRegistration(draft,true);
-            var registered = StageCatalog.Load().OnDay(3);
+            var registered = StageCatalog.Load().OnDay(nextDay);
             if (registered.id != draft.stage.id ||
                 registered.posts[0].comments[0].words != stages[1].posts[1].comments[0].words ||
                 registered.FindPiece(registered.trend.clueIds[0]).media != stages[1].posts[1].clues[0].media)
                 throw new Exception("Registration");
             ChangeRegistration(draft,false);
-            if (StageCatalog.Load().Stages.Length != 2) throw new Exception("Restore");
+            if (StageCatalog.Load().Stages.Length != count) throw new Exception("Restore");
             Debug.Log("Stage roundtrip PASS");
         }
         finally

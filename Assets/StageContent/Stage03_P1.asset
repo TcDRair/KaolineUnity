@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage03_P1
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: 4df552898183dd44293765cbcec5cf58, type: 2}
+    id: M1
+    time: 09:10
+    author: 
+    avatar: 
+    link: 
+    body: "(###) \uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E #(\uD574\uC2DC\uD0DC\uADF8)"
+    words: S03_P1
+    media: 
+    reveals:
+    - MAGIC
+    polygon:
+    - 0.16
+    - 0.18
+    - 0.84
+    - 0.18
+    - 0.84
+    - 0.8
+    - 0.16
+    - 0.8
+    reply: 0
+    likes: 320
+    displayCommentCount: 0
+    crowdedComments: 0
+    clues:
+    - id: M1-text-0-6
+      media: 
+      words: DemoMAGIC
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+      polygon: []
+    - id: M1-text-0-25
+      media: 
+      words: Hashtag_Magic
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "#(\uD574\uC2DC\uD0DC\uADF8)"
+      polygon: []
+    - id: M1-text-1-6
+      media: 
+      words: DemoADORING
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\u02F6\u2661\u203F\u2661\u02F6)"
+      polygon: []
+    - id: M1-text-2-0
+      media: 
+      words: DemoMAGIC
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+      polygon: []
+    - id: M1-text-2-19
+      media: 
+      words: Emoji_HeartEyes
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\U0001F60D"
+      polygon: []
+    - id: M1-text-2-21
+      media: 
+      words: Emoji_HeartEyes
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 1
+      tokenText: "\U0001F60D"
+      polygon: []
+    - id: M1-text-2-23
+      media: 
+      words: Emoji_HeartEyes
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 2
+      tokenText: "\U0001F60D"
+      polygon: []
+    comments:
+    - body: "(###) (\u02F6\u2661\u203F\u2661\u02F6)"
+      words: DemoL20
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+    - body: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E \U0001F60D\U0001F60D\U0001F60D"
+      words: S03_P1_C2
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+    - body: (###) !!!!!!!!!!!!!!!!!!!
+      words: S03_P1_C3
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+  media: []

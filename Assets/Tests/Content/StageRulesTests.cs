@@ -11,7 +11,8 @@ namespace Kaoline.Tests
         {
             var catalog = StageCatalog.Load();
             Assert.That(catalog.calendarDays, Is.EqualTo(20));
-            Assert.That(catalog.Stages.Select(stage => stage.id), Is.EqualTo(new[] { "rain-rabbit", "berry-cafe" }));
+            Assert.That(catalog.Stages.Select(stage => stage.id),
+                Is.EqualTo(new[] { "rain-rabbit", "berry-cafe", "magic-premiere", "diy-sticker", "mini-crane", "villain-parfait" }));
             Assert.That(catalog.Default, Is.SameAs(catalog.OnDay(1)));
             Assert.That(catalog.OnDay(1).letters.Length, Is.EqualTo(1));
             Assert.That(catalog.OnDay(2).letters.Length, Is.EqualTo(3));

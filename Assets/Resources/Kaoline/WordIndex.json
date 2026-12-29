@@ -254,6 +254,271 @@
       "key": "Emoji12_Moon",
       "body": "🌙",
       "sha256": "b687769eda8857b2b5fab9d2dbefd385acdee7ede8bc58afd06b11231cdbf30d"
+    },
+    {
+      "key": "Hashtag_Magic",
+      "body": "#(해시태그)",
+      "sha256": "54c9a9c7b3c76a8fe0e08a5901733ac396c66ff3c8f916cd3973f870c1a0dabd"
+    },
+    {
+      "key": "Emoji_HeartEyes",
+      "body": "😍",
+      "sha256": "92bfaa52c9a998c07f1db065bbf217100cab337eec5e5aa20ac530ba3617c53d"
+    },
+    {
+      "key": "Emoji_Dress",
+      "body": "👗",
+      "sha256": "2a6d9af299b6add9ceacefeda49de48d54a4f0a808b76e471bb8e92edf5518c1"
+    },
+    {
+      "key": "Emoji_Smirk",
+      "body": "😏",
+      "sha256": "9bc59c79e46ac2f984cfb7b96daf27c012bc9e0f524a1eebfea168ea77fb4f4b"
+    },
+    {
+      "key": "Emoji_Hot",
+      "body": "🥵",
+      "sha256": "63319d0765da6040485fba5af6c1d8faea561efba981aea6b858e96731ce6b07"
+    },
+    {
+      "key": "Emoji_PinkHeart",
+      "body": "🩷",
+      "sha256": "f449e725b9d6da6b68a341e1929d610385a8aeaf4231b4b0f01f52b938600038"
+    },
+    {
+      "key": "Emoji_MoneyWings",
+      "body": "💸",
+      "sha256": "a8a89ba638284218c0d7bf0571846a4771ce4e4051a52e1943204a9a55cf580d"
+    },
+    {
+      "key": "Emoji_Halo",
+      "body": "😇",
+      "sha256": "c97a9c55db47c01c7a63ef559b60795e0c450ef099c6e0bbf6801e9f75965896"
+    },
+    {
+      "key": "Emoji_RedHeart",
+      "body": "❤️",
+      "sha256": "bc570b4dbf1ac0d28cd45ad620d6be1797d6cc093d280959a62bb7e55505237b"
+    },
+    {
+      "key": "Emoji_IceCream",
+      "body": "🍨",
+      "sha256": "242fa66d569fc306fb7c5ed35ae17f81559957337591afcc46781572956ce022"
+    },
+    {
+      "key": "Emoji_PurpleHeart",
+      "body": "💜",
+      "sha256": "da7c4edc738277201899db57425ba6b63f749fe93365932e7dd4f8e65fb01059"
+    },
+    {
+      "key": "Emoji_Huff",
+      "body": "😤",
+      "sha256": "f4290533013b11f7c85b713e92da9c09ab74c1abe1aa937254b6f554fb7462f8"
+    },
+    {
+      "key": "S03_P1",
+      "body": "(###) ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． #(해시태그)",
+      "sha256": "e7be383c6a95325cce195930c24bf7a1d07b2b87f2fa79f5a5f2d7b3a27fc8d6"
+    },
+    {
+      "key": "S03_P1_C2",
+      "body": "꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． 😍😍😍",
+      "sha256": "13d438da1f76170b881c13de06cf671196eb0fb4b713b77d4550948fb0de7823"
+    },
+    {
+      "key": "S03_P1_C3",
+      "body": "(###) !!!!!!!!!!!!!!!!!!!",
+      "sha256": "0766b808ae484d6a9f3af5e2a427e863383dc750fc54156c60c95ad6c5d6ad91"
+    },
+    {
+      "key": "S03_P2",
+      "body": "꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． (###)!!!!!!",
+      "sha256": "f512345fed55c163d102a39ea33a614b987df9135f5d8ae866d4f424b76d8231"
+    },
+    {
+      "key": "S03_P2_C2",
+      "body": "ε=ε=(っ*´□`)っ ε=ε=(っ*´□`)っ ε=ε=(っ*´□`)っ",
+      "sha256": "624427f7814366766f3c676543017aa129c9a4e22cf08ed0c169433a7e54062f"
+    },
+    {
+      "key": "S03_P3",
+      "body": "(###) #(해시태그)",
+      "sha256": "e6fcfbd1d3bd8317e61d1f9f78c78c556c168cebaf0856e8cc75f6ec43f74eeb"
+    },
+    {
+      "key": "S03_Resp",
+      "body": "(###) ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡．",
+      "sha256": "915405241f187295637cb50c35a647da4d56ab271bfa748c7988635fe4640824"
+    },
+    {
+      "key": "S03_L1",
+      "body": "(###)!!! ( ≧ᗜ≦)",
+      "sha256": "b527bc65d45fd2181eb1433e2d8c74dd2e79a4f8ae04736b569a8f8d5ac9280c"
+    },
+    {
+      "key": "S03_L2",
+      "body": "(###) 👗😏😏🥵🥵👗",
+      "sha256": "ac193e91d1278dbdb7e0d9ce107522ac15ea19f947dc88ab4529d3da060b96cb"
+    },
+    {
+      "key": "S03_L3",
+      "body": "(###) 🩷🩷🩷",
+      "sha256": "ebaa6852d207202d77a9a30a5d75640720161600839032a887cb31bf0e155405"
+    },
+    {
+      "key": "S04_P1",
+      "body": "(###) (୨ˊ ³ `)ᐣ✎ ﹏",
+      "sha256": "202876e38b48e176014aa984af12bf8116bb36f6c739bd5a5ae02f23c316bf70"
+    },
+    {
+      "key": "S04_P1_C1",
+      "body": "(###) ！！(゜ロ゜ノ)ノ ???",
+      "sha256": "f77799c70b182af7cbeb903d6ddd548df4aa5aed469c98faae8a26257f17cdb6"
+    },
+    {
+      "key": "S04_P1_C2",
+      "body": "💸💸😇😇 。・゚ ・(ノД')・゚ ・。",
+      "sha256": "7a1e7860cfb80ab45defd118a2dbff076cea852f7654c97a20c4db53f5da9eb4"
+    },
+    {
+      "key": "S04_P1_C3",
+      "body": "(###)……. ( *´・ω)/(；д； )",
+      "sha256": "bbf9010b641f05c4fcb91fd44383fa10cc2145c26a47ae2840679c256f29e2b9"
+    },
+    {
+      "key": "S04_P2",
+      "body": "(###)!!!!!!!",
+      "sha256": "57b95dde1954fbbd1dc9ef043be0c1c89d7b97eb035ca5b8f447388d50db6d2c"
+    },
+    {
+      "key": "S04_P2_C1",
+      "body": "(###)?",
+      "sha256": "65df26e644e50d25d12d4e209b915a2430307a1d3a2f9a40e57d3958938fe27a"
+    },
+    {
+      "key": "S04_P2_C2",
+      "body": "(###)! ദ്ദി*ˊᗜˋ*)",
+      "sha256": "9278ec79b24caef98231c69b2126b4a667d84f1ddb2716d87f4ed701590f5ab0"
+    },
+    {
+      "key": "S04_P3",
+      "body": "(###)!! (￣д￣)=3",
+      "sha256": "656970a9dbb9da7505d38cbe19343b42e4a540ccf31f2633660576b4995f8016"
+    },
+    {
+      "key": "S04_P3_C3",
+      "body": "(˶♡‿♡˶) (˶♡‿♡˶) (˶♡‿♡˶)",
+      "sha256": "307931bd469565b4266b76f84cbf407e4722ee13a145e2fa056396f58d1f050b"
+    },
+    {
+      "key": "S04_L1",
+      "body": "(°▽°)💡! ❤️❤️❤️",
+      "sha256": "8dc5b9854903103e8cedcd64253a8205a5dfce92f59638abd482a3bdaec8a677"
+    },
+    {
+      "key": "S04_L2",
+      "body": "(###) ദ്ദി*ˊᗜˋ*)",
+      "sha256": "61f410753d6cfff8cd78926fd33eef8e8bc78d9895e404767747e719faa5773b"
+    },
+    {
+      "key": "S04_L3",
+      "body": "(###) (ToT) 。・゚ ・(ノД')・゚ ・。",
+      "sha256": "beb2a6290edf8675324da33f7eab177976a7697cb56bad26c51134b5caa44f7b"
+    },
+    {
+      "key": "S05_P1_C1",
+      "body": "(###)!! (^o^)",
+      "sha256": "05f5075df9ad4076e7e47ba5d00dad33e4676e5fbdb3830d772cf0599d28ecb1"
+    },
+    {
+      "key": "S05_P2",
+      "body": "(###) (˶♡‿♡˶) (###) (￣д￣)=3",
+      "sha256": "b53c6de8870c3e63bdedc7c9c430f7c7db57038fc0bd56cbd8e5abe0057a72cf"
+    },
+    {
+      "key": "S05_P2_C1",
+      "body": "(###)?!?!?! ﾟ ﾟ ( Д  )",
+      "sha256": "cabb7b6cb9cda2228ec2260c1666801829fd79907514acbeaf37ca59a203a2f0"
+    },
+    {
+      "key": "S05_P3",
+      "body": "(###)!!!!! ⁽⁽(૭ꐦ •̀Д•́ )૭*⁾⁾",
+      "sha256": "10096377d9ca3d54a67932564203ddb2a0713b5e06615738bbca442b1455541c"
+    },
+    {
+      "key": "S05_P3_C1",
+      "body": "(###) ( *´・ω)/(；д； )",
+      "sha256": "bab4d29f62d54af5da37814ec9c500ca13f04beeaf40b2743e29ffdb9fea23ae"
+    },
+    {
+      "key": "S05_L1",
+      "body": "(###) ε=ε=(っ*´□`)っ",
+      "sha256": "20f5b74c9485c68c407149bfde716cefb21790940a676a64fc773f26145c4b84"
+    },
+    {
+      "key": "S05_L2",
+      "body": "(###) (^^;",
+      "sha256": "c2db55b80e24d9db21edcddb63485ef853cf6008d8eb68ab4eb4bbcf00a1d69b"
+    },
+    {
+      "key": "S06_P1",
+      "body": "(###) 🍨🍨🍨 ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． #(해시태그)",
+      "sha256": "72c05f3b2320ad0aced6c5dc019b649d37978bbb5b2227ffd65d170f1586b214"
+    },
+    {
+      "key": "S06_P1_C2",
+      "body": "ε=ε=(っ*´□`)っ (###)!!!",
+      "sha256": "8e3b3296cb34411333584adb6d31048804fdaff179989b9e5fe1a274e39f20aa"
+    },
+    {
+      "key": "S06_P1_C3",
+      "body": "(###) 💜💜? 😤😤😤",
+      "sha256": "d004a170e6a557271b54118a8417a0b21e81d4f930c0e646aa3c4edddce9a09e"
+    },
+    {
+      "key": "S06_P2",
+      "body": "(###) 🩷🩷🩷 ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡．",
+      "sha256": "72fd80954927cef1646d72ceea37f8b593a4985e79002dd960ecfc87974747b1"
+    },
+    {
+      "key": "S06_P2_C1",
+      "body": "(###) ( ˃ ̵ ᗜ˂̵ )ペロ",
+      "sha256": "1006d07e0cdef04396013acdc3422e5c494736476575bab00591749c08afe3a1"
+    },
+    {
+      "key": "S06_P2_C2",
+      "body": "(###) 💜💜 (ToT)",
+      "sha256": "d44a4e75f804936755e3b0d74406ceae406909bdf9641822e893be56081d32f1"
+    },
+    {
+      "key": "S06_P2_C3",
+      "body": "(###)!!! 。・゚ ・(ノД')・゚ ・。",
+      "sha256": "0c15014bc847ad8d76ea5e88130af721f981e43053df1469135324a9a97884ee"
+    },
+    {
+      "key": "S06_P3",
+      "body": "(###) (◕ᴗ◕)ψ♡☆ #(해시태그)",
+      "sha256": "8e92d6c493f9a240e1be631359962f671f63f6acf29aa180aea67da33968a609"
+    },
+    {
+      "key": "S06_Resp",
+      "body": "(###) (◕ᴗ◕)ψ♡☆",
+      "sha256": "cb8a9dd198990012314f654893515408918ec829738b6fd67ce2c66c5e718f55"
+    },
+    {
+      "key": "S06_L1",
+      "body": "(###) !!!!!!!!!!!!!!!!!… †(###)†",
+      "sha256": "fca0721fc413f5c96b06ffd767fac94d3dc045434909bf502e4850a8af47bb37"
+    },
+    {
+      "key": "S06_L2",
+      "body": "(###)???? ε=ε=(っ*´□`)っ",
+      "sha256": "0b4304bc0497a27d478ce9f80f8e75388c9c1701145430ab70caba5414e1efa4"
+    },
+    {
+      "key": "S06_L3",
+      "body": "(###) 🩷🩷 😤😤😤",
+      "sha256": "f6dab7c06932d19540bf61acbc5eba717332cd7948eadd6966a1e83602f455b4"
     }
   ]
 }

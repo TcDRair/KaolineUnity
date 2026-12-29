@@ -1,0 +1,181 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f975d66cae88cc545ab8278e1e36d7c3, type: 3}
+  m_Name: Stage04
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.StageAsset
+  cuts: []
+  stage:
+    id: diy-sticker
+    title: "\uD558\uC580 \uACAC\uCD9C\uC9C0 DIY \uC2A4\uD2F0\uCEE4"
+    version: 1
+    theme: twitter
+    account: 
+    avatar: 
+    uploadTime: 10:35
+    rules: pilot-v1
+    order: 4
+    day: 4
+    commentCount: 3
+    rewards:
+      upload:
+        followers: 40
+        suspicion: 0
+      superReply:
+        followers: 15
+        suspicion: -5
+      goodReply:
+        followers: 5
+        suspicion: 0
+      wrongReply:
+        followers: 0
+        suspicion: 10
+      bonus: 20
+    posts: []
+    letters:
+    - writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
+      id: L40
+      time: 19:10
+      author: 
+      avatar: 
+      link: D1
+      body: "(\xB0\u25BD\xB0)\U0001F4A1! \u2764\uFE0F\u2764\uFE0F\u2764\uFE0F"
+      words: S04_L1
+      media: 
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - CHEER
+      good:
+      - SPARK
+      - THUMBS
+      - HAPPY
+      - ADORING
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    - writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+      id: L41
+      time: 19:19
+      author: 
+      avatar: 
+      link: D2
+      body: "(###) \u0D26\u0D4D\u0D26\u0D3F*\u02CA\u15DC\u02CB*)"
+      words: S04_L2
+      media: S04_Night2
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - ADORING
+      - THUMBS
+      - DASH
+      good:
+      - HAPPY
+      - CHEER
+      - JOY
+      - SPARK
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    - writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+      id: L42
+      time: 19:27
+      author: 
+      avatar: 
+      link: D3
+      body: "(###) (ToT) \u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
+      words: S04_L3
+      media: 
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - PAT
+      good: []
+      superReaction:
+        text: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        desktopText: "\uC644\uC804 \uD1B5\uD588\uC5B4\uC694!"
+        media: 
+      goodReaction:
+        text: "\uACE0\uB9C8\uC6CC\uC694!"
+        desktopText: "\uACE0\uB9C8\uC6CC\uC694!"
+        media: 
+      wrongReaction:
+        text: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        desktopText: "\uC870\uAE08 \uC544\uC26C\uC6CC\uC694\u2026"
+        media: 
+    trend:
+      title: "\uD558\uC580 \uACAC\uCD9C\uC9C0 \uC9C1\uC811 \uADF8\uB9B0 \uC2A4\uD2F0\uCEE4"
+      response: "(###) (\u0B68\u02CA \xB3 `)\u1423\u270E \uFE4F"
+      responseWords: S04_P1
+      resultMedia: S04_Result
+      slots: 0100000001000000i
+      clueIds:
+      - s04_blanklabel
+      - s04_redrawn
+      alternatives: []
+      accepted:
+      - WRITE
+    conspiracy:
+      title: 
+      response: 
+      responseWords: 
+      resultMedia: 
+      slots: 
+      clueIds: []
+      alternatives: []
+      accepted: []
+    overrideSpecialRewards: 0
+    specialRewards:
+      trendUpload:
+        followers: 40
+        suspicion: -20
+      conspiracyUpload:
+        followers: 100
+        suspicion: 20
+      wrongReply:
+        followers: 17
+        suspicion: 10
+      bonus: 20
+    faces: []
+  media:
+  - key: S04_Result
+    image: {fileID: 2800000, guid: 94b47e731ff7b0c478bbe09fb4fab4a8, type: 3}
+  - key: S04_Night2
+    image: {fileID: 2800000, guid: f5df7ad57a7ce8441bd022138a614b55, type: 3}
+  sharedContent: 1
+  player: {fileID: 11400000, guid: 13ec4f563757f064aa66617d3c122ebb, type: 2}
+  posts:
+  - {fileID: 11400000, guid: 5cd6b764e1097b546b6e5bcc200f61f2, type: 2}
+  - {fileID: 11400000, guid: e88e31f2ee5d98a45a255f4008503faf, type: 2}
+  - {fileID: 11400000, guid: 9c12d73ed427cbf4e88dbf26c492c462, type: 2}
+  symbols: {fileID: 11400000, guid: 1c67ffe99cc4e754d819cc1d4b8fe658, type: 2}
+  disabledFaces: []

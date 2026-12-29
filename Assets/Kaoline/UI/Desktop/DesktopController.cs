@@ -47,8 +47,27 @@ namespace Kaoline
                 run.SetEnforceSlotTypeHint(enabled);
                 if (run.CanConnect && timeline?.Panel != null) RefreshFeed(nav?.Post);
             }
-            root.RegisterCallback<AttachToPanelEvent>(_ => SettingsView.SlotTypeHintChanged += OnSlotTypeHintChanged);
-            root.RegisterCallback<DetachFromPanelEvent>(_ => SettingsView.SlotTypeHintChanged -= OnSlotTypeHintChanged);
+            void OnSourceOverlayChanged(bool enabled) => ResourceSourceOverlay.Refresh(root, enabled);
+            void OnKeyDown(KeyDownEvent evt)
+            {
+                if (evt.keyCode == KeyCode.F8)
+                {
+                    SettingsView.SetDebugSourceOverlay(!SettingsView.DebugSourceOverlay);
+                    evt.StopPropagation();
+                }
+            }
+            root.RegisterCallback<AttachToPanelEvent>(_ =>
+            {
+                SettingsView.SlotTypeHintChanged += OnSlotTypeHintChanged;
+                SettingsView.DebugSourceOverlayChanged += OnSourceOverlayChanged;
+                root.panel?.visualTree.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+            });
+            root.RegisterCallback<DetachFromPanelEvent>(_ =>
+            {
+                SettingsView.SlotTypeHintChanged -= OnSlotTypeHintChanged;
+                SettingsView.DebugSourceOverlayChanged -= OnSourceOverlayChanged;
+                root.panel?.visualTree.UnregisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+            });
             screen.Add(root);
             if (preview == null) DesktopTitle();
             else Play(preview);

@@ -1,0 +1,158 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage04_P1
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+    id: D1
+    time: 09:12
+    author: 
+    avatar: 
+    link: 
+    body: "(###) (\u0B68\u02CA \xB3 `)\u1423\u270E \uFE4F"
+    words: S04_P1
+    media: 
+    reveals:
+    - WRITE
+    - PAT
+    polygon:
+    - 0.16
+    - 0.18
+    - 0.84
+    - 0.18
+    - 0.84
+    - 0.8
+    - 0.16
+    - 0.8
+    reply: 0
+    likes: 205
+    displayCommentCount: 0
+    crowdedComments: 0
+    clues:
+    - id: s04_diary
+      media: S04_Diary
+      words: 
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText: 
+      polygon:
+      - 0.16
+      - 0.18
+      - 0.84
+      - 0.18
+      - 0.84
+      - 0.8
+      - 0.16
+      - 0.8
+    - id: D1-text-0-6
+      media: 
+      words: DemoWRITE
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\u0B68\u02CA \xB3 `)\u1423\u270E \uFE4F"
+      polygon: []
+    - id: D1-text-1-6
+      media: 
+      words: DemoSHOCK
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE"
+      polygon: []
+    - id: D1-text-2-0
+      media: 
+      words: Emoji_MoneyWings
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\U0001F4B8"
+      polygon: []
+    - id: D1-text-2-2
+      media: 
+      words: Emoji_MoneyWings
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 1
+      tokenText: "\U0001F4B8"
+      polygon: []
+    - id: D1-text-2-4
+      media: 
+      words: Emoji_Halo
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\U0001F607"
+      polygon: []
+    - id: D1-text-2-6
+      media: 
+      words: Emoji_Halo
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 1
+      tokenText: "\U0001F607"
+      polygon: []
+    - id: D1-text-2-9
+      media: 
+      words: DemoSOB
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
+      polygon: []
+    - id: D1-text-3-9
+      media: 
+      words: DemoPAT
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 0
+      tokenText: "( *\xB4\u30FB\u03C9)/(\uFF1B\u0434\uFF1B )"
+      polygon: []
+    comments:
+    - body: "(###) \uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE ???"
+      words: S04_P1_C1
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+    - body: "\U0001F4B8\U0001F4B8\U0001F607\U0001F607 \u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
+      words: S04_P1_C2
+      depth: 1
+      sameAsAuthor: 1
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+    - body: "(###)\u2026\u2026. ( *\xB4\u30FB\u03C9)/(\uFF1B\u0434\uFF1B )"
+      words: S04_P1_C3
+      depth: 2
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+  media:
+  - key: S04_Diary
+    image: {fileID: 2800000, guid: 04aed83af02ef9d499a36f8cce89119c, type: 3}

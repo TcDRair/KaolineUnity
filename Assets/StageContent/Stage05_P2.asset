@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage05_P2
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+    id: C2
+    time: 09:33
+    author: 
+    avatar: 
+    link: 
+    body: "(###) (\u02F6\u2661\u203F\u2661\u02F6) (###) (\uFFE3\u0434\uFFE3)=3"
+    words: S05_P2
+    media: 
+    reveals: []
+    polygon:
+    - 0.16
+    - 0.18
+    - 0.84
+    - 0.18
+    - 0.84
+    - 0.8
+    - 0.16
+    - 0.8
+    reply: 0
+    likes: 194
+    displayCommentCount: 0
+    crowdedComments: 0
+    clues:
+    - id: s05_tinydolls
+      media: S05_TinyDolls
+      words: 
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText: 
+      polygon:
+      - 0.16
+      - 0.18
+      - 0.84
+      - 0.18
+      - 0.84
+      - 0.8
+      - 0.16
+      - 0.8
+    - id: C2-text-0-6
+      media: 
+      words: DemoADORING
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\u02F6\u2661\u203F\u2661\u02F6)"
+      polygon: []
+    - id: C2-text-0-20
+      media: 
+      words: DemoSIGH
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\uFFE3\u0434\uFFE3)=3"
+      polygon: []
+    - id: C2-text-1-12
+      media: 
+      words: DemoGASP
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\uFF9F \uFF9F ( \u0414  )"
+      polygon: []
+    comments:
+    - body: "(###)?!?!?! \uFF9F \uFF9F ( \u0414  )"
+      words: S05_P2_C1
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author: 
+      avatar: 
+      media: 
+  media:
+  - key: S05_TinyDolls
+    image: {fileID: 2800000, guid: 025b553573f27714d995a516c06c5356, type: 3}

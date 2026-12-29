@@ -2,13 +2,11 @@
 
 낮에는 피드에서 오늘의 트렌드를 찾아 게시물을 만들고, 밤에는 카오모지로 팬들에게 답장합니다. 사진 속 작은 물건부터 댓글 끝의 기호까지, 무엇을 오릴지 골라 보세요.
 
-**[브라우저에서 플레이](https://tcdrair.github.io/KaolineUnity/)** · [공개 빌드 다운로드](https://github.com/TcDRair/KaolineUnity/releases/latest) · [P3 R12 패치노트](Docs/R12/ReleaseNotes.md)
+**[브라우저에서 플레이](https://tcdrair.github.io/KaolineUnity/)** · [공개 빌드 다운로드](https://github.com/TcDRair/KaolineUnity/releases/latest)
 
 ## 가위를 누르고, 원하는 조각을 오리세요
 
 ![첫날 피드에서 가위를 켜고 구름 조각을 선택하면 절취선을 따라 오려져 스크랩 창에 붙는 과정](Docs/R12/Scrap.gif)
-
-**P3 R12에서 3~6일차를 추가했습니다.** 첫날부터 여섯째 날까지 이어서 플레이할 수 있습니다. 달력의 나머지 날짜는 아직 열리지 않습니다.
 
 | 3일차 낮 · 해시태그도 단서가 됩니다 | 5일차 밤 · 사진이 달린 댓글에 답장합니다 |
 |---|---|
@@ -25,11 +23,14 @@
 
 Windows에서는 ZIP을 **모두 압축 해제**한 뒤 `Kaoline.exe`를 실행하세요. 브라우저와 Windows의 저장 기록은 서로 공유되지 않습니다. 이전 푸딩 파일럿의 저장 기록은 호환되지 않습니다.
 
-## 개발 화면 · 리소스 라벨
+<details>
+<summary>P3 R12 변경 내역</summary>
+
+3~6일차를 추가했습니다. 게시물과 댓글에서 사진과 기호를 개별로 스크랩할 수 있습니다. 카오모지 발견 알림과 미발견 표시, 밤 답장의 사진 확대와 인용을 추가했습니다. [GitHub Pages 검토본](https://tcdrair.github.io/KaolineUnity/r12/)과 Windows 배포본에서 **F9**로 디버그 창을 열고 닫습니다. **F8**로 리소스 라벨을 켜거나 끕니다. 창에서 샘플·시안·시안(UI)·정식을 각각 표시하거나 숨길 수 있습니다. [패치노트](Docs/R12/ReleaseNotes.md)
 
 [![피드 위에 샘플과 시안(UI) 라벨이 보이고 오른쪽에 분류별 표시 설정이 열린 화면](Docs/R12/DebugLabels.png)](Docs/R12/DebugLabels.png)
 
-Unity 에디터와 개발 빌드에서 **F8**로 라벨을 켜고 끕니다. **F9**로 디버그 창을 열면 샘플·시안·시안(UI)·정식을 각각 필터링할 수 있습니다. 일반 배포본에는 이 창과 라벨이 표시되지 않습니다.
+</details>
 
 ## 개발과 콘텐츠 제작
 

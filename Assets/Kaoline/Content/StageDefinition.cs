@@ -106,6 +106,8 @@ namespace Kaoline
         [NonSerialized] public CuttableScrap cut;
         public bool reply;
         public int likes;
+        public int displayCommentCount;
+        public bool crowdedComments;
         public Clue[] clues;
         public FeedComment[] comments;
         public int PieceCount => clues?.Length > 0 ? clues.Length : 1;
@@ -116,10 +118,15 @@ namespace Kaoline
     public sealed class FeedComment
     {
         public string body, words;
+        public int depth;
+        public bool sameAsAuthor;
+        public Author writer;
+        public string author, avatar;
+        public string media;
     }
 
     public enum ScrapKind { Any, Image, Text }
-    public enum ClueAnchor { Auto, Photo, Body, Comment }
+    public enum ClueAnchor { Auto, Photo, Body, Comment, CommentPhoto }
 
     [Serializable]
     public sealed class Clue
@@ -140,7 +147,10 @@ namespace Kaoline
         internal ScrapPiece(Post post, Clue clue) { this.post = post; this.clue = clue; }
         public string id => clue?.id ?? post.id;
         public ScrapKind Kind => clue?.kind ?? (post.cut?.usePhoto == true ? ScrapKind.Image : ScrapKind.Text);
-        public string media => clue?.media ?? post.media;
+        public string media => !string.IsNullOrEmpty(clue?.media) ? clue.media
+            : clue?.anchor == ClueAnchor.CommentPhoto && post.comments != null &&
+              clue.commentIndex >= 0 && clue.commentIndex < post.comments.Length
+                ? post.comments[clue.commentIndex].media : post.media;
         public string words => clue?.words ?? post.words;
         public float[] Polygon => clue?.polygon ?? post.polygon;
         public CuttableScrap cut => clue?.cut ?? post.cut;

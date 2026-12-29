@@ -121,17 +121,22 @@ namespace Kaoline
                             () => openPost(source), "quote", "source-" + item.id));
                     }
                     var links = row.Q("links");
-                    if (desktop) AddReactions(links, item.likes, CommentCount(run.Stage, item));
+                    if (desktop)
+                    {
+                        int commentCount = item.displayCommentCount > 0 ? item.displayCommentCount : CommentCount(run.Stage, item);
+                        string commentLabel = item.crowdedComments && commentCount >= 999 ? "999+" : commentCount.ToString();
+                        AddReactions(links, item.likes, commentLabel);
+                    }
                     else links.Add(Text("좋아요 " + item.likes, "meta"));
                     if (!desktop) links.Add(Control("상세 보기", () => openPost(item), "post-link", "detail-" + item.id));
-                    if (desktop && (item.clues?.Length > 0 || run.CanConnect))
+                    if (desktop && (item.clues?.Length > 0 || item.comments?.Length > 0 || item.crowdedComments || run.CanConnect))
                     {
                         var content = row;
                         row = Box("scrap-post");
                         row.name = content.name;
                         content.name = null;
                         row.Add(content);
-                        if (item.clues?.Length > 0)
+                        if (item.clues?.Length > 0 || item.comments?.Length > 0 || item.crowdedComments)
                             AddPieces(row, body.Q("photos") ?? body, item, photo);
                         cuts?.Bind(row, item);
                     }
@@ -217,21 +222,65 @@ namespace Kaoline
             for (int i = 0; i < (post.comments?.Length ?? 0); i++)
             {
                 var comment = post.comments[i];
-                if (AddInline(replies, post, i, comment.body))
+                int depth = Mathf.Clamp(comment.depth, 0, 2);
+                var commentRow = Box($"feed-comment-item comment-depth-{depth}");
+                commentRow.name = "feed-comment-" + i;
+                string writerName = comment.sameAsAuthor ? post.author : comment.author;
+                string writerAvatar = comment.sameAsAuthor ? post.avatar : comment.avatar;
+                if (comment.sameAsAuthor || !string.IsNullOrEmpty(writerName) || !string.IsNullOrEmpty(writerAvatar))
                 {
-                    replies.ElementAt(replies.childCount - 1).name = "feed-comment-" + i;
-                    continue;
+                    var header = Box("comment-author-row");
+                    if (!string.IsNullOrEmpty(writerAvatar))
+                        header.Add(art.Picture("Media/" + writerAvatar, "comment-avatar"));
+                    if (!string.IsNullOrEmpty(writerName))
+                        header.Add(Text(writerName, "comment-author"));
+                    if (comment.sameAsAuthor)
+                        header.Add(Text("글쓴이", "author-badge"));
+                    commentRow.Add(header);
                 }
-                var reply = art.Picture("Words/" + comment.words, "feed-comment");
-                reply.name = "feed-comment-" + i;
-                reply.style.width = 32f * reply.image.width / reply.image.height;
-                replies.Add(reply);
+                if (!AddInline(commentRow, post, i, comment.body))
+                {
+                    var reply = art.Picture("Words/" + comment.words, "feed-comment");
+                    reply.style.width = 32f * reply.image.width / reply.image.height;
+                    commentRow.Add(reply);
+                }
+                if (!string.IsNullOrEmpty(comment.media))
+                {
+                    var photoClue = post.clues == null ? null : System.Array.Find(post.clues,
+                        c => c.kind == ScrapKind.Image && c.anchor == ClueAnchor.CommentPhoto && c.commentIndex == i);
+                    var group = Box("piece-group comment-photo-group");
+                    var button = photo(comment.media);
+                    if (photoClue != null)
+                        button.Q<Image>(className: "photo-image").name = "piece-" + photoClue.id;
+                    group.Add(button);
+                    commentRow.Add(group);
+                }
+                replies.Add(commentRow);
+            }
+            if (post.crowdedComments)
+            {
+                var crowd = Box("crowded-comments");
+                crowd.name = "crowded-comments-" + post.id;
+                float[] widths = { 92f, 78f, 96f, 84f, 68f };
+                float[] opacities = { 0.85f, 0.72f, 0.62f, 0.48f, 0.35f };
+                for (int k = 0; k < widths.Length; k++)
+                {
+                    var bar = Box("crowded-bar");
+                    bar.style.width = Length.Percent(widths[k]);
+                    bar.style.opacity = opacities[k];
+                    crowd.Add(bar);
+                }
+                int count = post.displayCommentCount > 0 ? post.displayCommentCount : 999;
+                crowd.Add(Text(count >= 999 ? "댓글 999+" : $"댓글 {count}+", "crowded-badge"));
+                replies.Add(crowd);
             }
             for (int i = 0; i < post.PieceCount; i++)
             {
                 var piece = post.Piece(i);
+                if (piece.clue == null) continue;
                 if (piece.Kind == ScrapKind.Image)
                 {
+                    if (piece.clue.anchor == ClueAnchor.CommentPhoto) continue;
                     var group = Box("piece-group");
                     var button = photo(piece.media);
                     button.Q<Image>(className: "photo-image").name = "piece-" + piece.id;
@@ -257,12 +306,15 @@ namespace Kaoline
         internal static int CommentCount(StageDefinition stage, Post post) => (post.comments?.Length ?? 0) +
             System.Array.FindAll(stage.posts, child => child.reply && child.link == post.id).Length;
 
-        internal static void AddReactions(VisualElement row, int likes, int comments = 0)
+        internal static void AddReactions(VisualElement row, int likes, int comments = 0) =>
+            AddReactions(row, likes, comments.ToString());
+
+        internal static void AddReactions(VisualElement row, int likes, string comments)
         {
             row.Add(Box("reaction-icon art-PostHeart"));
             row.Add(Text(likes.ToString(), "reaction-count"));
             row.Add(Box("reaction-icon art-PostComment"));
-            row.Add(Text(comments.ToString(), "reaction-count"));
+            row.Add(Text(comments, "reaction-count"));
             row.Add(Box("reaction-icon art-PostShare"));
         }
 

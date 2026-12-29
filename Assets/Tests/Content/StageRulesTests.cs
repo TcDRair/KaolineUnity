@@ -124,5 +124,44 @@ namespace Kaoline.Tests
             var err = Assert.Throws<FormatException>(() => StageValidator.Check(stage, index, _ => true));
             Assert.That(err.Message, Does.Contain("trend.alternatives[0].required[0].pieceIds[0]"));
         }
+
+        [Test]
+        public void ValidatorSupportsNestedCommentsCommentPhotoCluesAndRejectsInvalidDepth()
+        {
+            var index = StageCatalog.Read<WordIndex>("WordIndex");
+            var stage = StageCatalog.Read<StageDefinition>("Demo1");
+            var post = stage.posts[0];
+            var sampleMedia = stage.posts.SelectMany(p => p.clues ?? Array.Empty<Clue>())
+                .First(c => !string.IsNullOrEmpty(c.media)).media;
+            post.comments = new[]
+            {
+                new FeedComment { body = post.body, words = post.words, depth = 0 },
+                new FeedComment { body = post.body, words = post.words, depth = 1, sameAsAuthor = true, media = sampleMedia },
+                new FeedComment { body = post.body, words = post.words, depth = 2 }
+            };
+            post.clues = new[]
+            {
+                new Clue
+                {
+                    id = "cphoto1",
+                    kind = ScrapKind.Image,
+                    anchor = ClueAnchor.CommentPhoto,
+                    commentIndex = 1,
+                    polygon = post.polygon
+                }
+            };
+            stage.trend.clueIds = new[] { "cphoto1" };
+            stage.trend.slots = new[] { ScrapKind.Image };
+            Assert.DoesNotThrow(() => StageValidator.Check(stage, index, _ => true));
+
+            post.comments[2].depth = 3;
+            var depthErr = Assert.Throws<FormatException>(() => StageValidator.Check(stage, index, _ => true));
+            Assert.That(depthErr.Message, Does.Contain("posts[0].comments[2].depth"));
+
+            post.comments[2].depth = 2;
+            post.clues[0].commentIndex = 5;
+            var idxErr = Assert.Throws<FormatException>(() => StageValidator.Check(stage, index, _ => true));
+            Assert.That(idxErr.Message, Does.Contain("cphoto1.commentIndex"));
+        }
     }
 }

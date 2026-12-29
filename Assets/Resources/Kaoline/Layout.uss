@@ -163,6 +163,20 @@
 #timeline .thread-reply { margin-left: 24px; border-left-width: 3px; border-left-color: #b29ada; }
 .feed-replies { margin: 8px 0 4px 12px; padding: 2px 8px; border-left-width: 3px; border-left-color: #b29ada; background-color: #f5efff; flex-shrink: 0; }
 .feed-comment { flex-shrink: 0; height: 32px; margin: 6px 0 6px 24px; align-self: flex-start; max-width: 90%; }
+.feed-comment-item { flex-shrink: 0; margin: 4px 0; padding: 2px 6px; border-radius: 4px; }
+.feed-comment-item .feed-comment { margin: 2px 0; }
+.comment-depth-0 { margin-left: 0; }
+.comment-depth-1 { margin-left: 22px; border-left-width: 2px; border-left-color: #c2b0e6; padding-left: 10px; }
+.comment-depth-2 { margin-left: 44px; border-left-width: 2px; border-left-color: #d6c8f2; padding-left: 10px; }
+.comment-author-row { flex-direction: row; align-items: center; margin-bottom: 2px; }
+.comment-avatar { width: 22px; height: 22px; border-radius: 11px; margin-right: 6px; flex-shrink: 0; }
+.comment-author { font-size: 14px; -unity-font-style: bold; color: #543e7d; margin-right: 6px; }
+.author-badge { font-size: 11px; -unity-font-style: bold; color: #ffffff; background-color: #7e57c2; border-radius: 8px; padding: 1px 6px; }
+.comment-photo-group { margin-top: 4px; align-self: flex-start; align-items: flex-start; }
+.comment-photo-group .photo { max-width: 260px; max-height: 180px; }
+.crowded-comments { margin: 6px 0; padding: 8px 10px; border-radius: 6px; background-color: rgba(126, 87, 194, 0.10); border-width: 1px; border-color: rgba(126, 87, 194, 0.28); flex-shrink: 0; }
+.crowded-bar { height: 12px; border-radius: 6px; margin-bottom: 5px; background-color: rgba(94, 67, 148, 0.24); }
+.crowded-badge { font-size: 13px; -unity-font-style: bold; color: #6a44b5; align-self: flex-end; margin-top: 2px; }
 .text-reply { flex-direction: row; align-items: center; }
 .masked-text { font-size: 20px; color: #392952; }
 #app #links { justify-content: flex-start; }

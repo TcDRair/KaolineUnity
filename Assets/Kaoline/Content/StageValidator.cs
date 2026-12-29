@@ -96,8 +96,15 @@ namespace Kaoline
                     Picture(post.media, $"posts[{i}].media");
                 Require(CuttableScrap.ValidPolygon(post.polygon), $"posts[{i}].polygon", "서로 다른 정점 3개 이상, 좌표 범위 0~1");
                 if (post.comments != null)
-                    foreach (var comment in post.comments)
-                        Words(comment?.words, comment?.body, $"posts[{i}].comments");
+                    for (int c = 0; c < post.comments.Length; c++)
+                    {
+                        var comment = post.comments[c];
+                        string commentPath = $"posts[{i}].comments[{c}]";
+                        Words(comment?.words, comment?.body, commentPath);
+                        Require(comment.depth >= 0 && comment.depth <= 2, commentPath + ".depth", "댓글 깊이는 0~2 범위여야 합니다.");
+                        if (!string.IsNullOrEmpty(comment.avatar)) Picture(comment.avatar, commentPath + ".avatar");
+                        if (!string.IsNullOrEmpty(comment.media)) Picture(comment.media, commentPath + ".media");
+                    }
                 if (post.clues == null) continue;
                 var anchors = new HashSet<(int row, int start)>();
                 foreach (var clue in post.clues)
@@ -109,8 +116,20 @@ namespace Kaoline
                     path += "." + clue.id;
                     if (clue.kind == ScrapKind.Image)
                     {
-                        Require(clue.anchor is ClueAnchor.Auto or ClueAnchor.Photo, path + ".anchor", "사진 위치를 지정하세요.");
-                        Picture(clue.media, path + ".media");
+                        Require(clue.anchor is ClueAnchor.Auto or ClueAnchor.Photo or ClueAnchor.CommentPhoto,
+                            path + ".anchor", "사진 또는 댓글 사진 위치를 지정하세요.");
+                        if (clue.anchor == ClueAnchor.CommentPhoto)
+                        {
+                            Require(clue.commentIndex >= 0 && clue.commentIndex < (post.comments?.Length ?? 0),
+                                path + ".commentIndex", "댓글 번호를 확인하세요.");
+                            var commentMedia = !string.IsNullOrEmpty(clue.media)
+                                ? clue.media : post.comments[clue.commentIndex].media;
+                            Picture(commentMedia, path + ".media");
+                        }
+                        else
+                        {
+                            Picture(clue.media, path + ".media");
+                        }
                         continue;
                     }
                     if (clue.anchor == ClueAnchor.Auto)

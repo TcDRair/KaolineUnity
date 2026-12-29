@@ -184,5 +184,55 @@ namespace Kaoline.Tests
             Assert.That(tagButton, Is.Not.Null);
             Assert.That(tagButton.ClassListContains("hashtag-token"), Is.True);
         }
+
+        [Test]
+        public void TimelineRendersNestedRepliesAuthorBadgeCommentPhotoCutAndCrowdedComments()
+        {
+            var stage = StageCatalog.Load().Default;
+            var sampleMedia = stage.posts.SelectMany(p => p.clues ?? Array.Empty<Clue>())
+                .First(c => !string.IsNullOrEmpty(c.media)).media;
+            var post = stage.posts[0];
+            post.comments = new[]
+            {
+                new FeedComment { body = post.body, words = post.words, depth = 0 },
+                new FeedComment { body = post.body, words = post.words, depth = 1, sameAsAuthor = true, media = sampleMedia },
+                new FeedComment { body = post.body, words = post.words, depth = 2 }
+            };
+            post.clues = new[]
+            {
+                new Clue
+                {
+                    id = "reply-photo",
+                    kind = ScrapKind.Image,
+                    anchor = ClueAnchor.CommentPhoto,
+                    commentIndex = 1,
+                    media = sampleMedia,
+                    polygon = post.polygon
+                }
+            };
+            var crowded = stage.posts[1];
+            crowded.crowdedComments = true;
+            crowded.displayCommentCount = 999;
+
+            var run = new StageRun(stage);
+            var art = new StageArt();
+            var posts = new PostView(run, art, true, new Overlay(new VisualElement()));
+            var timeline = new TimelineView(art, run, true, true, desktop: true);
+            timeline.Build(true, _ => { }, () => { }, () => { }, _ => { }, _ => { }, _ => { }, () => { }, posts.Photo);
+
+            var row = timeline.Panel.Q("post-" + post.id);
+            Assert.That(row.Q("feed-comment-0").ClassListContains("comment-depth-0"), Is.True);
+            var reply1 = row.Q("feed-comment-1");
+            Assert.That(reply1.ClassListContains("comment-depth-1"), Is.True);
+            Assert.That(reply1.Q<Label>(className: "author-badge")?.text, Is.EqualTo("글쓴이"));
+            Assert.That(reply1.Q<Label>(className: "comment-author")?.text, Is.EqualTo(post.author));
+            Assert.That(reply1.Q<Image>("piece-reply-photo"), Is.Not.Null);
+            Assert.That(reply1.Q<Button>("connect-reply-photo"), Is.Not.Null);
+            Assert.That(row.Q("feed-comment-2").ClassListContains("comment-depth-2"), Is.True);
+
+            var crowdRow = timeline.Panel.Q("post-" + crowded.id);
+            Assert.That(crowdRow.Q("crowded-comments-" + crowded.id), Is.Not.Null);
+            Assert.That(crowdRow.Query<Label>(className: "reaction-count").ToList().Any(l => l.text == "999+"), Is.True);
+        }
     }
 }

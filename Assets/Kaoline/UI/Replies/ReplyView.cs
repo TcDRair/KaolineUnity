@@ -8,7 +8,7 @@ namespace Kaoline
     internal static class ReplyView
     {
         public static VisualElement Build(GameSession session, StageArt art, PostView posts,
-            Func<Letter, VisualElement, VisualElement> picker, Action today)
+            Func<Letter, VisualElement, VisualElement> picker, Action today, string countdown = "")
         {
             var run = session.Run;
             var stage = run.Stage;
@@ -97,9 +97,7 @@ namespace Kaoline
                 score.Add(DesktopController.Hearts(run));
                 side.Add(score);
                 var end = Control("", today, "art-EndDay", "today");
-                var digits = new SpriteNumber();
-                digits.Set(stage.day.ToString());
-                end.Add(digits);
+                end.Add(Text(countdown, "end-countdown"));
                 side.Add(end);
                 var last = list.Q("comment-" + run.ReplyOrder.Last());
                 list.schedule.Execute(() => list.ScrollTo(last));

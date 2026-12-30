@@ -221,7 +221,7 @@ namespace Kaoline.Tests
                 Press("today");
                 yield return null;
                 Assert.That(root.Q("route-intro"), Is.Null);
-                Assert.That(root.Q("stage-screen").enabledInHierarchy, Is.False);
+                Assert.That(root.Q("desktop-frame").enabledInHierarchy, Is.False);
                 Press("summary-next");
                 Assert.That(root.Q("route-intro"), Is.Not.Null);
             }
@@ -364,7 +364,8 @@ namespace Kaoline.Tests
                 new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
                 Press("load-game");
                 Press("day-1");
-                Assert.That(root.Q("play-day").enabledSelf, Is.False);
+                Assert.That(root.Q("play-day").enabledSelf, Is.True);
+                AssertDigits(root.Q<SpriteNumber>("play-date"), "2");
                 Assert.That(root.Q(className: "day-art"), Is.Not.Null);
                 AssertDigits(root.Q(className: "calendar-stat").Query<SpriteNumber>().ToList()[1], yesterday.Run.Followers.ToString());
                 Press("day-2");
@@ -473,7 +474,7 @@ namespace Kaoline.Tests
                     Assert.That(cell.Q<SpriteNumber>(), Is.Not.Null);
                 }
                 Assert.That(grid.ElementAt(19).Q(className: "art-CalendarFlag"), Is.Not.Null);
-                Assert.That(grid.ElementAt(0).Q(className: "art-DateCircle"), Is.Not.Null);
+                Assert.That(grid.ElementAt(0).Q(className: "art-DateSelected"), Is.Not.Null);
                 Assert.That(grid.worldBound.Contains(grid.ElementAt(19).worldBound.center), Is.True);
                 Press("play-day");
                 yield return Frame("Day");
@@ -486,9 +487,9 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("tutorial-layer"), Is.Null);
                 foreach (var (id, expected) in new[]
                 {
-                    ("profile", new Rect(36, 88, 516, 624)), ("status", new Rect(32, 720, 518, 254)),
-                    ("app", new Rect(574, 116, 630, 856)), ("puzzle", new Rect(1046, 196, 342, 436)),
-                    ("note", new Rect(1216, 788, 204, 186)), ("taskbar", new Rect(0, 1008, 1440, 72))
+                    ("profile", new Rect(36, 104, 512, 614)), ("status", new Rect(36, 734, 512, 248)),
+                    ("app", new Rect(576, 128, 624, 854)), ("puzzle", new Rect(1048, 160, 336, 606)),
+                    ("note", new Rect(1208, 794, 176, 188)), ("taskbar", new Rect(0, 1024, 1440, 56))
                 })
                 {
                     var actual = root.Q(id).layout;
@@ -621,8 +622,8 @@ namespace Kaoline.Tests
             var grip = root.Q("resize");
             yield return DragWindow(grip, new Vector2(100, -200));
             Assert.That(root.Q("scrap-help"), Is.Null);
-            Assert.That(app.style.width.value.value, Is.EqualTo(730).Within(1.1));
-            Assert.That(app.style.height.value.value, Is.EqualTo(656).Within(1.1));
+            Assert.That(app.style.width.value.value, Is.EqualTo(724).Within(1.1));
+            Assert.That(app.style.height.value.value, Is.EqualTo(654).Within(1.1));
             var resized = app.layout;
             Assert.That(root.Q("maximize"), Is.Null);
             Assert.That(grip.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
@@ -630,8 +631,8 @@ namespace Kaoline.Tests
             yield return null;
             var puzzle = root.Q("puzzle");
             yield return DragWindow(puzzle.Q(className: "window-bar"), new Vector2(-50, 10));
-            Assert.That(puzzle.layout.width, Is.EqualTo(342).Within(1));
-            Assert.That(puzzle.layout.x, Is.EqualTo(996).Within(1));
+            Assert.That(puzzle.layout.width, Is.EqualTo(336).Within(1));
+            Assert.That(puzzle.layout.x, Is.EqualTo(998).Within(1));
             Press("minimize");
             Press("sns");
             yield return null;
@@ -646,7 +647,7 @@ namespace Kaoline.Tests
             Assert.That(app.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
             yield return DragWindow(root.Q("editor-bar"), new Vector2(-100, 0));
             var draft = editor.layout;
-            Assert.That(draft.x, Is.EqualTo(474).Within(1));
+            Assert.That(draft.x, Is.EqualTo(476).Within(1));
             Press("editor-close-window");
             yield return null;
             Assert.That(app.layout, Is.EqualTo(resized));
@@ -658,10 +659,10 @@ namespace Kaoline.Tests
             yield return new WaitForSecondsRealtime(1.1f);
             Press("open-evening");
             yield return null;
-            Assert.That(editor.layout.x, Is.EqualTo(574).Within(1));
+            Assert.That(editor.layout.x, Is.EqualTo(576).Within(1));
             Assert.That(app.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-            Assert.That(app.style.width.value.value, Is.EqualTo(730).Within(1.1));
-            Assert.That(app.style.height.value.value, Is.EqualTo(656).Within(1.1));
+            Assert.That(app.style.width.value.value, Is.EqualTo(724).Within(1.1));
+            Assert.That(app.style.height.value.value, Is.EqualTo(654).Within(1.1));
         }
 
         private static readonly int[] ClueCounts = { 1, 3, 6 };
@@ -700,8 +701,8 @@ namespace Kaoline.Tests
                 Assert.That(paper.yMax, Is.LessThanOrEqualTo(slots.worldBound.yMax + 1));
             }
             var write = root.Q("write-scraps");
-            Assert.That(write.layout.width, Is.EqualTo(156).Within(2.25f));
-            Assert.That(write.layout.height, Is.EqualTo(76).Within(2.25f));
+            Assert.That(write.layout.width, Is.EqualTo(144).Within(2.25f));
+            Assert.That(write.layout.height, Is.EqualTo(64).Within(2.25f));
             Assert.That(write.resolvedStyle.marginBottom, Is.EqualTo(16).Within(2.25f));
             if (count == 1)
                 Assert.That(root.Q("scrap-1").worldBound.center.y, Is.EqualTo(slots.worldBound.center.y).Within(1));

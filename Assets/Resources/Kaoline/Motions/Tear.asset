@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 173f5020db021e24a9dd32b5effcc873, type: 3}
   m_Name: Tear
   m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.MotionProfile
-  duration: 2
+  duration: 1.97
   delay: 0
-  offset: {x: -48, y: 238}
-  degrees: 64
+  offset: {x: 24, y: 810}
+  degrees: 8
   curve:
     serializedVersion: 2
     m_Curve:

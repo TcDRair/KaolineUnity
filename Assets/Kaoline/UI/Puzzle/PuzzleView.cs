@@ -24,6 +24,8 @@ namespace Kaoline
                     ? Box(neutral ? "neutral-slot" : text ? "art-SlotTextEmpty" : "art-SlotImageEmpty")
                     : Control("", () => remove(number), "attached-piece", "remove-scrap-" + number);
                 if (item != null) AddPiece(slot, art, item);
+                if (item?.Kind == ScrapKind.Image && !neutral)
+                    slot.AddToClassList("art-SlotImageFilled");
                 var holder = Box("piece-holder");
                 holder.name = "scrap-" + number;
                 slot.AddToClassList("paper-slot");

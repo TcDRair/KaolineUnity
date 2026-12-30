@@ -3,9 +3,8 @@
     <Style src="Layout.uss" />
     <Style src="Parts.uss" />
     <ui:VisualElement class="pixel-window desk-side" name="status">
-        <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
-        <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
-        <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+        <ui:VisualElement class="window-shadow" picking-mode="Ignore"/>
+        <ui:VisualElement class="frame-art art-Status" picking-mode="Ignore"/>
         <ui:VisualElement class="status-clip">
             <ui:VisualElement class="stats-box" name="desk-stats">
                 <ui:VisualElement class="meter" name="followers-meter">
@@ -29,7 +28,6 @@
                 <ui:VisualElement class="graph-phases"><ui:Label text="낮"/><ui:Label text="밤"/></ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement class="frame-art art-Status" picking-mode="Ignore"/>
         <ui:VisualElement class="window-bar" name="status-bar">
             <ui:Label class="bar-title" name="status-title" text="상태"/>
             <ui:VisualElement class="window-tools"><ui:Button name="status-minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="status-close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>

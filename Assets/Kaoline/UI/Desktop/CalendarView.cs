@@ -23,19 +23,30 @@ namespace Kaoline
             var info = calendar.Q(className: "day-info");
             info.name = "calendar-memory";
             var stats = calendar.Q(className: "day-stats");
+            left.Add(Decor("calendar-title-icon art-CalendarIcon"));
+            stats.Add(Decor("calendar-title-icon art-StatusIcon"));
+            var picked = Box("art-PickedDay");
+            picked.name = "picked-day";
+            var pickedNumber = new SpriteNumber();
+            picked.Add(pickedNumber);
             var play = Control("", playDay, "art-StartDay", "play-day");
             var sheet = new SpriteNumber { name = "play-date", pickingMode = PickingMode.Ignore };
             play.Add(sheet);
-            var circle = Decor("art-DateCircle");
+            int nextDay = previewDay > 0 ? previewDay : current?.Stage.day ?? 0;
+            play.SetEnabled(nextDay > 0 && (previewDay > 0 || current?.Complete == false));
+            if (nextDay > 0) sheet.Set(nextDay.ToString(), 20);
+            var selected = Decor("calendar-date-back art-DateSelected");
             for (int i = 1; i <= catalog.calendarDays; i++)
             {
-                var date = previewDay > 0 ? (i <= previewDay ? current : null) :
-                    current?.Stage.day == i ? current : history.FirstOrDefault(item => item.Stage.day == i);
+                int cellDay = i;
+                var date = previewDay > 0 ? (cellDay <= previewDay ? current : null) :
+                    nextDay == cellDay ? current : history.FirstOrDefault(item => item.Stage.day == cellDay);
                 VisualElement cell = date == null ? Box("calendar-cell") :
-                    Control("", () => Select(date), "calendar-cell", "day-" + i);
+                    Control("", () => Select(cellDay, date), "calendar-cell", "day-" + cellDay);
                 cell.EnableInClassList("last-column", i % 5 == 0);
                 cell.EnableInClassList("last-row", i > catalog.calendarDays - 5);
-                cell.Add(Number(i, 32));
+                if (date != null) cell.Add(Decor("calendar-date-back art-DateOpen"));
+                cell.Add(Number(i, 20, pale: date == null));
                 var picture = i < previewDay
                     ? PreviewImage(catalog.OnDay(i) ?? current.Stage)
                     : date?.Complete == true && date.Upload != null
@@ -43,6 +54,7 @@ namespace Kaoline
                         : null;
                 if (picture)
                 {
+                    cell.Add(Decor("day-thumb-frame art-DayThumbFrame"));
                     cell.Add(Picture(picture, "day-thumb"));
                     cell.Add(Decor("art-Tape"));
                 }
@@ -50,18 +62,21 @@ namespace Kaoline
                 grid.Add(cell);
             }
 
-            void Select(StageRun data)
+            void Select(int day, StageRun data)
             {
-                int day = previewSelection > 0 ? previewSelection : data.Stage.day;
-                grid.ElementAt(day - 1).Add(circle);
-                play.SetEnabled(!data.Complete && (previewDay == 0 || day == previewDay));
-                sheet.Set(day.ToString(), 40);
+                var cell = grid.ElementAt(day - 1);
+                selected.RemoveFromHierarchy();
+                cell.Insert(cell.Q(className: "art-DateOpen") != null ? 1 : 0, selected);
+                pickedNumber.Set(day.ToString(), 20);
                 info.Clear();
+                info.Add(Decor("calendar-title-icon art-CalendarPhotoIcon"));
                 var outcome = data.ResolveNight(catalog);
                 info.tooltip = NightScene.IsEnding(outcome) ? NightScene.Title(outcome) : "";
 
                 var thumb = grid.ElementAt(day - 1).Q<Image>(className: "day-thumb");
-                if (thumb != null) info.Add(Picture(thumb.image, "day-art"));
+                var artFrame = Box("day-art-frame art-DayArtFrame");
+                if (thumb != null) artFrame.Add(Picture(thumb.image, "day-art"));
+                info.Add(artFrame);
                 if (day >= previewDay && data.Complete && data.Upload != null)
                 {
                     var symbols = Box("symbol-row day-symbols");
@@ -69,7 +84,7 @@ namespace Kaoline
                         symbols.Add(Picture(data.Stage.ResolveArt("Words/" + symbol.words), "mini-symbol"));
                     info.Add(symbols);
                 }
-                stats.Clear();
+                while (stats.childCount > 1) stats.RemoveAt(1);
                 stats.Add(Stat("art-People", data.Complete ? data.InitialFollowers : null, data.Followers));
                 stats.Add(Box("stat-divider"));
                 var eye = data.Suspicion >= 70 ? "art-Alert" : data.Suspicion >= 30 ? "art-Watching" : "art-Closed";
@@ -79,9 +94,12 @@ namespace Kaoline
             calendar.Add(left);
             calendar.Add(info);
             calendar.Add(stats);
+            calendar.Add(picked);
             calendar.Add(play);
             calendar.Add(home);
-            Select(current ?? history[history.Count - 1]);
+            var initial = current ?? history.LastOrDefault();
+            if (initial != null)
+                Select(previewSelection > 0 ? previewSelection : initial.Stage.day, initial);
             root.Add(calendar);
             (current != null ? play : home).Focus();
         }
@@ -103,10 +121,10 @@ namespace Kaoline
             return element;
         }
 
-        private static SpriteNumber Number(int value, int height)
+        private static SpriteNumber Number(int value, int height, bool pale = false)
         {
             var digits = new SpriteNumber();
-            digits.Set(SpriteNumber.Format(value), height);
+            digits.Set(SpriteNumber.Format(value), height, pale);
             return digits;
         }
 

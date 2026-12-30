@@ -3,11 +3,9 @@
     <Style src="Layout.uss" />
     <Style src="Parts.uss" />
     <ui:VisualElement class="pixel-window desk-side" name="profile">
-        <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
-        <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
-        <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
-        <ui:VisualElement class="art-ProfileSpotlight" picking-mode="Ignore"/>
+        <ui:VisualElement class="window-shadow" picking-mode="Ignore"/>
         <ui:VisualElement class="frame-art art-Profile" picking-mode="Ignore"/>
+        <ui:VisualElement class="art-ProfileSpotlight" picking-mode="Ignore"/>
         <ui:VisualElement class="character-absorb-anchor" picking-mode="Ignore">
             <ui:VisualElement class="character-absorb-fx" picking-mode="Ignore"/>
         </ui:VisualElement>

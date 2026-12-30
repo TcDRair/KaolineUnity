@@ -8,17 +8,20 @@ namespace Kaoline.Tests
 {
     public sealed partial class GameScreenTests
     {
-        [TestCase("photo0", "Forecast", 250, 85)]
-        [TestCase("photo1", "Doll", 266, 118)]
-        [TestCase("photo2", "Wash", 276, 150)]
-        [TestCase("photo3", "Rabbit", 260, 120)]
+        [TestCase("photo0", "1-1-1", 250, 85)]
+        [TestCase("photo1", "1-1-2", 266, 118)]
+        [TestCase("photo2", "1-2-2-re", 276, 150)]
+        [TestCase("photo3", "1-2-1", 260, 120)]
         public void RainCluesUseTheMatchingArtworkAndCut(string id, string subject, int x, int y)
         {
             var day = StageCatalog.Load().OnDay(1);
             var piece = day.FindPiece(id);
             var image = day.ResolveArt("Media/" + piece.media);
-            Assert.That(image.name, Is.EqualTo("Draft_S01_" + subject));
+            Assert.That(image.name, Is.EqualTo(subject));
             Assert.That(image.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That((image.width, image.height), Is.EqualTo((536, 300)));
+            Assert.That(piece.cut.hole.name, Is.EqualTo(subject + "-back"));
+            Assert.That(piece.cut.piece.name, Is.EqualTo(subject + "-piece"));
             var path = CuttableScrap.Decode(piece.Polygon);
             Assert.That(PolygonScrapMasker.Inside(path, (float)x / image.width, (float)y / image.height), Is.True);
             Assert.That(PolygonScrapMasker.Inside(path, .1f, .1f), Is.False);

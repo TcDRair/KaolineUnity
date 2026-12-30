@@ -23,7 +23,7 @@ namespace Kaoline
             style.alignItems = Align.FlexStart;
         }
 
-        public void Set(string value, int height = 40)
+        public void Set(string value, int height = 40, bool pale = false)
         {
             if (displayed == value && style.height.value.value == height) return;
             displayed = value;
@@ -44,7 +44,7 @@ namespace Kaoline
                     _ => throw new System.ArgumentException(value, nameof(value))
                 };
                 var glyph = new VisualElement { pickingMode = PickingMode.Ignore };
-                glyph.AddToClassList("art-Digits-" + key);
+                glyph.AddToClassList((pale ? "art-Pale" : "art-Digits-") + key);
                 glyph.style.width = width * scale;
                 glyph.style.height = h * scale;
                 glyph.style.flexShrink = 0;

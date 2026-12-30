@@ -40,7 +40,7 @@ namespace Kaoline
             editor.RemoveFromClassList("replies");
             var puzzle = area.Q("puzzle");
             puzzle.EnableInClassList("triple", slotCount >= 3);
-            puzzleHeight = slotCount == 1 ? 316 : Mathf.Min(800, 436 + 152 * (slotCount - 2));
+            puzzleHeight = slotCount == 1 ? 316 : Mathf.Min(800, 606 + 120 * (slotCount - 2));
 
             // Restore the initial position without losing the size of the current stage.
             Reset();

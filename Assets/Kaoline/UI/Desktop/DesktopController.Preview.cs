@@ -95,8 +95,6 @@ namespace Kaoline
                     break;
                 case "Summary":
                     var history = new List<StageRun> {data};
-                    Wallpaper(false);
-                    CalendarView.Show(root, art, catalog, history, null, () => {}, () => {});
                     ShowSummary(history, data, data.Stage.day + 1, panel?.time);
                     break;
                 case "Special": case "Ending":

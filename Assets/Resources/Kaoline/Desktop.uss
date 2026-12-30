@@ -264,27 +264,29 @@
 #title-settings:hover { background-image: url("Art/Figma/TitleSettingsHover.png"); }
 #title-settings:active { background-image: url("Art/Figma/TitleSettingsDown.png"); }
 #stage-screen { padding: 0; background-color: transparent; }
-#stage-screen #back-calendar { position: absolute; top: 28px; left: 36px; width: 112px; height: 80px; border-width: 0; background-color: transparent; }
-#stage-screen .dates { position: absolute; left: 34px; top: 158px; width: 878px; height: 854px; padding: 0; flex-basis: auto; }
-.calendar-grid { position: absolute; left: 18px; top: 62px; width: 840px; height: 772px; flex-direction: row; flex-wrap: wrap; }
-#stage-screen .calendar-cell { width: 168px; min-width: 0; height: 192px; margin: 0; padding: 14px 18px; align-items: flex-start; justify-content: flex-start; background-color: transparent; border-width: 0; }
-.calendar-cell .art-DateCircle { position: absolute; left: 4px; top: 2px; width: 66px; height: 56px; }
+#stage-screen #back-calendar { position: absolute; top: 36px; left: 36px; width: 144px; height: 64px; border-width: 0; background-color: transparent; }
+#stage-screen .dates { position: absolute; left: 36px; top: 132px; width: 848px; height: 846px; padding: 0; flex-basis: auto; }
+.calendar-grid { position: absolute; left: 4px; top: 42px; width: 840px; height: 800px; flex-direction: row; flex-wrap: wrap; }
+#stage-screen .calendar-cell { width: 168px; min-width: 0; height: 200px; margin: 0; padding: 20px 18px; align-items: flex-start; justify-content: flex-start; background-color: transparent; border-width: 0; }
+.calendar-date-back { position: absolute; left: 1px; top: 1px; width: 166px; height: 198px; }
 .calendar-cell .art-CalendarFlag { position: absolute; right: 8px; bottom: 8px; width: 50px; height: 88px; }
 .calendar-cell .art-Tape { position: absolute; left: 58px; top: 56px; width: 52px; height: 20px; }
-#stage-screen .day-thumb { position: absolute; left: 10px; top: 66px; width: 148px; height: 106px; margin: 0; }
-#stage-screen .day-info { position: absolute; left: 938px; top: 156px; width: 470px; height: 416px; padding: 68px 22px 12px; background-color: transparent; }
-#stage-screen .day-art { width: 424px; height: 220px; margin: 0; }
+#stage-screen .day-thumb { position: absolute; left: 16px; top: 64px; width: 134px; height: 108px; margin: 0; }
+#stage-screen .day-info { position: absolute; left: 912px; top: 132px; width: 492px; height: 410px; padding: 66px 24px 12px; background-color: transparent; }
+.day-thumb-frame { position: absolute; left: 14px; top: 62px; width: 138px; height: 112px; }
+.day-art-frame { width: 444px; height: 260px; padding: 2px; }
+#stage-screen .day-art { width: 440px; height: 256px; margin: 0; }
 #stage-screen .day-symbols { margin-top: 14px; justify-content: center; }
-#stage-screen .day-stats { position: absolute; left: 938px; top: 588px; width: 470px; height: 248px; background-color: transparent; padding: 54px 24px 12px; }
+#stage-screen .day-stats { position: absolute; left: 912px; top: 566px; width: 492px; height: 248px; background-color: transparent; padding: 54px 24px 12px; }
 .calendar-stat { flex-direction: row; align-items: center; justify-content: space-around; height: 90px; }
 .calendar-stat .stat-icon { width: 80px; height: 40px; }
 .calendar-stat .art-StatArrow { width: 40px; height: 32px; }
 .stat-divider { height: 2px; background-color: #c4b3fb; }
-#stage-screen #play-day { position: absolute; left: 1048px; top: 872px; width: 256px; min-width: 256px; height: 120px; border-width: 0; margin: 0; padding: 0; background-color: transparent; }
-#play-day:hover { background-image: url("Art/Figma/StartDayHover.png"); }
-#play-day:active { background-image: url("Art/Figma/StartDayDown.png"); }
-#play-day:disabled { background-image: url("Art/Figma/StartDayDisabled.png"); }
-#play-date { position: absolute; left: 18px; top: 41px; width: 88px; align-items: center; justify-content: center; }
+#stage-screen #play-day { position: absolute; left: 1018px; top: 882px; width: 280px; min-width: 280px; height: 96px; border-width: 0; margin: 0; padding: 0; background-color: transparent; }
+#play-day:hover { background-image: url("Art/Figma/Final/StartDayHover.png"); }
+#play-day:active { background-image: url("Art/Figma/Final/StartDayDown.png"); }
+#play-day:disabled { background-image: url("Art/Figma/Final/StartDayDisabled.png"); }
+#play-date { position: absolute; left: 24px; top: 44px; width: 72px; align-items: center; justify-content: center; }
 .desk .post-result { position: absolute; top: 204px; left: 416px; width: 608px; height: 608px; padding: 74px 34px 24px; align-items: center; justify-content: space-between; }
 .result-picture { width: 456px; height: 244px; }
 .result-totals { font-size: 25px; }
@@ -354,9 +356,9 @@
 #upload-result #open-evening { left: 220px; top: 452px; width: 168px; height: 92px; padding: 0; margin: 0; border-width: 0; background-color: transparent; }
 
 #day-summary { padding: 0; }
-.tear-pages { position: absolute; left: 46px; top: 86px; width: 202px; height: 220px; overflow: hidden; }
+.tear-pages { position: absolute; left: 40px; top: 76px; width: 196px; height: 228px; }
 .tear-pages .art-TearBack, .tear-pages .art-TearFront { position: absolute; left: 2px; top: 8px; width: 198px; height: 192px; align-items: center; justify-content: center; padding-top: 16px; }
-.tear-pages .art-TearFront > * { rotate: 12deg; }
+
 .summary-stats { position: absolute; left: 264px; top: 102px; width: 392px; }
 #day-summary .stat-icon { width: 62px; }
 #day-summary .art-ChartGrid { position: absolute; left: 69px; top: 342px; width: 550px; height: 144px; }
@@ -365,3 +367,17 @@
 #stage-screen .calendar-cell { border-color: #e2c6ef; border-right-width: 2px; border-bottom-width: 2px; }
 #stage-screen .calendar-cell.last-column { border-right-width: 0; }
 #stage-screen .calendar-cell.last-row { border-bottom-width: 0; }
+
+.tear-paper { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.tear-pages .art-TearFront { background-image: none; }
+.tear-countdown { flex-direction: row; align-items: flex-end; }
+.tear-digit { flex-shrink: 0; }
+.miss-heart-half { position: absolute; top: 348px; width: 106px; height: 96px; }
+.miss-heart-left { left: 157px; }
+.miss-heart-right { left: 263px; }
+
+#picked-day { position: absolute; left: 676px; top: 26px; width: 88px; height: 80px; padding-top: 38px; align-items: center; }
+.calendar-title-icon { position: absolute; left: 12px; top: 10px; width: 28px; height: 24px; }
+#stage-screen .calendar-cell { border-color: #c4b3fb; }
+
+.desk #day-summary { left: 380px; top: 196px; width: 680px; height: 612px; }

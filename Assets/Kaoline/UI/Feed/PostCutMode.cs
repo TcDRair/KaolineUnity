@@ -79,12 +79,13 @@ namespace Kaoline
         {
             var toggle = Control("", () =>
             {
+                row.panel?.visualTree.Q("discover-outline")?.RemoveFromHierarchy();
                 active = active == row ? null : row;
                 Update();
             }, "post-cut-toggle", "toggle-cut-" + post.id);
-            toggle.Add(Box("scissors"));
             toggle.Add(Box("art-CutLine"));
-            row.Insert(0, toggle);
+            toggle.Add(Box("scissors"));
+            row.Add(toggle);
             var targets = new List<(ScrapPiece piece, Image source, Button button)>();
             // A mismatched target can give pointer feedback, but must never accept a submit.
             row.RegisterCallback<PointerDownEvent>(evt =>

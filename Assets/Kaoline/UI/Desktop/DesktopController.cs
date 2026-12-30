@@ -182,7 +182,6 @@ namespace Kaoline
             var outcome = last?.ResolveNight(catalog) ?? NightOutcome.InProgress;
             if (showSummary && last != null && outcome != NightOutcome.Bad)
             {
-                ShowCalendar();
                 ShowSummary(history, last, last.Stage.day + 1);
                 return;
             }
@@ -305,8 +304,22 @@ namespace Kaoline
                     restore.Focus();
                 }
                 string prefix = id == "app" ? "" : id + "-";
-                frame.Q<Button>(prefix + "minimize").clicked += Hide;
-                frame.Q<Button>(prefix + (id == "puzzle" ? "close" : "close-window")).clicked += () =>
+                var minimize = frame.Q<Button>(prefix + "minimize");
+                var close = frame.Q<Button>(prefix + (id == "puzzle" ? "close" : "close-window"));
+                var icon = Box("window-title-icon art-" + (id switch
+                {
+                    "app" => "FeedIcon",
+                    "profile" => "ProfileIcon",
+                    "status" => "StatusIcon",
+                    "puzzle" => "TrendIcon",
+                    _ => "DraftIcon"
+                }));
+                icon.pickingMode = PickingMode.Ignore;
+                window.Q(className: "window-bar").Insert(0, icon);
+                minimize.AddToClassList("art-Minimize");
+                close.AddToClassList("art-Close");
+                minimize.clicked += Hide;
+                close.clicked += () =>
                 {
                     if (id == "editor" && nav.Page == Page.Draft) BackToFeed();
                     else Hide();
@@ -334,8 +347,9 @@ namespace Kaoline
             windows.SetSuspicion(run.Suspicion);
             header.Q<Button>("show-editor").tooltip = run.IsEvening ? "답장" : "글쓰기";
             header.Q("show-editor").EnableInClassList("art-Reply", run.IsEvening);
-            header.Q("clock").EnableInClassList("art-Moon", run.IsEvening);
-            header.Q<Label>("dday").text = $"D-{catalog.calendarDays - stage.day:00}";
+            header.Q("clock").EnableInClassList("art-MoonIcon", run.IsEvening);
+            header.Q("clock").EnableInClassList("art-Sun", !run.IsEvening);
+            header.Q<Label>("dday").text = DayCountdown(catalog.calendarDays, stage.day);
             if (run.IsPreview && header.Q("preview-badge") == null)
                 header.Add(Text("미리보기 · 저장 안 함", "meta", "preview-badge"));
             RefreshCaption();
@@ -454,7 +468,7 @@ namespace Kaoline
         }
 
         private VisualElement DesktopNight() =>
-            ReplyView.Build(session, art, posts, ReplyPicker, FinishDay);
+            ReplyView.Build(session, art, posts, ReplyPicker, FinishDay, DayCountdown(catalog.calendarDays, stage.day));
 
         private void FinishDay()
         {
@@ -463,14 +477,21 @@ namespace Kaoline
             else Notice("저장 실패", "저장 공간을 확인하고 다시 시도하세요.", "확인");
         }
 
+        internal static string DayCountdown(int calendarDays, int day) => $"D-{Mathf.Max(0, calendarDays - day)}";
+
         private static void PositionPage(VisualElement front, MotionProfile motion, float elapsed)
         {
-            float t = motion.Sample(elapsed);
-            var position = motion.Position(StudioMotion.Tear, t);
-            var scale = MotionProfile.Stretch(StudioMotion.Tear, t);
-            front.style.scale = new Scale(new Vector3(scale.x, scale.y, 1));
-            front.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Tear, t)));
-            front.style.translate = new Translate(position.x, position.y);
+            float time = 1.97f * Mathf.Clamp01((elapsed - motion.delay) / motion.duration);
+            int fold = time < .15f ? 1 : time < .30f ? 2 : 3;
+            var paper = front.Q<Image>("tear-paper");
+            if (paper?.userData is Texture2D[] frames) paper.image = frames[fold - 1];
+            float progress = Mathf.InverseLerp(.83f, 1.97f, time);
+            float swing = Mathf.Sin(progress * Mathf.PI * 4);
+            front.style.rotate = new Rotate(Angle.Degrees(swing * Mathf.Clamp(motion.degrees, -8, 8)));
+            float x = swing * motion.offset.x;
+            float y = motion.offset.y * progress * progress;
+            front.style.translate = new Translate(Mathf.Round(x), Mathf.Round(y));
+            front.style.opacity = time < .30f ? 1 : Mathf.Lerp(1, .80f, Mathf.InverseLerp(.30f, .70f, time));
             front.style.display = elapsed >= motion.Total ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
@@ -483,14 +504,30 @@ namespace Kaoline
             VisualElement PageSheet(string style, int number)
             {
                 var page = Box(style);
-                var digits = new SpriteNumber();
-                digits.Set(number.ToString(), 80);
+                var digits = Box("tear-countdown");
+                char previous = '\0';
+                foreach (char c in DayCountdown(catalog.calendarDays, number))
+                {
+                    var digit = art.Picture("Art/Final/Day1Motion/TearDigit" + (c == '-' ? "Minus" : c.ToString()), "tear-digit");
+                    if (digit.image != null)
+                    {
+                        digit.style.width = digit.image.width;
+                        digit.style.height = digit.image.height;
+                    }
+                    if (previous != '\0') digit.style.marginLeft = previous == '1' ? 12 : 6;
+                    digits.Add(digit);
+                    previous = c;
+                }
                 page.Add(digits);
                 pages.Add(page);
                 return page;
             }
             PageSheet("art-TearBack", nextDay);
             var front = PageSheet("art-TearFront", day.Stage.day);
+            var paper = art.Picture("Art/Final/Day1Motion/TearPaper1", "tear-paper");
+            paper.name = "tear-paper";
+            paper.userData = Enumerable.Range(1, 3).Select(i => art.Load("Art/Final/Day1Motion/TearPaper" + i)).ToArray();
+            front.Insert(0, paper);
             var motion = MotionProfile.Load(StudioMotion.Tear);
             if (previewTime.HasValue) PositionPage(front, motion, previewTime.Value);
             else
@@ -577,30 +614,49 @@ namespace Kaoline
             else timeline.Scroll.Focus();
         }
 
-        private static void AnimateMiss(VisualElement board, VisualElement heart)
+        private void AnimateMiss(VisualElement panel, VisualElement board, VisualElement heart)
         {
             var motion = MotionProfile.Load(StudioMotion.Drop);
             var falling = board.Query(className: "falling").ToList()
-                .Select(slot => (image: slot.Q(className: "paper-image"), tape: slot.Q(className: "paper-tape")))
+                .Select(slot => slot.Q(className: "paper-image"))
                 .ToArray();
+            var heartFrames = Enumerable.Range(1, 12).Select(i => art.Load($"Art/Final/Day1Motion/Heart{i:00}")).ToArray();
+            var crack = art.Load("Art/Final/Day1Motion/HeartCrack");
+            var left = art.Picture("Art/Final/Day1Motion/HeartLeft", "miss-heart-half");
+            left.AddToClassList("miss-heart-left");
+            var right = art.Picture("Art/Final/Day1Motion/HeartRight", "miss-heart-half");
+            right.AddToClassList("miss-heart-right");
+            panel.Add(left);
+            panel.Add(right);
+            left.style.display = right.style.display = DisplayStyle.None;
             var start = Time.realtimeSinceStartup;
             IVisualElementScheduledItem timer = null;
             timer = board.schedule.Execute(() =>
             {
-                var elapsed = Time.realtimeSinceStartup - start;
-                var t = motion.Sample(elapsed);
-                var p = motion.Position(StudioMotion.Drop, t);
-                var scale = MotionProfile.Stretch(StudioMotion.Drop, t);
-                foreach (var (image, tape) in falling)
+                float elapsed = Time.realtimeSinceStartup - start;
+                float time = 2.50f * Mathf.Clamp01((elapsed - motion.delay) / motion.duration);
+                float fall = Mathf.InverseLerp(.83f, 2.50f, time);
+                float drop = motion.offset.y * fall * fall - 16 * Mathf.Abs(Mathf.Sin(fall * Mathf.PI * 3)) * (1 - fall);
+                foreach (var image in falling)
                 {
-                    image.style.scale = new Scale(new Vector3(scale.x, scale.y, 1));
-                    image.style.translate = tape.style.translate = new Translate(p.x, p.y);
-                    image.style.rotate = tape.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Drop, t)));
+                    float enter = -32 * (1 - Mathf.InverseLerp(.10f, .17f, time));
+                    image.style.translate = new Translate(0, Mathf.Round(time < .83f ? enter : drop));
                 }
-                heart.EnableInClassList("art-JudgeHeart", t < .32f);
-                heart.EnableInClassList("art-JudgeBroken", t >= .32f);
-                heart.style.translate = new Translate(0, -24 * Mathf.Sin(Mathf.PI * t));
-                heart.style.scale = new Scale(new Vector3(scale.y, scale.x, 1));
+                if (time >= .83f)
+                {
+                    heart.style.display = DisplayStyle.None;
+                    left.style.display = right.style.display = DisplayStyle.Flex;
+                    left.style.translate = new Translate(-Mathf.Round(42 * fall), Mathf.Round(drop));
+                    right.style.translate = new Translate(Mathf.Round(48 * fall), Mathf.Round(drop));
+                }
+                else if (time >= .63f) heart.style.backgroundImage = new StyleBackground(crack);
+                else if (time >= .23f)
+                    heart.style.backgroundImage = new StyleBackground(heartFrames[Mathf.Min(11, (int)((time - .23f) / .033f))]);
+                float pop = time < .04f ? .86f : time < .08f ? 1.03f : 1;
+                panel.style.scale = new Scale(Vector3.one * pop);
+                float shake = time < .63f || time >= 1.03f ? 0 :
+                    Mathf.Round(16 * Mathf.Cos((time - .63f) * 70) * (1 - Mathf.InverseLerp(.63f, 1.03f, time)));
+                panel.style.translate = new Translate(shake, 0);
                 if (elapsed >= motion.Total) timer.Pause();
             }).Every(16);
         }
@@ -609,6 +665,8 @@ namespace Kaoline
         {
             var panel = art.Panels.Content("ResultScreen");
             panel.name = "judgment";
+            panel.EnableInClassList("art-Judge", matched);
+            panel.EnableInClassList("art-JudgeWrong", !matched);
             var board = panel.Q(className: "judgment-board");
             foreach (var piece in run.Scraps.Items)
             {
@@ -629,7 +687,7 @@ namespace Kaoline
             panel.Add(board);
             var heart = Box("art-JudgeHeart");
             panel.Add(heart);
-            if (!matched) AnimateMiss(board, heart);
+            if (!matched) AnimateMiss(panel, board, heart);
             var next = Control("", () =>
             {
                 overlay.Close(false);

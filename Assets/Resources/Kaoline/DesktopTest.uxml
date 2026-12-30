@@ -4,16 +4,17 @@
     <Style src="Parts.uss" />
     <ui:VisualElement class="desktop-frame alternative" name="desktop-frame">
         <ui:VisualElement name="layer-back-decor" class="desktop-layer" picking-mode="Ignore">
-            <ui:VisualElement name="note" class="art-Note"/>
+            <ui:VisualElement name="note" class="art-Note">
+                <ui:VisualElement class="note-title-icon art-NoteIcon" picking-mode="Ignore"/>
+                <ui:VisualElement class="note-paper art-NotePaper" picking-mode="Ignore"/>
+                <ui:VisualElement class="note-drawing art-NoteDrawing" picking-mode="Ignore"/>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="layer-mid-windows" class="desktop-body desktop-layer" picking-mode="Ignore">
             <ui:VisualElement class="pixel-window desk-side" name="profile">
-                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
-                <ui:VisualElement class="art-ProfileSpotlight" picking-mode="Ignore"/>
+                <ui:VisualElement class="window-shadow" picking-mode="Ignore"/>
                 <ui:VisualElement class="frame-art art-Profile" picking-mode="Ignore"/>
-                <ui:VisualElement class="character-absorb-anchor" picking-mode="Ignore">
+                <ui:VisualElement class="art-ProfileSpotlight" picking-mode="Ignore"/>                <ui:VisualElement class="character-absorb-anchor" picking-mode="Ignore">
                     <ui:VisualElement class="character-absorb-fx" picking-mode="Ignore"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="window-bar" name="profile-bar" tooltip="프로필">
@@ -22,9 +23,8 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window desk-side" name="status">
-                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
+                <ui:VisualElement class="window-shadow" picking-mode="Ignore"/>
+                <ui:VisualElement class="frame-art art-Status" picking-mode="Ignore"/>
                 <ui:VisualElement class="status-clip">
                     <ui:VisualElement class="stats-box" name="desk-stats">
                         <ui:VisualElement class="meter" name="followers-meter">
@@ -47,43 +47,32 @@
                         <ui:VisualElement name="history" class="chart" />
                         <ui:VisualElement class="graph-phases"><ui:Label text="낮"/><ui:Label text="밤"/></ui:VisualElement>
                     </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement class="frame-art art-Status" picking-mode="Ignore"/>
-                <ui:VisualElement class="window-bar" name="status-bar" tooltip="상태">
+                </ui:VisualElement>                <ui:VisualElement class="window-bar" name="status-bar" tooltip="상태">
                     <ui:Label class="bar-title" name="status-title" text="상태"/>
                     <ui:VisualElement class="window-tools"><ui:Button name="status-minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="status-close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window desk-app" name="app">
-                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
-                <ui:VisualElement class="workspace" name="desk-workspace"/>
-                <ui:VisualElement name="resize" class="art-ResizeGrip"/>
+                <ui:VisualElement class="window-shadow" picking-mode="Ignore"/>
                 <ui:VisualElement class="frame-art art-App" picking-mode="Ignore"/>
-                <ui:VisualElement class="window-bar" name="app-bar" tooltip="SNS">
+                <ui:VisualElement class="workspace" name="desk-workspace"/>
+                <ui:VisualElement name="resize" class="art-ResizeGrip"/>                <ui:VisualElement class="window-bar" name="app-bar" tooltip="SNS">
                     <ui:Label class="bar-title" name="app-title" text="SNS"/>
                     <ui:VisualElement class="window-tools"><ui:Button name="minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window desk-app" name="editor">
-                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
-                <ui:VisualElement class="workspace" name="editor-workspace"/>
+                <ui:VisualElement class="window-shadow" picking-mode="Ignore"/>
                 <ui:VisualElement class="frame-art art-Draft" picking-mode="Ignore"/>
-                <ui:VisualElement class="window-bar" name="editor-bar" tooltip="글쓰기">
+                <ui:VisualElement class="workspace" name="editor-workspace"/>                <ui:VisualElement class="window-bar" name="editor-bar" tooltip="글쓰기">
                     <ui:Label class="bar-title" name="editor-title" text="글쓰기"/>
                     <ui:VisualElement class="window-tools"><ui:Button name="editor-minimize" tooltip="최소화" class="control window-tool"/><ui:Button name="editor-close-window" tooltip="창 닫기" class="control window-tool"/></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="pixel-window puzzle" name="puzzle">
-                <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
-                <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
-                <ui:VisualElement name="pieces"/>
+                <ui:VisualElement class="window-shadow" picking-mode="Ignore"/>
                 <ui:VisualElement class="frame-art art-Trend" picking-mode="Ignore"/>
-                <ui:VisualElement class="window-bar" name="puzzle-bar" tooltip="트렌드">
+                <ui:VisualElement name="pieces"/>                <ui:VisualElement class="window-bar" name="puzzle-bar" tooltip="트렌드">
                     <ui:Label class="bar-title" text="트렌드"/>
                     <ui:VisualElement class="window-tools">
                         <ui:Button class="control window-tool" name="puzzle-minimize" tooltip="최소화"/>
@@ -109,6 +98,11 @@
             <ui:Button name="show-status" class="control task-key art-StatusKey" tooltip="상태"/>
             <ui:Button name="show-puzzle" class="control task-key art-TrendKey" tooltip="트렌드"/>
             <ui:Button name="show-editor" class="control task-key art-Edit" tooltip="글쓰기"/>
+            <ui:VisualElement class="task-divider task-divider-left art-BarDivider" picking-mode="Ignore"/>
+            <ui:VisualElement class="task-divider task-divider-right art-BarDivider" picking-mode="Ignore"/>
+            <ui:VisualElement name="keyboard-indicator" class="art-Keyboard" picking-mode="Ignore"/>
+            <ui:VisualElement class="task-day-box art-DayBox" picking-mode="Ignore"/>
+            <ui:VisualElement class="task-day-calendar art-DayCalendar" picking-mode="Ignore"/>
             <ui:VisualElement name="clock" class="art-Sun"/>
             <ui:Label name="dday" class="dday"/>
         </ui:VisualElement>

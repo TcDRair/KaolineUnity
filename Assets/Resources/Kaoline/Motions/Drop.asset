@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 173f5020db021e24a9dd32b5effcc873, type: 3}
   m_Name: Drop
   m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.MotionProfile
-  duration: 0.35
+  duration: 2.5
   delay: 0
-  offset: {x: -12, y: 52}
-  degrees: -15
+  offset: {x: 0, y: 210}
+  degrees: 0
   curve:
     serializedVersion: 2
     m_Curve:

@@ -116,60 +116,71 @@ namespace Kaoline
             layer.StretchToParentSize();
             frame.Add(layer);
             ShowNext(layer, run, art);
-            var profile = frame.Q("profile");
-            var anchor = profile.Q(className: "character-absorb-anchor") ?? profile;
-            var task = frame.Q("show-profile");
+            var task = frame.Q("keyboard-indicator");
+            if (task == null) return;
             float nextFlight = 0;
             IVisualElementScheduledItem pulse = null;
-            void Reset()
-            {
-                profile.RemoveFromClassList("absorbing");
-                task.RemoveFromClassList("absorb-pulse");
-            }
-            void Arrive(bool minimized)
-            {
-                Reset();
-                if (minimized) task.AddToClassList("absorb-pulse");
-                else profile.AddToClassList("absorbing");
-                pulse?.Pause();
-                pulse = layer.schedule.Execute(Reset).StartingIn(450);
-            }
-            void Fly(Face face, Vector2 start)
+            void Reset() => task.RemoveFromClassList("absorb-pulse");
+
+            void Fly(Face face, VisualElement source)
             {
                 var motion = MotionProfile.Load(StudioMotion.Discover);
+                var sourceRect = source.ChangeCoordinatesTo(frame, source.contentRect);
+                var start = sourceRect.center;
+                layer.Q("discover-outline")?.RemoveFromHierarchy();
+                var highlight = Box("discover-outline");
+                highlight.name = "discover-outline";
+                highlight.pickingMode = PickingMode.Ignore;
+                highlight.style.left = Mathf.Round(sourceRect.x);
+                highlight.style.top = Mathf.Round(sourceRect.y);
+                highlight.style.width = Mathf.Round(sourceRect.width);
+                highlight.style.height = Mathf.Round(sourceRect.height);
+                layer.Add(highlight);
                 var orb = Box("discover-orb");
                 orb.name = "discover-" + face.id;
                 orb.pickingMode = PickingMode.Ignore;
-                orb.Add(art.Picture("Words/" + face.words, "discover-face"));
-                var spark = Box("art-Emoji05_Star discover-spark");
-                spark.pickingMode = PickingMode.Ignore;
-                orb.Add(spark);
+                var faceImage = art.Picture("Words/" + face.words, "discover-face");
+                orb.Add(faceImage);
+                var notes = new[] { 75, 85, 92, 97, 100, 110 }
+                    .Select(size => (size, texture: art.Load($"Art/Final/Day1Motion/Note{size:000}"))).ToArray();
                 layer.BringToFront();
                 layer.Add(orb);
                 float begin = Mathf.Max(Time.realtimeSinceStartup, nextFlight);
-                nextFlight = begin + .18f;
+                nextFlight = begin + motion.Total;
                 void Tick()
                 {
                     float elapsed = Time.realtimeSinceStartup - begin;
-                    bool minimized = profile.resolvedStyle.display == DisplayStyle.None;
+                    float t = 1.23f * Mathf.Clamp01((elapsed - motion.delay) / motion.duration);
                     if (elapsed >= motion.Total)
                     {
                         orb.RemoveFromHierarchy();
-                        Arrive(minimized);
+                        task.AddToClassList("absorb-pulse");
+                        pulse?.Pause();
+                        pulse = layer.schedule.Execute(Reset).StartingIn(130);
                         return;
                     }
-                    float t = motion.Sample(elapsed);
-                    var end = frame.WorldToLocal((minimized ? task : anchor).worldBound.center);
-                    var center = Vector2.Lerp(start, end, t) + motion.Position(StudioMotion.Discover, t);
-                    center.y = Mathf.Max(32, center.y);
-                    orb.style.left = center.x - 68;
-                    orb.style.top = center.y - 32;
-                    orb.style.opacity = elapsed < motion.delay ? 0 : 1;
-                    float pop = MotionProfile.Stretch(StudioMotion.Discover, t).x;
-                    float size = pop * Mathf.Lerp(1, .15f, Mathf.SmoothStep(0, 1, (t - .72f) / .28f));
-                    orb.style.scale = new Scale(new Vector3(size, size, 1));
-                    spark.style.rotate = new Rotate(Angle.Degrees(180 * t));
-                    orb.style.rotate = new Rotate(Angle.Degrees(motion.Rotation(StudioMotion.Discover, t)));
+                    float flight = Mathf.InverseLerp(.63f, 1.10f, t);
+                    var end = frame.WorldToLocal(task.worldBound.center);
+                    var center = Vector2.Lerp(start, end, flight) + motion.Position(StudioMotion.Discover, flight);
+                    float pop = t < .50f ? 100 + 10 * Mathf.Sin(Mathf.InverseLerp(.30f, .50f, t) * Mathf.PI) :
+                        Mathf.Lerp(100, 75, flight);
+                    var note = notes.OrderBy(item => Mathf.Abs(item.size - pop)).First();
+                    float faceWidth = faceImage.image ? faceImage.image.width : 100;
+                    float width = (faceWidth + 28) * note.size / 100f;
+                    float height = note.texture ? note.texture.height : 40;
+                    orb.style.backgroundImage = new StyleBackground(note.texture);
+                    orb.style.width = Mathf.Round(width);
+                    orb.style.height = height;
+                    orb.style.left = Mathf.Round(center.x - width / 2);
+                    orb.style.top = Mathf.Round(center.y - height / 2);
+                    orb.style.opacity = t < .30f || t >= 1.10f ? 0 : 1;
+                    if (highlight.parent != null)
+                    {
+                        float fill = t < .30f ? Mathf.InverseLerp(0, .30f, t) : t < .73f ? 1 : 0;
+                        highlight.style.backgroundColor = new Color(.55f, .85f, .98f, .45f * fill);
+                        highlight.style.borderBottomWidth = highlight.style.borderTopWidth =
+                            highlight.style.borderLeftWidth = highlight.style.borderRightWidth = t >= .30f ? 1 : 0;
+                    }
                 }
                 Tick();
                 orb.schedule.Execute(Tick).Every(16);
@@ -182,7 +193,7 @@ namespace Kaoline
                     if (message is Post post)
                     {
                         var row = frame.Q("post-" + post.id);
-                        if (row != null) Fly(face, frame.WorldToLocal(Source(row, post, face).worldBound.center));
+                        if (row != null) Fly(face, Source(row, post, face));
                     }
                     else
                     {
@@ -194,7 +205,7 @@ namespace Kaoline
                             void Launch()
                             {
                                 if (words.panel != null && words.worldBound.height > 0)
-                                    Fly(face, frame.WorldToLocal(words.worldBound.center));
+                                    Fly(face, words);
                             }
                             // Wait for the thread's initial layout and ScrollTo before reading its position.
                             words.schedule.Execute(Launch);

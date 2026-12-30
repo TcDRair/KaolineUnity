@@ -48,19 +48,6 @@ namespace Kaoline
                 // Keep the full button for clicks, but paint and hover only the fitted cut.
                 button.style.backgroundColor = Color.clear;
                 var polygon = CuttableScrap.Outline(cut, Vector2.one);
-                outline.generateVisualContent += context =>
-                {
-                    if (!button.ClassListContains("cut-highlight")) return;
-                    var rect = Fitted(source);
-                    var pen = context.painter2D;
-                    pen.fillColor = new Color32(255, 100, 170, button.ClassListContains("cut-hover") ? (byte)77 : (byte)23);
-                    pen.BeginPath();
-                    pen.MoveTo(Rect.NormalizedToPoint(rect, polygon[0]));
-                    for (int i = 1; i < polygon.Length; i++)
-                        pen.LineTo(Rect.NormalizedToPoint(rect, polygon[i]));
-                    pen.ClosePath();
-                    pen.Fill(FillRule.OddEven);
-                };
                 button.RegisterCallback<PointerEnterEvent>(evt => Hover(evt.position));
                 button.RegisterCallback<PointerMoveEvent>(evt => Hover(evt.position));
                 button.RegisterCallback<PointerLeaveEvent>(_ => SetHover(false));
@@ -84,8 +71,15 @@ namespace Kaoline
             else
             {
                 button.RegisterCallback<PointerEnterEvent>(_ =>
-                    button.EnableInClassList("cut-hover", button.ClassListContains("cut-highlight")));
-                button.RegisterCallback<PointerLeaveEvent>(_ => button.RemoveFromClassList("cut-hover"));
+                {
+                    button.EnableInClassList("cut-hover", button.ClassListContains("cut-highlight"));
+                    outline.MarkDirtyRepaint();
+                });
+                button.RegisterCallback<PointerLeaveEvent>(_ =>
+                {
+                    button.RemoveFromClassList("cut-hover");
+                    outline.MarkDirtyRepaint();
+                });
             }
             if (cut?.preview && post.Kind != ScrapKind.Text) outline.style.backgroundImage = cut.preview;
             else outline.generateVisualContent += Draw;
@@ -107,11 +101,12 @@ namespace Kaoline
                 {
                     var a = points[i];
                     var b = points[(i + 1) % points.Length];
-                    int count = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(a, b) / 10));
+                    bool solid = button.ClassListContains("cut-hover");
+                    int count = solid ? 1 : Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(a, b) / 16));
                     for (int j = 0; j < count; j++)
                     {
                         pen.MoveTo(Vector2.Lerp(a, b, (float)j / count));
-                        pen.LineTo(Vector2.Lerp(a, b, (j + .6f) / count));
+                        pen.LineTo(Vector2.Lerp(a, b, (j + (solid ? 1 : .625f)) / count));
                     }
                 }
                 pen.Stroke();
@@ -137,33 +132,38 @@ namespace Kaoline
                 name = "rejected-piece", image = cut?.piece ? cut.piece : source.image,
                 pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.ScaleToFit
             };
-            var size = post.Kind == ScrapKind.Image ? new Vector2(108, 92) : new Vector2(124, 42);
+            var size = ghost.image ? new Vector2(ghost.image.width, ghost.image.height) : new Vector2(124, 42);
+            bool text = post.Kind == ScrapKind.Text;
+            var impact = Resources.Load<Texture2D>("Kaoline/Art/Final/Day1Motion/RejectImpact");
+            var droop = Resources.Load<Texture2D>("Kaoline/Art/Final/Day1Motion/RejectDroop");
+            var land = Resources.Load<Texture2D>("Kaoline/Art/Final/Day1Motion/RejectLand");
+            var original = ghost.image;
             ghost.style.position = Position.Absolute;
             ghost.style.width = size.x;
             ghost.style.height = size.y;
             ghost.style.visibility = Visibility.Hidden;
             root.Add(ghost);
             var start = root.WorldToLocal(source.worldBound.center);
-            var motion = MotionProfile.Load(StudioMotion.Drop);
             float begin = Time.realtimeSinceStartup;
             ghost.schedule.Execute(() =>
             {
                 float elapsed = Time.realtimeSinceStartup - begin;
-                if (elapsed >= motion.Total * 2 || source.panel == null || target.panel == null)
+                if (elapsed >= 1.63f || source.panel == null || target.panel == null)
                 {
+                    target.style.translate = StyleKeyword.Null;
                     ghost.RemoveFromHierarchy();
                     return;
                 }
-                float t = motion.Sample(elapsed / 2);
-                float trip = t < .45f ? t / .45f : (1 - t) / .55f;
+                float phase = elapsed - .90f;
+                float trip = phase < 0 ? elapsed / .90f : 1 - Mathf.InverseLerp(.17f, .63f, phase);
                 var end = root.WorldToLocal(target.worldBound.center);
                 var center = Vector2.Lerp(start, end, trip) - size / 2;
                 ghost.style.visibility = Visibility.Visible;
-                ghost.style.left = center.x;
-                ghost.style.top = center.y + (t < .45f ? -48 : 74) * Mathf.Sin(Mathf.PI * trip);
-                float impact = Mathf.Pow(trip, 8);
-                ghost.style.scale = new Scale(new Vector3(1 + .24f * impact, 1 - .26f * impact, 1));
-                ghost.style.rotate = new Rotate(Angle.Degrees(motion.degrees * Mathf.Sin(2 * Mathf.PI * t)));
+                ghost.style.left = Mathf.Round(center.x);
+                ghost.style.top = Mathf.Round(center.y + (phase < 0 ? -48 : 74) * Mathf.Sin(Mathf.PI * trip));
+                target.style.translate = new Translate(0, phase >= 0 && phase < .10f ? 8 : 0);
+                if (text)
+                    ghost.image = phase < 0 ? original : phase < .10f ? impact : phase < .63f ? droop : land;
             }).Every(16);
         }
 
@@ -190,10 +190,43 @@ namespace Kaoline
             var curtain = Box("cut-curtain");
             curtain.name = "cut-animation";
             curtain.StretchToParentSize();
-            var scissors = Box("scissors");
+            var scissors = new Image { scaleMode = ScaleMode.ScaleToFit };
+            var open = Resources.Load<Texture2D>("Kaoline/Art/Final/Day1Motion/ScissorsOpen");
+            var closed = Resources.Load<Texture2D>("Kaoline/Art/Final/Day1Motion/ScissorsClosed");
+            var trace = Box("cut-trace");
+            trace.StretchToParentSize();
+            float traced = 0;
+            trace.generateVisualContent += context =>
+            {
+                if (traced <= 0) return;
+                var pen = context.painter2D;
+                pen.strokeColor = new Color32(57, 41, 82, 255);
+                pen.lineWidth = 2;
+                pen.BeginPath();
+                pen.MoveTo(start + points[0]);
+                float remaining = traced;
+                for (int i = 0; i < points.Length && remaining > 0; i++)
+                {
+                    var a = points[i];
+                    var b = points[(i + 1) % points.Length];
+                    float segment = Vector2.Distance(a, b);
+                    if (segment <= 0) continue;
+                    pen.LineTo(start + Vector2.Lerp(a, b, Mathf.Min(1, remaining / segment)));
+                    remaining -= segment;
+                }
+                pen.Stroke();
+            };
             var piece = new Image { image = cut?.piece ? cut.piece : source.image, scaleMode = ScaleMode.ScaleToFit };
+            var crumbs = new Image
+            {
+                image = Resources.Load<Texture2D>("Kaoline/Art/Final/Day1Motion/Crumbs"),
+                scaleMode = ScaleMode.ScaleToFit
+            };
+            crumbs.style.display = DisplayStyle.None;
             var skip = Control("", Finish, "cut-skip", "skip-cut");
             skip.StretchToParentSize();
+            curtain.Add(trace);
+            curtain.Add(crumbs);
             curtain.Add(scissors);
             curtain.Add(piece);
             curtain.Add(skip);
@@ -205,6 +238,8 @@ namespace Kaoline
             if (preview != null) preview.style.display = DisplayStyle.Flex;
             var cutting = MotionProfile.Load(StudioMotion.Cut);
             var attaching = MotionProfile.Load(StudioMotion.Attach);
+            float cutTime = cutting.Total * (post.Kind == ScrapKind.Text ? .5f : 1);
+            var pieceSize = piece.image ? new Vector2(piece.image.width, piece.image.height) : max - min;
             float begin = Time.realtimeSinceStartup;
             curtain.schedule.Execute(Tick).Every(16);
             if (size.x > 0 && size.y > 0) Tick();
@@ -221,21 +256,28 @@ namespace Kaoline
             void Tick()
             {
                 float time = Time.realtimeSinceStartup - begin;
-                if (time >= cutting.Total + attaching.Total) { Finish(); return; }
-                bool flying = time >= cutting.Total;
+                if (time >= cutTime + attaching.Total) { Finish(); return; }
+                bool flying = time >= cutTime;
                 scissors.style.display = flying ? DisplayStyle.None : DisplayStyle.Flex;
                 piece.style.display = flying ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!flying)
                 {
-                    float left = length * cutting.Sample(time);
+                    float left = length * cutting.Sample(time * cutting.Total / cutTime);
+                    traced = left;
+                    trace.MarkDirtyRepaint();
+                    scissors.image = Mathf.FloorToInt(time * 10) % 2 == 0 ? open : closed;
                     for (int i = 0; i < points.Length; i++)
                     {
                         Vector2 a = points[i], b = points[(i + 1) % points.Length];
                         float distance = Vector2.Distance(a, b);
                         if (distance > 0 && left <= distance)
                         {
-                            Place(scissors, start + Vector2.Lerp(a, b, left / distance), post.Kind == ScrapKind.Text ? new Vector2(36, 28) : new Vector2(50, 40));
-                            scissors.style.rotate = new Rotate(Angle.Degrees(Vector2.SignedAngle(Vector2.right, b - a)));
+                            float angle = 90 * Mathf.Round(Vector2.SignedAngle(Vector2.right, b - a) / 90);
+                            var blade = start + Vector2.Lerp(a, b, left / distance);
+                            var scissorSize = new Vector2(scissors.image.width, scissors.image.height);
+                            var handle = (Vector2)(Quaternion.Euler(0, 0, angle) * new Vector3(-scissorSize.x * .40f, 0));
+                            Place(scissors, blade + handle, scissorSize);
+                            scissors.style.rotate = new Rotate(Angle.Degrees(angle));
                             break;
                         }
                         left -= distance;
@@ -243,14 +285,24 @@ namespace Kaoline
                     return;
                 }
                 if (preview != null) preview.style.display = DisplayStyle.None;
+                trace.style.display = DisplayStyle.None;
                 source.image = post.Kind == ScrapKind.Text ? null : cut?.hole;
                 source.EnableInClassList("scrap-hole", post.Kind == ScrapKind.Text || cut == null || !cut.hole);
-                float t = attaching.Sample(time - cutting.Total);
                 var bounds = destination.ChangeCoordinatesTo(root, destination.contentRect);
-                var center = Vector2.Lerp(origin, bounds.center, t) + attaching.Position(StudioMotion.Attach, t);
-                var stretch = MotionProfile.Stretch(StudioMotion.Attach, t);
-                Place(piece, center, Vector2.Scale(Vector2.Lerp(max - min, bounds.size, t), stretch));
-                piece.style.rotate = new Rotate(Angle.Degrees(attaching.Rotation(StudioMotion.Attach, t)));
+                float phase = .80f * Mathf.Clamp01((time - cutTime - attaching.delay) / attaching.duration);
+                var raised = origin - new Vector2(0, 16);
+                if (post.Kind == ScrapKind.Image && crumbs.image)
+                {
+                    crumbs.style.display = DisplayStyle.Flex;
+                    Place(crumbs, new Vector2(origin.x, start.y + max.y), new Vector2(crumbs.image.width, crumbs.image.height));
+                }
+                float flight = Mathf.InverseLerp(.17f, .50f, phase);
+                var center = phase < .17f
+                    ? Vector2.Lerp(origin, raised, phase / .17f)
+                    : Vector2.Lerp(raised, bounds.center, flight) + attaching.Position(StudioMotion.Attach, flight);
+                if (phase > .50f && phase < .73f)
+                    center.x += Mathf.Sin(Mathf.InverseLerp(.50f, .73f, phase) * Mathf.PI * 3) * 8;
+                Place(piece, center, pieceSize);
             }
 
             void Place(VisualElement image, Vector2 center, Vector2 bounds)

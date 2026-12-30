@@ -158,7 +158,7 @@ public sealed class MotionInspector
             var path = "Media/Prototype0";
             if (kind == StudioMotion.Cut)
             {
-                path = "Art/Figma/Scissors";
+                path = "Art/Figma/Final/Scissors";
                 var bounds = new Rect(center - new Vector2(62, 62), new Vector2(124, 124));
                 GUI.Box(bounds, "");
                 float phase = t * 4;

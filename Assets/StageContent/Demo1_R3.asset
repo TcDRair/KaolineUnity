@@ -147,6 +147,6 @@ MonoBehaviour:
       words: DemoR3Reply0
   media:
   - key: Prototype2
-    image: {fileID: 2800000, guid: 6cade852a88443019164a5ee7de36a52, type: 3}
+    image: {fileID: 2800000, guid: 19983b78b461418caefb36db25e93613, type: 3}
   - key: Prototype3
-    image: {fileID: 2800000, guid: 8c5a7e868fe84c87908965a1243afb90, type: 3}
+    image: {fileID: 2800000, guid: 4f3d8fe75b7d47cdb3d90221d3608a7d, type: 3}

@@ -1,92 +1,92 @@
-#show-editor.art-Reply { background-image: url("Art/Figma/Reply.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-#suspicion-icon.art-Alert { background-image: url("Art/Figma/Alert.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-#suspicion-icon.art-Watching { background-image: url("Art/Figma/Watching.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-App { -unity-slice-top: 52; -unity-slice-bottom: 12; -unity-slice-left: 12; -unity-slice-right: 76; -unity-slice-scale: 1px; background-image: url("Art/Figma/App.png"); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; }
-.art-Back { background-image: url("Art/Figma/Back.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Bar { background-image: url("Art/Figma/Bar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+#show-editor.art-Reply { background-image: url("Art/Figma/Final/Reply.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+#suspicion-icon.art-Alert { background-image: url("Art/Figma/Final/Alert.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+#suspicion-icon.art-Watching { background-image: url("Art/Figma/Final/Watching.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-App { -unity-slice-top: 42; -unity-slice-bottom: 4; -unity-slice-left: 4; -unity-slice-right: 4; -unity-slice-scale: 1px; background-image: url("Art/Figma/Final/App.png"); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; }
+.art-Back { background-image: url("Art/Figma/Final/Back.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Bar { background-image: url("Art/Figma/Final/Bar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Broken { background-image: url("Art/Figma/Broken.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Closed { background-image: url("Art/Figma/Closed.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Closed { background-image: url("Art/Figma/Final/Closed.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Dark { background-image: url("Art/Figma/Dark.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Double { background-image: url("Art/Figma/Double.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Draft { background-image: url("Art/Figma/Draft.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Edit { background-image: url("Art/Figma/Edit.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Erase { background-image: url("Art/Figma/Erase.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Draft { background-image: url("Art/Figma/Final/Draft.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Edit { background-image: url("Art/Figma/Final/Edit.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Erase { background-image: url("Art/Figma/Final/Erase.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Exit { background-image: url("Art/Figma/Exit.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Feed { background-image: url("Art/Figma/Feed.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Feed { background-image: url("Art/Figma/Final/Feed.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Flag { background-image: url("Art/Figma/Flag.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Heart { background-image: url("Art/Figma/Heart.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Heart { background-image: url("Art/Figma/Final/Heart.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Home { background-image: url("Art/Figma/Home.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Judge { background-image: url("Art/Figma/Judge.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Moon, #clock.art-Moon { background-image: url("Art/Figma/Moon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Next { background-image: url("Art/Figma/Next.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Night { background-image: url("Art/Figma/Night.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Note { background-image: url("Art/Figma/Note.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Judge { background-image: url("Art/Figma/Final/Judge.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Moon { background-image: url("Art/Figma/Final/Moon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Next { background-image: url("Art/Figma/Final/Next.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Night { background-image: url("Art/Figma/Final/Night.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Note { background-image: url("Art/Figma/Final/Note.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Options { background-image: url("Art/Figma/Options.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-People { background-image: url("Art/Figma/People.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-People { background-image: url("Art/Figma/Final/People.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Photo { background-image: url("Art/Figma/Photo.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Plus { background-image: url("Art/Figma/Plus.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Profile { background-image: url("Art/Figma/Profile.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-ProfileKey { background-image: url("Art/Figma/ProfileKey.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Send { background-image: url("Art/Figma/Send.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Settings { background-image: url("Art/Figma/Settings.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Sky { background-image: url("Art/Figma/Sky.png"); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; }
-.art-Status { background-image: url("Art/Figma/Status.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-StatusKey { background-image: url("Art/Figma/StatusKey.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Profile { background-image: url("Art/Figma/Final/Profile.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-ProfileKey { background-image: url("Art/Figma/Final/ProfileKey.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Send { background-image: url("Art/Figma/Final/Send.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Settings { background-image: url("Art/Figma/Final/Settings.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Sky { background-image: url("Art/Figma/Final/Sky.png"); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; }
+.art-Status { background-image: url("Art/Figma/Final/Status.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-StatusKey { background-image: url("Art/Figma/Final/StatusKey.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Sticker { background-image: url("Art/Figma/Sticker.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Summary { background-image: url("Art/Figma/Summary.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Sun { background-image: url("Art/Figma/Sun.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Tape { background-image: url("Art/Figma/Tape.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Summary { background-image: url("Art/Figma/Final/Summary.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Sun { background-image: url("Art/Figma/Final/Sun.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Tape { background-image: url("Art/Figma/Final/Tape.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Title { background-image: url("Art/Figma/Title.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Trend { background-image: url("Art/Figma/Trend.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-TrendKey { background-image: url("Art/Figma/TrendKey.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Upload { background-image: url("Art/Figma/Upload.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Write { background-image: url("Art/Figma/Write.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.replies .art-Draft { background-image: url("Art/Figma/Letter.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Trend { background-image: url("Art/Figma/Final/Trend.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-TrendKey { background-image: url("Art/Figma/Final/TrendKey.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Upload { background-image: url("Art/Figma/Final/Upload.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Write { background-image: url("Art/Figma/Final/Write.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.replies .art-Draft { background-image: url("Art/Figma/Final/Letter.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .triple .art-Trend { background-image: url("Art/Figma/Triple.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Back:hover { background-image: url("Art/Figma/BackHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Back:hover { background-image: url("Art/Figma/Final/BackHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Exit:hover { background-image: url("Art/Figma/ExitHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Home:hover { background-image: url("Art/Figma/HomeHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Moon:hover { background-image: url("Art/Figma/MoonHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Next:hover { background-image: url("Art/Figma/NextHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Send:hover { background-image: url("Art/Figma/SendHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Write:hover { background-image: url("Art/Figma/WriteHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Back:active { background-image: url("Art/Figma/BackDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Moon:hover { background-image: url("Art/Figma/Final/MoonHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Next:hover { background-image: url("Art/Figma/Final/NextHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Send:hover { background-image: url("Art/Figma/Final/SendHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Write:hover { background-image: url("Art/Figma/Final/WriteHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Back:active { background-image: url("Art/Figma/Final/BackDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Exit:active { background-image: url("Art/Figma/ExitDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Home:active { background-image: url("Art/Figma/HomeDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Moon:active { background-image: url("Art/Figma/MoonDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Next:active { background-image: url("Art/Figma/NextDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Send:active { background-image: url("Art/Figma/SendDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Write:active { background-image: url("Art/Figma/WriteDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Back:disabled { background-image: url("Art/Figma/BackDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Moon:active { background-image: url("Art/Figma/Final/MoonDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Next:active { background-image: url("Art/Figma/Final/NextDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Send:active { background-image: url("Art/Figma/Final/SendDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Write:active { background-image: url("Art/Figma/Final/WriteDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Back:disabled { background-image: url("Art/Figma/Final/BackDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Exit:disabled { background-image: url("Art/Figma/ExitDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Home:disabled { background-image: url("Art/Figma/HomeDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Moon:disabled { background-image: url("Art/Figma/MoonDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Next:disabled { background-image: url("Art/Figma/NextDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Send:disabled { background-image: url("Art/Figma/SendDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Write:disabled { background-image: url("Art/Figma/WriteDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Calendar { background-image: url("Art/Figma/Calendar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Memory { background-image: url("Art/Figma/Memory.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Totals { background-image: url("Art/Figma/Totals.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Moon:disabled { background-image: url("Art/Figma/Final/MoonDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Next:disabled { background-image: url("Art/Figma/Final/NextDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Send:disabled { background-image: url("Art/Figma/Final/SendDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Write:disabled { background-image: url("Art/Figma/Final/WriteDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Calendar { background-image: url("Art/Figma/Final/Calendar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Memory { background-image: url("Art/Figma/Final/Memory.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Totals { background-image: url("Art/Figma/Final/Totals.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Start { background-image: url("Art/Figma/Start.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Light { background-image: url("Art/Figma/Light.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Floor { background-image: url("Art/Figma/Floor.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Continue { background-image: url("Art/Figma/Continue.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-StartDay { background-image: url("Art/Figma/StartDay.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-StartDay { background-image: url("Art/Figma/Final/StartDay.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-StartCircle { background-image: url("Art/Figma/StartCircle.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.scissors { background-image: url("Art/Figma/Scissors.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.scissors { background-image: url("Art/Figma/Final/Scissors.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-BedIcon { background-image: url("Art/Figma/BedIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-BgmIcon { background-image: url("Art/Figma/BgmIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-BigPreview { background-image: url("Art/Figma/BigPreview.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-BigPreview { background-image: url("Art/Figma/Final/BigPreview.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-BigUnderline { background-image: url("Art/Figma/BigUnderline.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-BubbleDone { background-image: url("Art/Figma/BubbleDone.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-BubbleLeft { background-image: url("Art/Figma/BubbleLeft.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-BubbleNow { background-image: url("Art/Figma/BubbleNow.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-CalendarFlag { background-image: url("Art/Figma/CalendarFlag.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-BubbleDone { background-image: url("Art/Figma/Final/BubbleDone.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-BubbleLeft { background-image: url("Art/Figma/Final/BubbleLeft.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-BubbleNow { background-image: url("Art/Figma/Final/BubbleNow.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-CalendarFlag { background-image: url("Art/Figma/Final/CalendarFlag.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-ChartGrid { background-image: url("Art/Figma/ChartGrid.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-CommentHeart { background-image: url("Art/Figma/CommentHeart.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-ContinueDisabled { background-image: url("Art/Figma/ContinueDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-CountRing { background-image: url("Art/Figma/CountRing.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-CutLine { background-image: url("Art/Figma/CutLine.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-CountRing { background-image: url("Art/Figma/Final/CountRing.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-CutLine { background-image: url("Art/Figma/Final/CutLine.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-DateCircle { background-image: url("Art/Figma/DateCircle.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-DaySheet { background-image: url("Art/Figma/DaySheet.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-DetachedSlot { background-image: url("Art/Figma/DetachedSlot.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
@@ -118,39 +118,39 @@
 .art-Emoji11_Spoon { background-image: url("Art/Figma/Emoji11_Spoon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Emoji12_Moon { background-image: url("Art/Figma/Emoji12_Moon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-EmojiPad { background-image: url("Art/Figma/EmojiPad.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-EndDay { background-image: url("Art/Figma/EndDay.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-EndDayDisabled { background-image: url("Art/Figma/EndDayDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-EndDayDown { background-image: url("Art/Figma/EndDayDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-EndDayHover { background-image: url("Art/Figma/EndDayHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-EndDay { background-image: url("Art/Figma/Final/EndDay.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-EndDayDisabled { background-image: url("Art/Figma/Final/EndDayDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-EndDayDown { background-image: url("Art/Figma/Final/EndDayDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-EndDayHover { background-image: url("Art/Figma/Final/EndDayHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-FollowerUnderline { background-image: url("Art/Figma/FollowerUnderline.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-FullscreenIcon { background-image: url("Art/Figma/FullscreenIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-InputCard { background-image: url("Art/Figma/InputCard.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-JudgeBoard { background-image: url("Art/Figma/JudgeBoard.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-InputCard { background-image: url("Art/Figma/Final/InputCard.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-JudgeBoard { background-image: url("Art/Figma/Final/JudgeBoard.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-JudgeBroken { background-image: url("Art/Figma/JudgeBroken.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-JudgeHeart { background-image: url("Art/Figma/JudgeHeart.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-KaomojiSlip { background-image: url("Art/Figma/KaomojiSlip.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-JudgeHeart { background-image: url("Art/Figma/Final/JudgeHeart.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-KaomojiSlip { background-image: url("Art/Figma/Final/KaomojiSlip.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-PhotoIcon { background-image: url("Art/Figma/PhotoIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-PostComment { background-image: url("Art/Figma/PostComment.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-PostHeart { background-image: url("Art/Figma/PostHeart.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-PostShare { background-image: url("Art/Figma/PostShare.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-PostComment { background-image: url("Art/Figma/Final/PostComment.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-PostHeart { background-image: url("Art/Figma/Final/PostHeart.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-PostShare { background-image: url("Art/Figma/Final/PostShare.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-ProfileSpotlight { background-image: url("Art/Figma/ProfileSpotlight.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-RemovePhoto { background-image: url("Art/Figma/RemovePhoto.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-ReplyInputBox { background-image: url("Art/Figma/ReplyInputBox.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-ReplyInputBox { background-image: url("Art/Figma/Final/ReplyInputBox.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-ResizeGrip { background-image: url("Art/Figma/ResizeGrip.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-ResultBrace { background-image: url("Art/Figma/ResultBrace.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-ScoreBox { background-image: url("Art/Figma/ScoreBox.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-ScrollThumb { -unity-slice-top: 12; -unity-slice-bottom: 12; background-image: url("Art/Figma/ScrollThumb.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-ScrollThumb { -unity-slice-top: 12; -unity-slice-bottom: 12; background-image: url("Art/Figma/Final/ScrollThumb.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-SfxIcon { background-image: url("Art/Figma/SfxIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-SliderKnob { background-image: url("Art/Figma/SliderKnob.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-SlotImageEmpty { background-image: url("Art/Figma/SlotImageEmpty.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-SlotTextEmpty { background-image: url("Art/Figma/SlotTextEmpty.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-SlotImageEmpty { background-image: url("Art/Figma/Final/SlotImageEmpty.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-SlotTextEmpty { background-image: url("Art/Figma/Final/SlotTextEmpty.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-SmileIcon { background-image: url("Art/Figma/SmileIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-StartCircleDisabled { background-image: url("Art/Figma/StartCircleDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-StartCircleDown { background-image: url("Art/Figma/StartCircleDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-StartCircleHover { background-image: url("Art/Figma/StartCircleHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-StartDayDisabled { background-image: url("Art/Figma/StartDayDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-StartDayDown { background-image: url("Art/Figma/StartDayDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-StartDayHover { background-image: url("Art/Figma/StartDayHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-StartDayDisabled { background-image: url("Art/Figma/Final/StartDayDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-StartDayDown { background-image: url("Art/Figma/Final/StartDayDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-StartDayHover { background-image: url("Art/Figma/Final/StartDayHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-StartDisabled { background-image: url("Art/Figma/StartDisabled.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-StartDown { background-image: url("Art/Figma/StartDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-StartHover { background-image: url("Art/Figma/StartHover.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
@@ -162,7 +162,7 @@
 .art-TabHeart { background-image: url("Art/Figma/TabHeart.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TabRecent { background-image: url("Art/Figma/TabRecent.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TabStar { background-image: url("Art/Figma/TabStar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-TearBack { background-image: url("Art/Figma/TearBack.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-TearBack { background-image: url("Art/Figma/Final/TearBack.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TearFront { background-image: url("Art/Figma/TearFront.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TitleSettings { background-image: url("Art/Figma/TitleSettings.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TitleSettingsDown { background-image: url("Art/Figma/TitleSettingsDown.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
@@ -177,7 +177,7 @@
 .art-WatchAlert4 { background-image: url("Art/Figma/WatchAlert4.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-WatchAlert5 { background-image: url("Art/Figma/WatchAlert5.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-WatchAlert6 { background-image: url("Art/Figma/WatchAlert6.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-Letter { background-image: url("Art/Figma/Letter.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Letter { background-image: url("Art/Figma/Final/Letter.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Triple { background-image: url("Art/Figma/Triple.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TutorialBar { background-image: url("Art/Figma/TutorialBar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TutorialFocus { background-image: url("Art/Figma/TutorialFocus.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
@@ -185,3 +185,51 @@
 .art-TutorialMove { background-image: url("Art/Figma/TutorialMove.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-TutorialNext { background-image: url("Art/Figma/TutorialNext.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .character-absorb-fx { background-image: url("Art/Figma/Emoji05_Star.png"); }
+
+.art-Keyboard { background-image: url("Art/Figma/Final/Keyboard.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-MoonIcon { background-image: url("Art/Figma/Final/MoonIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-DateSelected { background-image: url("Art/Figma/Final/DateSelected.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-DateOpen { background-image: url("Art/Figma/Final/DateOpen.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-DayThumbFrame { background-image: url("Art/Figma/Final/DayThumbFrame.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-DayArtFrame { background-image: url("Art/Figma/Final/DayArtFrame.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-JudgeWrong { background-image: url("Art/Figma/Final/JudgeWrong.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-ScissorsSelected { background-image: url("Art/Figma/Final/ScissorsSelected.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale0 { background-image: url("Art/Figma/Final/Pale0.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale1 { background-image: url("Art/Figma/Final/Pale1.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale2 { background-image: url("Art/Figma/Final/Pale2.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale3 { background-image: url("Art/Figma/Final/Pale3.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale4 { background-image: url("Art/Figma/Final/Pale4.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale5 { background-image: url("Art/Figma/Final/Pale5.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale6 { background-image: url("Art/Figma/Final/Pale6.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale7 { background-image: url("Art/Figma/Final/Pale7.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale8 { background-image: url("Art/Figma/Final/Pale8.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-Pale9 { background-image: url("Art/Figma/Final/Pale9.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.desktop-body .window-tools .art-Minimize { background-image: url("Art/Figma/Final/Minimize.png"); background-color: transparent; }
+.desktop-body .window-tools .art-Minimize:hover { background-image: url("Art/Figma/Final/MinimizeHover.png"); background-color: transparent; }
+.desktop-body .window-tools .art-Minimize:active { background-image: url("Art/Figma/Final/MinimizeDown.png"); background-color: transparent; }
+.desktop-body .window-tools .art-Minimize:disabled { background-image: url("Art/Figma/Final/MinimizeDisabled.png"); background-color: transparent; }
+.desktop-body .window-tools .art-Close { background-image: url("Art/Figma/Final/Close.png"); background-color: transparent; }
+.desktop-body .window-tools .art-Close:hover { background-image: url("Art/Figma/Final/CloseHover.png"); background-color: transparent; }
+.desktop-body .window-tools .art-Close:active { background-image: url("Art/Figma/Final/CloseDown.png"); background-color: transparent; }
+.desktop-body .window-tools .art-Close:disabled { background-image: url("Art/Figma/Final/CloseDisabled.png"); background-color: transparent; }
+.art-Erase:hover { background-image: url("Art/Figma/Final/EraseHover.png"); background-color: transparent; }
+.art-Erase:active { background-image: url("Art/Figma/Final/EraseDown.png"); background-color: transparent; }
+.art-Erase:disabled { background-image: url("Art/Figma/Final/EraseDisabled.png"); background-color: transparent; }
+.art-KaomojiKey { background-image: url("Art/Figma/Final/KaomojiKey.png"); background-color: transparent; }
+.art-KaomojiKey:hover { background-image: url("Art/Figma/Final/KaomojiKeyHover.png"); background-color: transparent; }
+.art-KaomojiKey:active { background-image: url("Art/Figma/Final/KaomojiKeySelected.png"); background-color: transparent; }
+.art-KaomojiKey:disabled { background-image: url("Art/Figma/Final/KaomojiKeyDisabled.png"); background-color: transparent; }
+.art-CalendarIcon { background-image: url("Art/Figma/Final/CalendarIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-CalendarPhotoIcon { background-image: url("Art/Figma/Final/CalendarPhotoIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-DraftIcon { background-image: url("Art/Figma/Final/DraftIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-FeedIcon { background-image: url("Art/Figma/Final/FeedIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-PickedDay { background-image: url("Art/Figma/Final/PickedDay.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-ProfileIcon { background-image: url("Art/Figma/Final/ProfileIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-StatusIcon { background-image: url("Art/Figma/Final/StatusIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-TrendIcon { background-image: url("Art/Figma/Final/TrendIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-NoteIcon { background-image: url("Art/Figma/Final/NoteIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-NotePaper { background-image: url("Art/Figma/Final/NotePaper.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-NoteDrawing { background-image: url("Art/Figma/Final/NoteDrawing.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-DayBox { background-image: url("Art/Figma/Final/DayBox.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-DayCalendar { background-image: url("Art/Figma/Final/DayCalendar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-BarDivider { background-image: url("Art/Figma/Final/BarDivider.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }

@@ -3,11 +3,9 @@
     <Style src="Layout.uss" />
     <Style src="Parts.uss" />
     <ui:VisualElement class="pixel-window puzzle" name="puzzle">
-        <ui:VisualElement class="window-body-fill" picking-mode="Ignore"/>
-        <ui:VisualElement class="title-paper" picking-mode="Ignore"/>
-        <ui:VisualElement class="title-fill" picking-mode="Ignore"/>
-        <ui:VisualElement name="pieces"/>
+        <ui:VisualElement class="window-shadow" picking-mode="Ignore"/>
         <ui:VisualElement class="frame-art art-Trend" picking-mode="Ignore"/>
+        <ui:VisualElement name="pieces"/>
         <ui:VisualElement class="window-bar" name="puzzle-bar">
             <ui:Label class="bar-title" text="트렌드"/>
             <ui:VisualElement class="window-tools">

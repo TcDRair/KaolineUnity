@@ -22,7 +22,7 @@ namespace Kaoline.Tests
             Assert.That(frame.IndexOf(mid), Is.LessThan(frame.IndexOf(front)));
             Assert.That(frame.IndexOf(front), Is.LessThan(frame.IndexOf(frame.Q("taskbar"))));
             var app = mid.Q("app");
-            Assert.That(app.IndexOf(app.Q("desk-workspace")), Is.LessThan(app.IndexOf(app.Q(className: "frame-art"))));
+            Assert.That(app.IndexOf(app.Q(className: "frame-art")), Is.LessThan(app.IndexOf(app.Q("desk-workspace"))));
             DesktopWindows.Raise(app);
             DesktopWindows.Raise(back.Q("note"));
             DesktopWindows.Raise(front.Q("watch-eye-1"));
@@ -62,14 +62,14 @@ namespace Kaoline.Tests
             yield return null;
             yield return DragWindow(eye, new Vector2(2500, 2500));
             Assert.That(eye.layout.xMax, Is.EqualTo(1440).Within(2f));
-            Assert.That(eye.layout.yMax, Is.EqualTo(1008).Within(2f));
+            Assert.That(eye.layout.yMax, Is.EqualTo(1024).Within(2f));
             Assert.That(puzzle.ClassListContains("front"), Is.True);
             DesktopWindows.Raise(app);
             yield return null;
             yield return DragWindow(frame.Q("resize"), new Vector2(-500, -500));
             Assert.That(app.layout.width, Is.EqualTo(600).Within(2f));
             Assert.That(app.layout.height, Is.EqualTo(540).Within(2f));
-            Assert.That(frame.Q("desk-workspace").layout.y, Is.EqualTo(48).Within(2f));
+            Assert.That(frame.Q("desk-workspace").layout.y, Is.EqualTo(64).Within(2f));
             Assert.That(app.ClassListContains("front"), Is.True);
         }
 
@@ -348,7 +348,7 @@ namespace Kaoline.Tests
                 Assert.That(hit == button || button.Contains(hit), Is.True, id + " hit test");
             }
             var textTarget = row.Q<Button>("connect-prayer");
-            Assert.That(textTarget.resolvedStyle.backgroundColor.a, Is.GreaterThan(0f));
+            Assert.That(textTarget.resolvedStyle.backgroundColor.a, Is.Zero);
             using (var enter = PointerEnterEvent.GetPooled())
             {
                 enter.target = textTarget;
@@ -394,7 +394,7 @@ namespace Kaoline.Tests
         }
 
         [UnityTest]
-        public IEnumerator DiscoveryRequiresContinuousCommentExposureAndFollowsMinimizedProfile()
+        public IEnumerator DiscoveryRequiresContinuousCommentExposureAndReachesKeyboard()
         {
             Press("start-run");
             Press("play-day");
@@ -413,14 +413,14 @@ namespace Kaoline.Tests
             Assert.That(orb, Is.Not.Null);
             Assert.That(orb.pickingMode, Is.EqualTo(PickingMode.Ignore));
             Assert.That(root.Q("desktop-frame").enabledInHierarchy, Is.True);
-            yield return new WaitForSecondsRealtime(MotionProfile.Load(StudioMotion.Discover).Total);
+            yield return new WaitUntil(() => root.Q("discover-BUN") == null);
             Assert.That(root.Q("discover-BUN"), Is.Null);
-            Assert.That(root.Q("show-profile").ClassListContains("absorb-pulse"), Is.True);
+            Assert.That(root.Q("keyboard-indicator").ClassListContains("absorb-pulse"), Is.True);
             scroll.scrollOffset = Vector2.zero;
             yield return null;
             scroll.ScrollTo(comment);
             yield return new WaitForSecondsRealtime(.55f);
-            Assert.That(root.Q("show-profile").ClassListContains("absorb-pulse"), Is.False);
+            Assert.That(root.Q("keyboard-indicator").ClassListContains("absorb-pulse"), Is.False);
             Assert.That(root.Q("discover-BUN"), Is.Null);
         }
 
@@ -448,7 +448,8 @@ namespace Kaoline.Tests
             Assert.That(root.Q("toggle-cut-R1").resolvedStyle.opacity, Is.EqualTo(1f));
             Assert.That(root.Q("start-menu").enabledInHierarchy, Is.False);
             Assert.That(root.Q("skip-cut").enabledInHierarchy, Is.True);
-            yield return new WaitForSecondsRealtime(1.6f);
+            yield return new WaitForSecondsRealtime(
+                MotionProfile.Load(StudioMotion.Cut).Total + MotionProfile.Load(StudioMotion.Attach).Total + .15f);
             Assert.That(root.Q("cut-animation"), Is.Null);
             Assert.That(frame.enabledInHierarchy, Is.True);
             Assert.That(frame.ClassListContains("cut-blocked"), Is.False);
@@ -462,7 +463,7 @@ namespace Kaoline.Tests
             Press("start-menu");
             Press("to-title");
             yield return null;
-            Assert.That(paper == null, Is.True);
+            Assert.That(paper.name, Is.EqualTo("1-1-1-piece"));
         }
 
         private static void AssertLatestMarker(VisualElement chart)
@@ -597,15 +598,13 @@ namespace Kaoline.Tests
                 Assert.That(judged.ElementAt(0).ClassListContains("falling"), Is.False);
                 var drop = MotionProfile.Load(StudioMotion.Drop);
                 yield return new WaitForSecondsRealtime(drop.Total + .12f);
-                Assert.That(root.Q(className: "art-JudgeBroken"), Is.Not.Null);
+                Assert.That(root.Query(className: "miss-heart-half").ToList().Count, Is.EqualTo(2));
                 var falling = judged.ElementAt(1);
-                foreach (var part in new[] { "paper-image", "paper-tape" })
-                {
-                    var style = falling.Q(className: part).style;
-                    Assert.That(style.translate.value.x.value, Is.EqualTo(drop.offset.x));
-                    Assert.That(style.translate.value.y.value, Is.EqualTo(drop.offset.y));
-                    Assert.That(style.rotate.value.angle.value, Is.EqualTo(drop.degrees));
-                }
+                var imageStyle = falling.Q(className: "paper-image").style;
+                var tapeStyle = falling.Q(className: "paper-tape").style;
+                Assert.That(imageStyle.translate.value.y.value, Is.EqualTo(drop.offset.y));
+                Assert.That(tapeStyle.translate.value.y.value, Is.Zero);
+                Assert.That(imageStyle.rotate.value.angle.value, Is.Zero);
                 Press("retry-now");
                 Assert.That(root.Q("remove-scrap-2"), Is.Not.Null);
                 Assert.That(root.Q("remove-scrap-1"), Is.Not.Null);
@@ -625,8 +624,8 @@ namespace Kaoline.Tests
                 yield return new WaitForSecondsRealtime(.48f);
                 Assert.That(root.Q("discover-BUN"), Is.Not.Null);
                 yield return Frame("Rabbit");
-                yield return new WaitForSecondsRealtime(.6f);
-                Assert.That(root.Q("profile").ClassListContains("absorbing"), Is.True);
+                yield return new WaitUntil(() => root.Q("discover-BUN") == null);
+                Assert.That(root.Q("keyboard-indicator").ClassListContains("absorb-pulse"), Is.True);
                 yield return Frame("Absorb");
                 yield return DragWindow(root.Q("puzzle-bar"), new Vector2(-264, 130));
                 yield return new WaitForSecondsRealtime(.08f);
@@ -664,7 +663,7 @@ namespace Kaoline.Tests
                 yield return new WaitForSecondsRealtime(2.2f);
                 Assert.That(root.Q("summary-next"), Is.Not.Null);
                 Assert.That(root.Q(className: "art-TearFront"), Is.Null);
-                Assert.That(root.Q("stage-screen").enabledInHierarchy, Is.False);
+                Assert.That(root.Q("desktop-frame").enabledInHierarchy, Is.False);
                 Press("summary-next");
                 Assert.That(root.Q("play-date").Q(className: "art-Digits-2"), Is.Not.Null);
                 Assert.That(root.Q(className: "art-StatArrow"), Is.Null);
@@ -724,15 +723,17 @@ namespace Kaoline.Tests
                 yield return new WaitForSecondsRealtime(2.2f);
                 Assert.That(root.Q("summary-next"), Is.Not.Null);
                 Assert.That(root.Q(className: "art-TearFront"), Is.Null);
-                Assert.That(root.Q("stage-screen").enabledInHierarchy, Is.False);
-                Assert.That(root.Q(className: "art-TearBack").Q(className: "art-Digits-3"), Is.Not.Null);
+                Assert.That(root.Q("desktop-frame").enabledInHierarchy, Is.False);
+                var countdown = root.Q(className: "art-TearBack").Query<Image>(className: "tear-digit").ToList();
+                Assert.That(countdown.Select(digit => digit.image.name), Is.EqualTo(new[]
+                    { "TearDigitD", "TearDigitMinus", "TearDigit1", "TearDigit7" }));
                 yield return Frame("AfterTear");
                 Press("summary-next");
                 yield return Frame("Calendar");
                 Assert.That(root.Q("day-3"), Is.Not.Null);
                 Press("day-1");
-                Assert.That(root.Q("play-day").enabledSelf, Is.False);
-                Assert.That(root.Q("day-1").Q(className: "art-DateCircle"), Is.Not.Null);
+                Assert.That(root.Q("play-day").enabledSelf, Is.True);
+                Assert.That(root.Q("day-1").Q(className: "art-DateSelected"), Is.Not.Null);
                 Assert.That(root.Query(className: "day-thumb").ToList().Count, Is.EqualTo(2));
                 Assert.That(root.Q(className: "day-art"), Is.Not.Null);
                 Assert.That(SaveService.TryReadCalendar(catalog, out var days, out var current), Is.True);

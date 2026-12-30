@@ -4,7 +4,11 @@
     <Style src="Parts.uss" />
     <ui:VisualElement class="desktop-frame" name="desktop-frame">
         <ui:VisualElement name="layer-back-decor" class="desktop-layer" picking-mode="Ignore">
-            <ui:VisualElement name="note" class="art-Note"/>
+            <ui:VisualElement name="note" class="art-Note">
+                <ui:VisualElement class="note-title-icon art-NoteIcon" picking-mode="Ignore"/>
+                <ui:VisualElement class="note-paper art-NotePaper" picking-mode="Ignore"/>
+                <ui:VisualElement class="note-drawing art-NoteDrawing" picking-mode="Ignore"/>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="layer-mid-windows" class="desktop-body desktop-layer" picking-mode="Ignore">
             <ui:VisualElement name="anchor-profile"/>
@@ -30,6 +34,11 @@
             <ui:Button name="show-status" class="control task-key art-StatusKey" tooltip="상태"/>
             <ui:Button name="show-puzzle" class="control task-key art-TrendKey" tooltip="트렌드"/>
             <ui:Button name="show-editor" class="control task-key art-Edit" tooltip="글쓰기"/>
+            <ui:VisualElement class="task-divider task-divider-left art-BarDivider" picking-mode="Ignore"/>
+            <ui:VisualElement class="task-divider task-divider-right art-BarDivider" picking-mode="Ignore"/>
+            <ui:VisualElement name="keyboard-indicator" class="art-Keyboard" picking-mode="Ignore"/>
+            <ui:VisualElement class="task-day-box art-DayBox" picking-mode="Ignore"/>
+            <ui:VisualElement class="task-day-calendar art-DayCalendar" picking-mode="Ignore"/>
             <ui:VisualElement name="clock" class="art-Sun"/>
             <ui:Label name="dday" class="dday"/>
         </ui:VisualElement>

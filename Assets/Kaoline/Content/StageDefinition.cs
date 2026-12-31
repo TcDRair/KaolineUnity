@@ -105,6 +105,8 @@ namespace Kaoline
         public float[] polygon;
         [NonSerialized] public CuttableScrap cut;
         public bool reply;
+        [UnityEngine.Tooltip("인용할 댓글 번호(0부터). -1이면 연결한 게시물 본문을 인용합니다.")]
+        public int quoteCommentIndex = -1;
         public int likes;
         public int displayCommentCount;
         public bool crowdedComments;
@@ -160,6 +162,7 @@ namespace Kaoline
     [Serializable]
     public sealed class Letter : Message
     {
+        public const string PlayerToken = "{player}";
         public int cropLeft;
         public bool showQuote;
         public string[] best, good;
@@ -202,11 +205,16 @@ namespace Kaoline
         internal bool GrantsBonus(Face face) => !face.emoji && Array.IndexOf(accepted, face.id) >= 0;
     }
 
+    public enum FaceTab { Smile, Sad, Sparkle }
+
     [Serializable]
     public sealed class Face
     {
         public string id, body, words, tone;
         public bool emoji, locked;
+        public FaceTab tab;
+        [UnityEngine.Tooltip("표시 순서 (1부터). 이모지의 0은 이전 저장 전용입니다.")]
+        public int sortOrder;
         internal Face Copy() => (Face)MemberwiseClone();
     }
 }

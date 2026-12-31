@@ -50,4 +50,4 @@ MonoBehaviour:
       words: DemoS3Reply0
   media:
   - key: Prototype7
-    image: {fileID: 2800000, guid: 441b3acf427983c4a8e913fb1e088a38, type: 3}
+    image: {fileID: 2800000, guid: 6e04d6a6bb8e4a0ea0857be878ca4598, type: 3}

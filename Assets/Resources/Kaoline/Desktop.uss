@@ -47,6 +47,20 @@
 .desk .overlay { background-color: transparent; }
 .desk .modal-dim { opacity: 0.76; }
 .desk .notice { width: 425px; }
+.desk .setup-window { width: 576px; background-size: 100% 100%; }
+.setup-body, .desk .setup-scene { align-items: center; justify-content: center; height: 228px; }
+.desk .setup-scene { width: 100%; margin: 0; padding: 0; border-width: 0; background-color: transparent; }
+.setup-mascot { width: 96px; height: 96px; margin-bottom: 16px; }
+.setup-line { font-size: 22px; color: #392952; -unity-text-align: middle-center; }
+.setup-input { width: 364px; height: 50px; margin: 18px 0 8px; }
+.setup-input .unity-text-field__input { background-color: #fffaff; border-width: 2px; border-color: #8060bc; color: #392952; font-size: 24px; padding: 4px 12px; }
+.setup-help { font-size: 17px; color: #6444ae; }
+.setup-help.invalid { color: #b02045; }
+#profile .player-account { position: absolute; top: 56px; left: 30px; right: 30px; -unity-text-align: middle-center; font-size: 23px; color: #573d95; }
+.lesson-frame { position: absolute; border-color: #ff3977; border-width: 4px; border-radius: 7px; }
+.mascot-bubble.lesson { width: 482px; height: 124px; padding: 9px 82px 20px 20px; background-size: 100% 100%; }
+.lesson .mascot-text { font-size: 21px; }
+.lesson .mascot-icon { width: 64px; height: 64px; bottom: 10px; right: 12px; }
 .notice-copy { font-size: 20px; padding: 22px; white-space: normal; -unity-text-align: middle-center; }
 .notice-keys { flex-direction: row; justify-content: flex-end; padding: 14px; background-color: #f9e9f8; }
 .notice-keys .control { margin-left: 10px; min-width: 115px; }
@@ -129,7 +143,6 @@
 .desk-columns { flex-direction: row; flex-grow: 1; min-height: 0; }
 .writing, .desk-columns > .reader-scroll { flex-grow: 1; flex-basis: 0; min-width: 0; }
 .writing { padding: 13px; }
-.draft-caption { height: 35px; margin: 10px 0; align-self: flex-start; }
 .writing .symbol-row { padding: 6px; min-height: 50px; background-color: #fcedf8; margin-bottom: 5px; }
 .writing .remove-symbol { width: 76px; height: 34px; min-height: 32px; padding: 2px; margin: 2px; }
 .writing .remove-symbol:hover { background-color: #ffc3d2; }
@@ -233,9 +246,10 @@
 
 
 .scrap-hole { background-color: #e1d6ec; border-width: 2px; border-color: #9f87b4; border-radius: 6px; }
+.photo-image.cutout-back { background-color: #ffadd3; }
 .scrap-tape { position: absolute; width: 80px; height: 16px; top: -6px; right: 27px; rotate: 5deg; background-color: rgba(255, 197, 216, 0.88); }
 .desk .write-scraps, .retry-scraps { flex-direction: row; align-items: center; justify-content: center; height: 60px; margin-top: 12px; flex-shrink: 0; }
-.desk .write-scraps { background-color: #ffadde; color: #413259; border-radius: 22px; border-width: 2px; border-color: #553962; }
+.desk .write-scraps { background-color: #ffadde; color: #413259; border-width: 2px; border-color: #553962; }
 .desk .write-scraps:hover { background-color: #ffd1eb; }
 .retry-scraps { background-color: #eee6ff; }
 .cut-curtain { position: absolute; }
@@ -295,7 +309,7 @@
 .desk .summary { position: absolute; left: 376px; top: 188px; width: 688px; height: 666px; padding: 82px 32px 34px; align-items: center; justify-content: space-between; font-size: 36px; }
 .summary #summary-next { width: 168px; height: 88px; background-color: transparent; border-width: 0; }
 .score-hearts { flex-direction: row; justify-content: center; flex-shrink: 0; height: 52px; }
-.score-heart { width: 48px; height: 46px; margin: 2px; background-color: #ffe2f4; border-radius: 18px; }
+.score-heart { width: 48px; height: 46px; margin: 2px; background-color: #ffe2f4; }
 .summary .score-hearts { height: 94px; }
 .summary .score-heart { width: 88px; height: 82px; }
 .desk .photo-dialog.art-Photo { position: absolute; left: 300px; top: 166px; width: 836px; height: 634px; border-width: 0; background-color: transparent; padding: 60px 28px 26px; }
@@ -321,7 +335,6 @@
 #judgment { padding: 0; }
 .judgment-board { position: absolute; left: 72px; top: 58px; width: 404px; height: 292px; flex-direction: row; align-items: center; justify-content: center; }
 .judged-paper { width: 172px; height: 166px; align-items: center; }
-.judged-paper .art-DetachedSlot { position: absolute; width: 100%; height: 100%; }
 #judgment .art-JudgeHeart { position: absolute; top: 346px; left: 230px; width: 90px; height: 82px; }
 #judgment .art-JudgeBroken { position: absolute; top: 346px; left: 224px; width: 102px; height: 88px; }
 #judgment.has-result .judgment-board { height: 236px; padding-right: 100px; background-size: 100% 100%; }
@@ -338,6 +351,20 @@
 #dialog-overlay .zoom-reactions { justify-content: flex-start; }
 #dialog-overlay .art-Photo #close-photo { min-width: 0; min-height: 0; width: 40px; height: 40px; -unity-text-align: middle-center; color: #392952; font-size: 28px; }
 #judgment .paper-tape { top: -10px; }
+#judgment.day-one { left: 414px; top: 208px; width: 612px; height: 590px; }
+#judgment.day-one .judgment-board { left: 36px; top: 66px; width: 540px; height: 412px; }
+#judgment.day-one .judged-paper { top: 70px; width: 194px; height: 218px; }
+#judgment.day-one .art-JudgeHeart { left: 232px; top: 96px; width: 148px; height: 132px; }
+#judgment.day-one .miss-heart-half { top: 96px; width: 84px; height: 130px; }
+#judgment.day-one .miss-heart-left { left: 224px; }
+#judgment.day-one .miss-heart-right { left: 308px; }
+#judgment.day-one .control { top: 498px; left: 234px; width: 144px; height: 64px; }
+#judgment.day-one.has-result { top: 168px; height: 688px; }
+#judgment.day-one.has-result .judgment-board { height: 304px; background-image: none; padding-right: 110px; }
+#judgment.day-one.has-result .judgment-result { left: 2px; top: 2px; width: 536px; height: 300px; }
+#judgment.day-one.has-result .judged-paper { top: 276px; width: 200px; height: 214px; }
+#judgment.day-one.has-result .art-JudgeHeart { left: 432px; top: 450px; width: 90px; height: 82px; }
+#judgment.day-one.has-result .control { top: 612px; }
 
 #upload-result { padding: 0; }
 #upload-result > * { position: absolute; }
@@ -357,7 +384,9 @@
 
 #day-summary { padding: 0; }
 .tear-pages { position: absolute; left: 40px; top: 76px; width: 196px; height: 228px; }
-.tear-pages .art-TearBack, .tear-pages .art-TearFront { position: absolute; left: 2px; top: 8px; width: 198px; height: 192px; align-items: center; justify-content: center; padding-top: 16px; }
+.tear-pages .art-TearBack, .tear-pages .art-TearFront { position: absolute; left: 28px; width: 168px; align-items: center; justify-content: center; }
+.tear-pages .art-TearBack { top: 0; height: 190px; padding-top: 22px; }
+.tear-pages .art-TearFront { top: 30px; height: 160px; }
 
 .summary-stats { position: absolute; left: 264px; top: 102px; width: 392px; }
 #day-summary .stat-icon { width: 62px; }
@@ -368,11 +397,12 @@
 #stage-screen .calendar-cell.last-column { border-right-width: 0; }
 #stage-screen .calendar-cell.last-row { border-bottom-width: 0; }
 
-.tear-paper { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .tear-pages .art-TearFront { background-image: none; }
 .tear-countdown { flex-direction: row; align-items: flex-end; }
 .tear-digit { flex-shrink: 0; }
-.miss-heart-half { position: absolute; top: 348px; width: 106px; height: 96px; }
+#judgment.compact-miss .judgment-board { height: 212px; }
+#judgment.compact-miss .art-JudgeHeart { top: 283px; }
+.miss-heart-half { position: absolute; top: 276px; width: 106px; height: 96px; }
 .miss-heart-left { left: 157px; }
 .miss-heart-right { left: 263px; }
 

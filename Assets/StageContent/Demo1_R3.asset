@@ -142,6 +142,14 @@ MonoBehaviour:
       - 0.29667
       - 0.47388
       - 0.20333
+    - id: R3-text-1-0
+      words: DemoBUN
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\u208D\u1422.\u02EC.\u1422\u208E\u141F~"
+      polygon: []
     comments:
     - body: "\u208D\u1422.\u02EC.\u1422\u208E\u141F~"
       words: DemoR3Reply0

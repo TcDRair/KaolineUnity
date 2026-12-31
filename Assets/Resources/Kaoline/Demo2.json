@@ -66,13 +66,22 @@
         {
           "id": "berry",
           "kind": 2,
+          "anchor": 3,
+          "commentIndex": 1,
+          "occurrence": 0,
+          "tokenText": "🍓",
           "words": "DemoBerry"
         }
       ],
       "comments": [
         {
-          "body": "?????????????? ﾟ ﾟ ( Д )",
+          "body": "?????????????? ﾟ ﾟ ( Д  )",
           "words": "DemoS1Reply0"
+        },
+        {
+          "body": "(###) 🍓 (###)",
+          "words": "DemoS1Reply1",
+          "depth": 1
         }
       ]
     },
@@ -114,7 +123,7 @@
       ],
       "comments": [
         {
-          "body": "(###) 。・゚ ・(ノД`)・゚ ・。",
+          "body": "(###) 。・゚・(ノД`)・゚・。",
           "words": "DemoS2Reply0"
         },
         {
@@ -328,7 +337,7 @@
     },
     {
       "id": "SOB",
-      "body": "。・゚ ・(ノД')・゚ ・。",
+      "body": "。・゚・(ノД`)・゚・。",
       "tone": "눈물을 쏟으며 위로하기",
       "words": "DemoSOB",
       "locked": true

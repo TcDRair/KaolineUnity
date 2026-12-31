@@ -25,6 +25,8 @@ namespace Kaoline
             string file = System.IO.Path.GetFileName(path);
             bool In(string dir) => path.Contains("/" + dir + "/", StringComparison.OrdinalIgnoreCase);
             if (In("Final")) return ResourceOrigin.Official;
+            if (In("Art/Samples") || file.StartsWith("Sample_", StringComparison.OrdinalIgnoreCase))
+                return ResourceOrigin.Sample;
             if (uiPart || In("Art/Figma") || In("Art/Mockup") ||
                 file.StartsWith("DraftUI_", StringComparison.OrdinalIgnoreCase)) return ResourceOrigin.DraftUI;
             if (In("Drafts") || file.StartsWith("Draft_", StringComparison.OrdinalIgnoreCase))

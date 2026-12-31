@@ -12,7 +12,7 @@ namespace Kaoline
 
         // Some legacy comment images use different spacing or a backtick in the same face.
         private static string LocationKey(string value) =>
-            TextTokenScanner.Key(value ?? "").Replace(" ", "").Replace("`", "'");
+            TextTokenScanner.Key(value ?? "").Replace(" ", "").Replace("　", "").Replace("`", "'");
 
         private static VisualElement Source(VisualElement row, Post post, Face face)
         {
@@ -127,15 +127,12 @@ namespace Kaoline
                 var motion = MotionProfile.Load(StudioMotion.Discover);
                 var sourceRect = source.ChangeCoordinatesTo(frame, source.contentRect);
                 var start = sourceRect.center;
-                layer.Q("discover-outline")?.RemoveFromHierarchy();
+                frame.Q("discover-outline")?.RemoveFromHierarchy();
                 var highlight = Box("discover-outline");
                 highlight.name = "discover-outline";
                 highlight.pickingMode = PickingMode.Ignore;
-                highlight.style.left = Mathf.Round(sourceRect.x);
-                highlight.style.top = Mathf.Round(sourceRect.y);
-                highlight.style.width = Mathf.Round(sourceRect.width);
-                highlight.style.height = Mathf.Round(sourceRect.height);
-                layer.Add(highlight);
+                highlight.StretchToParentSize();
+                source.Add(highlight);
                 var orb = Box("discover-orb");
                 orb.name = "discover-" + face.id;
                 orb.pickingMode = PickingMode.Ignore;

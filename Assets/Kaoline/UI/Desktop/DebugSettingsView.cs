@@ -14,9 +14,12 @@ namespace Kaoline
         private Action sync;
         private bool open;
 
-        internal static void Bind(VisualElement root, Action<bool> hintChanged)
+        private readonly VisualElement confirm = Box("debug-confirm");
+        private readonly Button delete;
+
+        internal static void Bind(VisualElement root, Action<bool> hintChanged, Action deleteSave)
         {
-            var view = new DebugSettingsView(root);
+            var view = new DebugSettingsView(root, deleteSave);
             root.RegisterCallback<AttachToPanelEvent>(e =>
             {
                 DebugSettings.HintChanged += hintChanged;
@@ -32,7 +35,7 @@ namespace Kaoline
             root.schedule.Execute(view.UpdateOverlay).Every(150);
         }
 
-        private DebugSettingsView(VisualElement root)
+        private DebugSettingsView(VisualElement root, Action deleteSave)
         {
             this.root = root;
             root.styleSheets.Add(Resources.Load<StyleSheet>("Kaoline/DebugSettings"));
@@ -50,6 +53,37 @@ namespace Kaoline
             window.Add(Text("실험실", "debug-title"));
             AddSwitch("스크랩 유형 힌트 표시", "debug-hint",
                 () => DebugSettings.EnforceSlotTypeHint, DebugSettings.SetEnforceSlotTypeHint);
+
+            window.Add(Text("저장 데이터", "debug-title"));
+            var keys = Box("debug-row");
+            var cancel = Control("취소", CancelDelete, "debug-switch", "debug-delete-cancel");
+            delete = Control("로컬 세이브 삭제…", () =>
+            {
+                delete.style.display = DisplayStyle.None;
+                window.Add(confirm);
+                cancel.Focus();
+            }, "debug-switch debug-delete", "debug-delete");
+            window.Add(delete);
+            confirm.Add(Text("닉네임, 모든 날짜의 진행 기록과 튜토리얼 기록을 삭제하고 타이틀로 돌아갑니다. 복구할 수 없습니다.", "debug-warning"));
+            keys.Add(cancel);
+            keys.Add(Control("삭제 후 타이틀로", () =>
+            {
+                Toggle();
+                deleteSave();
+            }, "debug-switch debug-delete", "debug-delete-confirm"));
+            confirm.Add(keys);
+        }
+
+        private void ResetDelete()
+        {
+            confirm.RemoveFromHierarchy();
+            delete.style.display = DisplayStyle.Flex;
+        }
+
+        private void CancelDelete()
+        {
+            ResetDelete();
+            delete.Focus();
         }
 
         private void AddSwitch(string title, string id, Func<bool> read, Action<bool> write, ResourceOrigin? origin = null)
@@ -68,7 +102,8 @@ namespace Kaoline
 
         private void Key(KeyDownEvent evt)
         {
-            if (evt.keyCode == KeyCode.F9) Toggle();
+            if (evt.keyCode == KeyCode.Escape && confirm.parent != null) CancelDelete();
+            else if (evt.keyCode == KeyCode.F9) Toggle();
             else if (evt.keyCode == KeyCode.F8) DebugSettings.SetDebugSourceOverlay(!DebugSettings.ShowOverlay);
             else return;
             evt.StopPropagation();
@@ -77,7 +112,11 @@ namespace Kaoline
         private void Toggle()
         {
             open = !open;
-            if (!open) window.RemoveFromHierarchy();
+            if (!open)
+            {
+                ResetDelete();
+                window.RemoveFromHierarchy();
+            }
             Refresh();
         }
 
@@ -91,7 +130,11 @@ namespace Kaoline
         {
             overlay.Refresh(root, open ? summary : null);
             if (!open) return;
-            if (window.parent == null) root.Add(window);
+            if (window.parent == null)
+            {
+                ResetDelete();
+                root.Add(window);
+            }
             if (root[root.childCount - 1] != window) window.BringToFront();
         }
     }

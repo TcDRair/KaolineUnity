@@ -148,7 +148,7 @@ namespace Kaoline
             var letter = post != null ? null : System.Array.Find(stage.letters, l => l.media == key);
             var byline = desktop ? dialog.Q(className: "zoom-author") : Box("zoom-author");
             byline.Add(art.Picture("Media/" + (post?.avatar ?? letter?.avatar ?? stage.avatar), "zoom-avatar"));
-            byline.Add(Text(post?.author ?? letter?.author ?? stage.account, "zoom-name"));
+            byline.Add(Text(post?.author ?? letter?.author ?? run.PlayerAccount, "zoom-name"));
             dialog.Add(byline);
             dialog.Add(art.Picture("Media/" + key, "zoom-image"));
             var reactions = desktop ? dialog.Q(className: "zoom-reactions") : Box("zoom-reactions");

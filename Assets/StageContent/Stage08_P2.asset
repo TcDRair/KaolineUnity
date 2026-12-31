@@ -1,0 +1,214 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage08_P2
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+    id: S8P2
+    time: 09:30
+    author:
+    avatar:
+    link:
+    body: "(###)!! \u0D26\u0D4D\u0D26\u0D3F*\u02CA\u15DC\u02CB*) \U0001F3B5"
+    words: S08_P2
+    media:
+    reveals: []
+    polygon: []
+    reply: 0
+    quoteCommentIndex: -1
+    likes: 181
+    displayCommentCount: 0
+    crowdedComments: 0
+    clues:
+    - id: s08_taiko
+      media: S08_Taiko
+      words:
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText:
+      polygon:
+      - 0.20625
+      - 0.1
+      - 0.79375
+      - 0.1
+      - 0.8
+      - 0.8909091
+      - 0.2
+      - 0.8909091
+    - id: s08_pump
+      media: S08_Pump
+      words:
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText:
+      polygon:
+      - 0.25
+      - 0.045454547
+      - 0.75
+      - 0.045454547
+      - 0.75
+      - 0.58181816
+      - 0.84375
+      - 0.58181816
+      - 0.84375
+      - 0.8727273
+      - 0.88125
+      - 0.94545454
+      - 0.11875
+      - 0.94545454
+      - 0.1625
+      - 0.8727273
+      - 0.1625
+      - 0.58181816
+      - 0.25
+      - 0.58181816
+    - id: S8P2-text-0-8
+      media:
+      words: DemoTHUMBS
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\u0D26\u0D4D\u0D26\u0D3F*\u02CA\u15DC\u02CB*)"
+      polygon: []
+    - id: S8P2-text-0-19
+      media:
+      words: Emoji_Notes
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\U0001F3B5"
+      polygon: []
+    - id: S8P2-text-1-0
+      media:
+      words: Emoji_DownLeft
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\u2199\uFE0F"
+      polygon: []
+    - id: S8P2-text-1-3
+      media:
+      words: Emoji_UpLeft
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\u2196\uFE0F"
+      polygon: []
+    - id: S8P2-text-1-6
+      media:
+      words: Emoji_DownRight
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\u2198\uFE0F"
+      polygon: []
+    - id: S8P2-text-1-9
+      media:
+      words: Emoji_UpRight
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\u2197\uFE0F"
+      polygon: []
+    - id: S8P2-text-1-12
+      media:
+      words: DemoMAGIC
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+      polygon: []
+    - id: S8P2-text-1-39
+      media:
+      words: DemoDASH
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063"
+      polygon: []
+    - id: S8P2-text-2-6
+      media:
+      words: FaceSMIRK
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "( \u0361\xB0 \u035C\u0296 \u0361\xB0)"
+      polygon: []
+    - id: S8P2-text-2-18
+      media:
+      words: Emoji_SweatDrops
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\U0001F4A6"
+      polygon: []
+    comments:
+    - body: "\u2199\uFE0F \u2196\uFE0F \u2198\uFE0F \u2197\uFE0F \uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E (###)!! \u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063"
+      words: S08_P2_C1
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: "(###) ( \u0361\xB0 \u035C\u0296 \u0361\xB0) \U0001F4A6\u2026"
+      words: S08_P2_C2
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: '?'
+      words: S08_P2_C3
+      depth: 1
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: '?'
+      words: S08_P2_C3
+      depth: 1
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: '?'
+      words: S08_P2_C3
+      depth: 1
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+  media:
+  - key: S08_Taiko
+    image: {fileID: 2800000, guid: e74ace96220945da90a7be46e768dcd2, type: 3}
+  - key: S08_Pump
+    image: {fileID: 2800000, guid: 86dab1ae111948f19ccbf8795896f997, type: 3}

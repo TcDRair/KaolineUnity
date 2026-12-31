@@ -6,6 +6,7 @@ namespace Kaoline
     public sealed class GameController : MonoBehaviour
     {
         [SerializeField] private StudioManager studio;
+        [SerializeField] private AudioCatalog audioCatalog;
         public PanelRenderer Document => studio.document;
         private PanelSettings panelSettings;
 #if UNITY_EDITOR
@@ -33,6 +34,9 @@ namespace Kaoline
             started = true;
             var catalog = StageCatalog.Load();
             var desktop = studio.Connect(catalog);
+            var sound = gameObject.AddComponent<SoundController>();
+            sound.Initialize(audioCatalog ? audioCatalog : Resources.Load<AudioCatalog>("Kaoline/AudioCatalog"));
+            desktop.BindSound(sound);
             GameSession start = null;
 #if UNITY_EDITOR
             try

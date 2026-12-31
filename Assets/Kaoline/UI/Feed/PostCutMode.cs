@@ -44,6 +44,7 @@ namespace Kaoline
         private void Outside(EventBase evt)
         {
             if (active == null) return;
+            if (scroll.panel.visualTree.Q("lesson-doll") != null) return;
             for (var node = evt.target as VisualElement; node != null; node = node.parent)
                 if (node.ClassListContains("post-cut-toggle") || node.ClassListContains("cut-highlight") ||
                     node.ClassListContains("cut-mismatch") ||
@@ -59,6 +60,7 @@ namespace Kaoline
         private void Cancel(EventBase evt)
         {
             if (active == null) return;
+            if (scroll.panel.visualTree.Q("lesson-doll") != null) return;
             Close();
             evt.StopPropagation();
         }
@@ -86,6 +88,15 @@ namespace Kaoline
             toggle.Add(Box("art-CutLine"));
             toggle.Add(Box("scissors"));
             row.Add(toggle);
+            var author = row.Q("author");
+            void FitLine()
+            {
+                float end = author.ChangeCoordinatesTo(row, author.contentRect).xMax;
+                float left = Mathf.Clamp(Mathf.Ceil(end) + 12, 206, 394);
+                toggle.style.left = left;
+                toggle.style.width = 438 - left;
+            }
+            author.RegisterCallback<GeometryChangedEvent>(_ => FitLine());
             var targets = new List<(ScrapPiece piece, Image source, Button button)>();
             // A mismatched target can give pointer feedback, but must never accept a submit.
             row.RegisterCallback<PointerDownEvent>(evt =>
@@ -108,7 +119,9 @@ namespace Kaoline
                 var button = row.Q<Button>("connect-" + piece.id);
                 if (button == null)
                 {
-                    button = Control("", null, "scrap-target cut-overlay", "connect-" + piece.id);
+                    button = piece.Kind == ScrapKind.Image ? new ScrapCut.PhotoButton() : new Button();
+                    button.name = "connect-" + piece.id;
+                    AddClasses(button, "control scrap-target cut-overlay");
                     var parent = source.parent is Button ? source.parent.parent : source.parent;
                     parent.Add(button);
                     button.StretchToParentSize();
@@ -129,10 +142,13 @@ namespace Kaoline
 
             void UpdateRow()
             {
+                // Mixed posts still demonstrate the wrong-slot bounce. A post with
+                // nothing left for any free slot must not expose an invisible target.
+                bool fits = targets.Exists(t => !run.Scraps.Contains(t.piece) && run.Scraps.CanAdd(t.piece));
                 bool any = false, allTaken = true;
                 foreach (var (piece, source, button) in targets)
                 {
-                    bool available = Available(piece, source);
+                    bool available = fits && Available(piece, source);
                     any |= available;
                     allTaken &= run.Scraps.Contains(piece);
                     bool selectable = active == row && available;
@@ -147,11 +163,13 @@ namespace Kaoline
                 if (!any && active == row) active = null;
                 row.EnableInClassList("cut-mode", active == row);
                 toggle.SetEnabled(any);
+                // Fully cut posts retain the decorative perforation from the mockup.
+                toggle.style.visibility = fits || allTaken ? Visibility.Visible : Visibility.Hidden;
                 toggle.EnableInClassList("scrapped", allTaken);
-                toggle.Q(className: "scissors").style.visibility = allTaken ? Visibility.Hidden : Visibility.Visible;
+                toggle.Q(className: "scissors").style.visibility = fits ? Visibility.Visible : Visibility.Hidden;
             }
             updates.Add(UpdateRow);
-            row.RegisterCallback<GeometryChangedEvent>(_ => UpdateRow());
+            row.RegisterCallback<GeometryChangedEvent>(_ => { FitLine(); UpdateRow(); });
             UpdateRow();
         }
 

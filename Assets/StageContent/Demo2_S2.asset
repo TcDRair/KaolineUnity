@@ -47,10 +47,10 @@ MonoBehaviour:
       - 0.35
       - 0.39
     comments:
-    - body: "(###) \u3002\u30FB\u309A \u30FB(\u30CE\u0414`)\u30FB\u309A \u30FB\u3002"
+    - body: "(###) \u3002\u30FB\u309A\u30FB(\u30CE\u0414`)\u30FB\u309A\u30FB\u3002"
       words: DemoS2Reply0
     - body: "( \u02C3 \u0335\u15DC\u02C2\u0335)\u30DA\u30ED (###)"
       words: DemoS2Reply1
   media:
   - key: Prototype6
-    image: {fileID: 2800000, guid: 8a7ae241a2a5c214d9651f59b350bea6, type: 3}
+    image: {fileID: 2800000, guid: ad271fd6abc04b66ad9da0594d559194, type: 3}

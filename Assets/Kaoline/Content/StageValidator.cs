@@ -92,6 +92,12 @@ namespace Kaoline
             {
                 var post = stage.posts[i];
                 MessageFields(post, $"posts[{i}]", post.reply);
+                if (!post.reply && !string.IsNullOrEmpty(post.link))
+                {
+                    var source = stage.FindPost(post.link);
+                    Require(post.quoteCommentIndex >= -1 && post.quoteCommentIndex < (source.comments?.Length ?? 0),
+                        $"posts[{i}].quoteCommentIndex", "본문은 -1, 댓글은 0부터 인용할 수 있습니다.");
+                }
                 if ((post.clues == null || post.clues.Length == 0) && post.cut?.usePhoto == true)
                     Picture(post.media, $"posts[{i}].media");
                 Require(CuttableScrap.ValidPolygon(post.polygon), $"posts[{i}].polygon", "서로 다른 정점 3개 이상, 좌표 범위 0~1");

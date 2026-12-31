@@ -46,6 +46,14 @@ namespace Kaoline
             if (cut?.piece) image.image = cut.piece;
             parent.Add(image);
             var tape = Box("paper-tape art-Tape");
+            if (piece.cut?.piece && piece.Kind == ScrapKind.Image)
+            {
+                image.style.maxWidth = image.image.width;
+                image.style.maxHeight = image.image.height;
+                parent.style.justifyContent = Justify.Center;
+                tape.style.top = Length.Percent(50);
+                tape.style.marginTop = -image.image.height / 2 - 6;
+            }
             tape.pickingMode = PickingMode.Ignore;
             parent.Add(tape);
         }

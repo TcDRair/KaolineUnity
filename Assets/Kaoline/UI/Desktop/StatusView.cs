@@ -81,9 +81,13 @@ namespace Kaoline
 
         private const int MiniNodeLimit = 6;
 
+        internal static float FollowerX(int index, int count, bool mini) =>
+            mini ? (MiniNodeLimit - count + index) / (float)(MiniNodeLimit - 1)
+                : count == 1 ? 1 : (float)index / (count - 1);
+
         internal static List<int> FollowerValues(IReadOnlyList<StageRun> history, StageRun current)
         {
-            var values = new List<int>();
+            var values = new List<int> { 0 };
             void AddDay(StageRun day)
             {
                 if (day.Upload != null) values.Add(day.UploadChange.Followers);
@@ -104,7 +108,7 @@ namespace Kaoline
         {
             var values = FollowerValues(history, current);
             int count = values.Count;
-            if (count == 0) return;
+            bool mini = current != null;
 
             var plot = Box("history-plot");
             chart.Add(plot);
@@ -113,7 +117,7 @@ namespace Kaoline
             var points = new Vector2[count];
             for (int i = 0; i < count; i++)
             {
-                float x = count == 1 ? 1 : (float)i / (count - 1);
+                float x = FollowerX(i, count, mini);
                 float y = 1 - values[i] / peak;
                 points[i] = new Vector2(x, y);
             }
@@ -122,7 +126,6 @@ namespace Kaoline
             dot.style.top = Length.Percent(points[count - 1].y * 100);
             plot.Add(dot);
             if (count < 2) return;
-            bool mini = current != null;
             plot.generateVisualContent += context =>
             {
                 var pen = context.painter2D;

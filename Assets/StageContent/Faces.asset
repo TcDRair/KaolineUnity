@@ -14,200 +14,325 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.FaceLibrary
   faces:
   - id: HAPPY
-    body: (^o^)
+    body: "(^o^)"
     words: DemoHAPPY
-    tone: "\uD65C\uC9DD \uC6C3\uAE30"
+    tone: "\uD3C9\uBC94\uD558\uAC8C \uC6C3\uB294 \uC5BC\uAD74"
     emoji: 0
     locked: 0
-  - id: TEAR
-    body: (ToT)
-    words: DemoTEAR
-    tone: "\uC5C9\uC5C9 \uC6B8\uAE30"
-    emoji: 0
-    locked: 0
-  - id: SWEAT
-    body: (^^;
-    words: DemoSWEAT
-    tone: "\uBA4B\uCA4D\uC740 \uC6C3\uC74C"
-    emoji: 0
-    locked: 0
-  - id: RAGE
-    body: "( ;\uFF40\u0414\xB4)"
-    words: DemoRAGE
-    tone: "\uD654\uB0B4\uAE30"
-    emoji: 0
-    locked: 0
-  - id: BUN
-    body: "\u208D\u1422.\u02EC.\u1422\u208E\u141F~"
-    words: DemoBUN
-    tone: "\uD1A0\uB07C\uCC98\uB7FC \uC778\uC0AC\uD558\uAE30"
+    tab: 0
+    sortOrder: 1
+  - id: JOY
+    body: "(\u00B0\u25BD\u00B0)\U0001F4A1!"
+    words: DemoJOY
+    tone: "\uC88B\uC740 \uC0DD\uAC01\uC774\uB77C\uB294 \uAC10\uD0C4"
     emoji: 0
     locked: 1
-  - id: GASP
-    body: "\uFF9F \uFF9F ( \u0414  )"
-    words: DemoGASP
-    tone: "\uAE5C\uC9DD \uB180\uB77C\uAE30"
-    emoji: 0
-    locked: 1
-  - id: SOB
-    body: "\u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
-    words: DemoSOB
-    tone: "\uB208\uBB3C\uC744 \uC3DF\uC73C\uBA70 \uC704\uB85C\uD558\uAE30"
-    emoji: 0
-    locked: 1
-  - id: YUM
-    body: "( \u02C3 \u0335 \u15DC\u02C2\u0335 )\u30DA\u30ED"
-    words: DemoYUM
-    tone: "\uB2EC\uCF64\uD55C \uB514\uC800\uD2B8\uB97C \uD55C\uC785 \uB9DB\uBCF4\uACE0 \uD589\uBCF5\uD574\uD558\uB294 \uD45C\uC815"
-    emoji: 0
-    locked: 1
-  - id: SHOCK
-    body: "\uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE"
-    words: DemoSHOCK
-    tone: "\uB180\uB77C\uC11C \uB450 \uC190 \uB4E4\uAE30"
-    emoji: 0
-    locked: 1
+    tab: 0
+    sortOrder: 2
   - id: ADORING
     body: "(\u02F6\u2661\u203F\u2661\u02F6)"
     words: DemoADORING
-    tone: "\uC0AC\uB791\uC5D0 \uBE60\uC9C0\uAE30"
+    tone: "\uC0AC\uB791\uC5D0 \uBE60\uC9C4 \uD45C\uC815"
     emoji: 0
     locked: 1
-  - id: JOY
-    body: "(\xB0\u25BD\xB0)\U0001F4A1!"
-    words: DemoJOY
-    tone: "\uBC18\uAC00\uC6C0"
-    emoji: 0
-    locked: 1
-  - id: SPARK
-    body: "\u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A"
-    words: DemoSPARK
-    tone: "\uBC18\uC9DD\uC774\uB294 \uAE30\uC068"
-    emoji: 0
-    locked: 1
-  - id: MAGIC
-    body: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
-    words: DemoMAGIC
-    tone: "\uB9C8\uBC95\uC18C\uB140\uCC98\uB7FC \uBC18\uC9DD\uC774\uAE30"
-    emoji: 0
-    locked: 1
-  - id: DASH
-    body: "\u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063"
-    words: DemoDASH
-    tone: "\uD5C8\uAC81\uC9C0\uAC81 \uB2EC\uB824\uAC00\uAE30"
-    emoji: 0
-    locked: 1
+    tab: 0
+    sortOrder: 3
   - id: CHEER
-    body: "( \u2267\u15DC\u2266)"
-    words: DemoCHEER
-    tone: "\uC2E0\uB098\uAC8C \uC751\uC6D0\uD558\uAE30"
+    body: "(  \u2267\u15DC\u2266)"
+    words: FaceCHEER
+    tone: "\uB9CE\uC774 \uC2E0\uB098 \uBCF4\uC774\uB294 \uC5BC\uAD74"
     emoji: 0
     locked: 1
-  - id: WRITE
-    body: "(\u0B68\u02CA \xB3 `)\u1423\u270E \uFE4F"
-    words: DemoWRITE
-    tone: "\uC5F4\uC2EC\uD788 \uC801\uAE30"
-    emoji: 0
-    locked: 1
-  - id: PAT
-    body: "( *\xB4\u30FB\u03C9)/(\uFF1B\u0434\uFF1B )"
-    words: DemoPAT
-    tone: "\uD1A0\uB2E5\uD1A0\uB2E5 \uC704\uB85C\uD558\uAE30"
-    emoji: 0
-    locked: 1
+    tab: 0
+    sortOrder: 4
   - id: THUMBS
     body: "\u0D26\u0D4D\u0D26\u0D3F*\u02CA\u15DC\u02CB*)"
     words: DemoTHUMBS
-    tone: "\uC5C4\uC9C0\uCC99 \uCE6D\uCC2C\uD558\uAE30"
+    tone: "\uCD5C\uACE0\uC57C!"
     emoji: 0
     locked: 1
+    tab: 0
+    sortOrder: 5
+  - id: SMIRK
+    body: "( \u0361\u00B0 \u035C\u0296 \u0361\u00B0)"
+    words: FaceSMIRK
+    tone: "\uAE30\uBD84 \uB098\uC05C \uBBF8\uC18C"
+    emoji: 0
+    locked: 1
+    tab: 0
+    sortOrder: 6
+  - id: YUM
+    body: "( \u02C3 \u0335\u15DC\u02C2\u0335)\u30DA\u30ED"
+    words: FaceYUM
+    tone: "\uB9DB\uC788\uB294 \uC74C\uC2DD\uC744 \uBA39\uB294 \uBAA8\uC2B5"
+    emoji: 0
+    locked: 1
+    tab: 0
+    sortOrder: 7
+  - id: DASH
+    body: "\u03B5=\u03B5=(\u3063*\u00B4\u25A1`)\u3063"
+    words: DemoDASH
+    tone: "\uC5BC\uB978 \uAC16\uACE0 \uC2F6\uC5B4~"
+    emoji: 0
+    locked: 1
+    tab: 0
+    sortOrder: 8
+  - id: SWEAT
+    body: "(^^;"
+    words: DemoSWEAT
+    tone: "\uB2F9\uD669\uC2A4\uB7EC\uC6C0\uC758 \uD45C\uC2DC"
+    emoji: 0
+    locked: 0
+    tab: 1
+    sortOrder: 9
+  - id: TEAR
+    body: "(ToT)"
+    words: DemoTEAR
+    tone: "\uD3C9\uBC94\uD558\uAC8C \uC6B0\uB294 \uC5BC\uAD74"
+    emoji: 0
+    locked: 0
+    tab: 1
+    sortOrder: 10
+  - id: RAGE
+    body: "( ;\uFF40\u0414\u00B4)"
+    words: DemoRAGE
+    tone: "\uD3C9\uBC94\uD558\uAC8C \uD654\uB0B4\uB294 \uC5BC\uAD74"
+    emoji: 0
+    locked: 0
+    tab: 1
+    sortOrder: 11
   - id: SIGH
     body: "(\uFFE3\u0434\uFFE3)=3"
     words: DemoSIGH
-    tone: "\uD55C\uC228 \uC26C\uAE30"
+    tone: "\uD55C\uC228\u2026"
     emoji: 0
     locked: 1
+    tab: 1
+    sortOrder: 12
+  - id: GASP
+    body: "\uFF9F\u3000\uFF9F ( \u0414 \u3000)"
+    words: FaceGASP
+    tone: "\uD654\uB4E4\uC9DD \uB180\uB780 \uBAA8\uC2B5"
+    emoji: 0
+    locked: 1
+    tab: 1
+    sortOrder: 13
+  - id: SHOCK
+    body: "\uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE"
+    words: DemoSHOCK
+    tone: "\uB9CE\uC774 \uD654\uB4E4\uC9DD \uB180\uB780 \uBAA8\uC2B5"
+    emoji: 0
+    locked: 1
+    tab: 1
+    sortOrder: 14
+  - id: SOB
+    body: "\u3002\u30FB\u309A\u30FB(\u30CE\u0414`)\u30FB\u309A\u30FB\u3002"
+    words: DemoSOB
+    tone: "\uC138\uC0C1\uC774 \uB5A0\uB098\uAC00\uB77C \uC6B0\uB294 \uC5BC\uAD74"
+    emoji: 0
+    locked: 1
+    tab: 1
+    sortOrder: 15
   - id: FURY
     body: "\u207D\u207D(\u0AED\uA426 \u2022\u0300\u0414\u2022\u0301 )\u0AED*\u207E\u207E"
     words: DemoFURY
-    tone: "\uC529\uC529\uB300\uBA70 \uD654\uB0B4\uAE30"
+    tone: "\uBD84\uB178\uC758 \uD45C\uC2DC"
     emoji: 0
     locked: 1
+    tab: 1
+    sortOrder: 16
+  - id: BUN
+    body: "\u208D\u1422.\u02EC.\u1422\u208E\u141F~"
+    words: DemoBUN
+    tone: "\uADC0\uC5EC\uC6B4 \uD1A0\uB07C"
+    emoji: 0
+    locked: 1
+    tab: 2
+    sortOrder: 17
+  - id: PAT
+    body: "( *\u00B4\u30FB\u03C9)/(\uFF1B\u0434\uFF1B )"
+    words: DemoPAT
+    tone: "\uD1A0\uB2E5\uD1A0\uB2E5"
+    emoji: 0
+    locked: 1
+    tab: 2
+    sortOrder: 18
+  - id: WRITE
+    body: "(\u0B68\u02CA \u00B3 `)\u1423\u270E \uFE4F"
+    words: DemoWRITE
+    tone: "\uADF8\uB9BC \uADF8\uB9AC\uAE30 \uB610\uB294 \uBB54\uAC00 \uB9CC\uB4E4\uAE30"
+    emoji: 0
+    locked: 1
+    tab: 2
+    sortOrder: 19
+  - id: SPARK
+    body: "\u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\u00B0\u204E\u207A\u02F3\u2727\u0F1A"
+    words: DemoSPARK
+    tone: "\uBC18\uC9DD\uBC18\uC9DD~"
+    emoji: 0
+    locked: 1
+    tab: 2
+    sortOrder: 20
+  - id: MAGIC
+    body: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+    words: DemoMAGIC
+    tone: "\uC5B4\uB5A4 \uB9C8\uBC95\uC18C\uB140"
+    emoji: 0
+    locked: 1
+    tab: 2
+    sortOrder: 21
   - id: VILLAIN
     body: "(\u25D5\u1D17\u25D5)\u03C8\u2661\u2606"
     words: DemoVILLAIN
-    tone: "\uC7A5\uB09C\uAE30 \uB118\uCE58\uB294 \uC545\uC5ED \uBBF8\uC18C"
+    tone: "\uC5B4\uB5A4 \uB9C8\uBC95\uC18C\uB140\uC758 \uADC0\uC5EC\uC6B4 \uC801"
     emoji: 0
     locked: 1
+    tab: 2
+    sortOrder: 22
   - id: Emoji01_Laugh
     body: "\U0001F602"
     words: Emoji01_Laugh
     tone: "\uC6C3\uC74C"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji02_Cry
     body: "\U0001F62D"
     words: Emoji02_Cry
     tone: "\uB208\uBB3C"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji03_Heart
     body: "\U0001F497"
     words: Emoji03_Heart
     tone: "\uD558\uD2B8"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji04_Fire
     body: "\U0001F525"
     words: Emoji04_Fire
     tone: "\uBD88\uAF43"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji05_Star
     body: "\u2B50"
     words: Emoji05_Star
     tone: "\uBCC4"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji06_Drop
     body: "\U0001F4A7"
     words: Emoji06_Drop
     tone: "\uBB3C\uBC29\uC6B8"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji07_Pudding
     body: "\U0001F36E"
     words: Emoji07_Pudding
     tone: "\uD478\uB529"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji08_Cake
     body: "\U0001F370"
     words: Emoji08_Cake
     tone: "\uCF00\uC774\uD06C"
     emoji: 1
     locked: 0
+    sortOrder: 6
   - id: Emoji09_Berry
     body: "\U0001F353"
     words: Emoji09_Berry
     tone: "\uB538\uAE30"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji10_Cup
     body: "\u2615"
     words: Emoji10_Cup
     tone: "\uCC3B\uC794"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji11_Spoon
     body: "\U0001F944"
     words: Emoji11_Spoon
     tone: "\uC21F\uAC00\uB77D"
     emoji: 1
     locked: 0
+    sortOrder: 0
   - id: Emoji12_Moon
     body: "\U0001F319"
     words: Emoji12_Moon
     tone: "\uB2EC"
     emoji: 1
     locked: 0
+    sortOrder: 0
+  - id: Emoji_Rabbit
+    body: "\U0001F430"
+    words: Sample_EmojiRabbit
+    tone: "\uD1A0\uB07C"
+    emoji: 1
+    locked: 0
+    sortOrder: 1
+  - id: Emoji_Wand
+    body: "\U0001FA84"
+    words: Sample_EmojiWand
+    tone: "\uB9C8\uBC95\uBD09"
+    emoji: 1
+    locked: 0
+    sortOrder: 2
+  - id: Emoji_PinkHeart
+    body: "\U0001FA77"
+    words: Sample_EmojiPinkHeart
+    tone: "\uBD84\uD64D\uD558\uD2B8"
+    emoji: 1
+    locked: 0
+    sortOrder: 3
+  - id: Emoji_PurpleHeart
+    body: "\U0001F49C"
+    words: Sample_EmojiPurpleHeart
+    tone: "\uBCF4\uB77C\uD558\uD2B8"
+    emoji: 1
+    locked: 0
+    sortOrder: 4
+  - id: Emoji_BrokenHeart
+    body: "\U0001F494"
+    words: Sample_EmojiBrokenHeart
+    tone: "\uAE68\uC9C4\uD558\uD2B8"
+    emoji: 1
+    locked: 0
+    sortOrder: 5
+  - id: Emoji_Ice
+    body: "\U0001F367"
+    words: Sample_EmojiIce
+    tone: "\uBE59\uC218"
+    emoji: 1
+    locked: 0
+    sortOrder: 7
+  - id: Emoji_Dizzy
+    body: "\U0001F4AB"
+    words: Sample_EmojiDizzy
+    tone: "\uBCC4"
+    emoji: 1
+    locked: 0
+    sortOrder: 8
+  - id: Emoji_Ribbon
+    body: "\U0001F380"
+    words: Sample_EmojiRibbon
+    tone: "\uB9AC\uBCF8"
+    emoji: 1
+    locked: 0
+    sortOrder: 9
+  - id: Emoji_Umbrella
+    body: "\u2602\uFE0F"
+    words: Sample_EmojiUmbrella
+    tone: "\uC6B0\uC0B0"
+    emoji: 1
+    locked: 0
+    sortOrder: 10

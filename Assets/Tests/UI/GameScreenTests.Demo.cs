@@ -45,7 +45,7 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator DecorationsDragInsideTheirOwnLayers()
         {
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             for (int i = 0; i < 6; i++) yield return null;
             var frame = root.Q("desktop-frame");
@@ -175,8 +175,9 @@ namespace Kaoline.Tests
         public IEnumerator DiscoveryQueueShowsOneGuideAndRefreshesAnOpenDraft()
         {
             root.Clear();
-            var stage = StageDefinition.Load();
-            var game = new GameSession(stage);
+            var game = new ScenePreviewConfig { screen = ScenePreviewConfig.StartScreen.Day, showGuide = true }
+                .Start(StageCatalog.Load());
+            var stage = game.Run.Stage;
             var run = game.Run;
             var post = stage.FindPost("R3");
             post.reveals = new[] { "BUN", "JOY" };
@@ -237,7 +238,7 @@ namespace Kaoline.Tests
             var stage = catalog.Default;
             var game = new GameSession(stage);
             Assert.That(stage.faces.Count(face => !face.emoji && game.Run.Available(face)), Is.EqualTo(4));
-            Assert.That(stage.faces.Count(face => face.emoji && game.Run.Available(face)), Is.EqualTo(12));
+            Assert.That(stage.faces.Count(face => face.emoji && face.sortOrder > 0 && game.Run.Available(face)), Is.EqualTo(10));
             game.Run.Witness(stage.FindPost("R3"));
             Assert.That(game.Run.AddScrap("photo2"), Is.EqualTo(Connection.Partial));
             var data = JsonUtility.FromJson<StageSaveData>(SaveService.Encode(game));
@@ -305,7 +306,7 @@ namespace Kaoline.Tests
             catalog.Initialize(new[] { stage });
             root.Clear();
             new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             for (int i = 0; i < 6; i++) yield return null;
             var row = root.Q("post-R1");
@@ -396,7 +397,7 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator DiscoveryRequiresContinuousCommentExposureAndReachesKeyboard()
         {
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             for (int i = 0; i < 6; i++) yield return null;
             var scroll = root.Q<ScrollView>("timeline");
@@ -416,8 +417,12 @@ namespace Kaoline.Tests
             yield return new WaitUntil(() => root.Q("discover-BUN") == null);
             Assert.That(root.Q("discover-BUN"), Is.Null);
             Assert.That(root.Q("keyboard-indicator").ClassListContains("absorb-pulse"), Is.True);
+            var outline = root.Q("discover-outline");
+            Assert.That(comment.Contains(outline), Is.True);
+            var before = outline.worldBound.center;
             scroll.scrollOffset = Vector2.zero;
             yield return null;
+            Assert.That(outline.worldBound.center, Is.Not.EqualTo(before));
             scroll.ScrollTo(comment);
             yield return new WaitForSecondsRealtime(.55f);
             Assert.That(root.Q("keyboard-indicator").ClassListContains("absorb-pulse"), Is.False);
@@ -427,7 +432,7 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator ScissorsFinishWithoutSkippingAndReleaseOnExit()
         {
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             for (int i = 0; i < 5; i++) yield return null;
             Press("toggle-cut-R1");
@@ -530,13 +535,11 @@ namespace Kaoline.Tests
             }
             try
             {
-                Press("start-run");
+                ReturningPlayer();
                 Press("play-day");
                 yield return new WaitForSecondsRealtime(.12f);
                 yield return Frame("Rain");
-                Assert.That(root.Q(className: "guide-card").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
                 var firstCut = root.Q<Button>("toggle-cut-R1");
-                Assert.That(root.Q(className: "tutorial-outline").worldBound.Contains(firstCut.Q(className: "scissors").worldBound.center), Is.True);
                 Assert.That(firstCut.worldBound.yMax, Is.LessThanOrEqualTo(root.Q("piece-photo0").worldBound.yMin));
                 Assert.That(root.Q("connect-photo3").enabledSelf, Is.False);
                 Assert.That(root.Q("app-bar").tooltip, Is.Null.Or.Empty);
@@ -582,7 +585,7 @@ namespace Kaoline.Tests
                 VerifyMask(originalPhoto, hole, paper);
                 yield return new WaitForSecondsRealtime(.08f);
                 yield return Frame("FirstPiece");
-                Assert.That(root.Q("guide-move"), Is.Not.Null);
+                Assert.That(root.Q("lesson-copy"), Is.Null);
                 Press("remove-scrap-1");
                 Assert.That(root.Q<Image>("piece-photo0").image, Is.SameAs(originalPhoto));
                 Press("connect-photo1");
@@ -602,7 +605,9 @@ namespace Kaoline.Tests
                 var falling = judged.ElementAt(1);
                 var imageStyle = falling.Q(className: "paper-image").style;
                 var tapeStyle = falling.Q(className: "paper-tape").style;
-                Assert.That(imageStyle.translate.value.y.value, Is.EqualTo(drop.offset.y));
+                Assert.That(imageStyle.translate.value.y.value,
+                    Is.EqualTo(Mathf.Round(126 - falling.Q(className: "paper-image").layout.height / 2)));
+                Assert.That(imageStyle.translate.value.x.value, Is.EqualTo(76));
                 Assert.That(tapeStyle.translate.value.y.value, Is.Zero);
                 Assert.That(imageStyle.rotate.value.angle.value, Is.Zero);
                 Press("retry-now");
@@ -637,12 +642,12 @@ namespace Kaoline.Tests
                 Press("write-scraps");
                 yield return Frame("Match");
                 Assert.That(root.Q<Image>(className: "judgment-result").image.name, Is.EqualTo("Draft_S01_Result"));
-                Assert.That(root.Q(className: "judgment-board").layout.width, Is.EqualTo(404).Within(1));
+                Assert.That(root.Q(className: "judgment-board").layout.width, Is.EqualTo(540).Within(1));
                 Assert.That(root.Q(className: "art-JudgeHeart").layout.height, Is.EqualTo(82).Within(1));
                 Press("judge-next");
                 Press("face-BUN");
                 yield return Frame("Draft");
-                Assert.That(root.Q("guide-emoji"), Is.Not.Null);
+                Assert.That(root.Q("lesson-copy"), Is.Null);
                 Press("submit-face");
                 yield return new WaitForSecondsRealtime(1.1f);
                 yield return Frame("Upload");
@@ -672,7 +677,9 @@ namespace Kaoline.Tests
                 AssertLatestMarker(root.Q("history"));
                 var cafe = root.Q("post-S1");
                 Assert.That(cafe.Q("links").worldBound.yMax, Is.LessThanOrEqualTo(cafe.Q(className: "feed-replies").worldBound.yMin));
-                Assert.That(cafe.Q(className: "feed-replies").Q("piece-berry"), Is.Not.Null);
+                Assert.That(cafe.Q("feed-comment-1").Q("piece-berry"), Is.Not.Null);
+                Assert.That(cafe.Q(className: "text-reply"), Is.Null);
+                Assert.That(root.Q("scrap-1").Q(className: "art-SlotTextEmpty"), Is.Not.Null);
                 Assert.That(root.Q("puzzle").layout.height, Is.EqualTo(316).Within(2));
                 var slotArea = root.Q("scrap-slots").worldBound;
                 Assert.That(root.Q("scrap-1").worldBound.center.y, Is.EqualTo(slotArea.center.y).Within(1));
@@ -692,10 +699,13 @@ namespace Kaoline.Tests
                 Press("connect-berry");
                 Press("write-scraps");
                 Press("judge-next");
+                Assert.That(root.Q("tab-Recent").ClassListContains("selected-tab"), Is.True);
+                Assert.That(root.Q("options").ElementAt(0).name, Is.EqualTo("face-HAPPY"));
                 Press("submit-face");
                 yield return new WaitForSecondsRealtime(1.1f);
                 Press("open-evening");
-                Assert.That(root.Q("face-Emoji09_Berry"), Is.Null);
+                Assert.That(root.Q(className: "emoji-cell"), Is.Null);
+                Assert.That(root.Q("tab-Recent").ClassListContains("selected-tab"), Is.True);
                 Press("face-HAPPY");
                 Press("letter-L21");
                 Assert.That(root.Q("submit-face").enabledSelf, Is.False);
@@ -706,6 +716,7 @@ namespace Kaoline.Tests
                 foreach (var face in new[] { "HAPPY", "SOB", "ADORING" })
                 {
                     Press("letter-L2" + index);
+                    Press("tab-All");
                     Press("face-" + face);
                     Press("submit-face");
                     Assert.That(root.Q("today") != null, Is.EqualTo(++index == 3));
@@ -754,6 +765,8 @@ namespace Kaoline.Tests
         [Test]
         public void OriginRulesPreferExplicitPathsAndDefaultToSample()
         {
+            Assert.That(ResourceOriginManifest.Classify("Assets/Art/Samples/button.png", true), Is.EqualTo(ResourceOrigin.Sample));
+            Assert.That(ResourceOriginManifest.Classify("Assets/Sample_icon.png", true), Is.EqualTo(ResourceOrigin.Sample));
             Assert.That(ResourceOriginManifest.Classify("Assets/Final/DraftUI_icon.png", true), Is.EqualTo(ResourceOrigin.Official));
             Assert.That(ResourceOriginManifest.Classify("Assets/Words/Drafts/word.png"), Is.EqualTo(ResourceOrigin.Draft));
             Assert.That(ResourceOriginManifest.Classify("Assets/Draft_word.png", true), Is.EqualTo(ResourceOrigin.DraftUI));
@@ -794,11 +807,12 @@ namespace Kaoline.Tests
 #endif
             }
 
-            IEnumerator OpenPreview(int day, ScenePreviewConfig.StartScreen screen)
+            IEnumerator OpenPreview(int day, ScenePreviewConfig.StartScreen screen, string player = null)
             {
                 root.Clear();
                 var desktop = studio.Connect(catalog);
                 var session = new ScenePreviewConfig { day = day, screen = screen, showGuide = false }.Start(catalog);
+                if (player != null) session.Run.PlayerNickname = player;
                 desktop.Show(session);
                 for (int i = 0; i < 6; i++) yield return null;
             }
@@ -838,18 +852,11 @@ namespace Kaoline.Tests
                 Key(KeyCode.F9);
                 RevealPiece(secondText);
                 yield return null;
-                Press("toggle-cut-V1");
-                Assert.That(secondText.enabledSelf, Is.False);
-                Assert.That(secondText.ClassListContains("cut-mismatch"), Is.True);
-                using (var down = PointerDownEvent.GetPooled(new Event
-                    { type = EventType.MouseDown, mousePosition = secondText.worldBound.center, button = 0 }))
-                {
-                    down.target = root.panel.Pick(secondText.worldBound.center);
-                    Assert.That(down.target, Is.SameAs(secondText));
-                    secondText.SendEvent(down);
-                }
-                Assert.That(root.Q("rejected-piece"), Is.Not.Null);
-                yield return new WaitForSecondsRealtime(MotionProfile.Load(StudioMotion.Drop).Total * 2 + .1f);
+                var exhausted = root.Q<Button>("toggle-cut-V1");
+                Assert.That(exhausted.enabledSelf, Is.False);
+                Assert.That(exhausted.resolvedStyle.visibility, Is.EqualTo(Visibility.Hidden));
+                Assert.That(secondText.pickingMode, Is.EqualTo(PickingMode.Ignore));
+                Assert.That(secondText.ClassListContains("cut-mismatch"), Is.False);
                 Assert.That(root.Q("rejected-piece"), Is.Null);
                 Assert.That(root.Query(className: "attached-piece").ToList().Count, Is.EqualTo(1));
                 Assert.That(root.Q("write-scraps").enabledSelf, Is.False);
@@ -862,6 +869,15 @@ namespace Kaoline.Tests
                 yield return null;
                 Press("toggle-cut-M1");
                 yield return Snap("03_SP2_Stage03_Hashtag_TextOnly");
+                Assert.That(m1.Q("author").worldBound.xMax, Is.LessThan(m1.Q(className: "art-CutLine").worldBound.xMin));
+                Press("connect-M1-text-1-6");
+                Press("write-scraps");
+                yield return new WaitForSecondsRealtime(MotionProfile.Load(StudioMotion.Drop).Total + .1f);
+                yield return Snap("Review-Miss");
+                var judgment = root.Q("judgment");
+                foreach (var half in judgment.Query(className: "miss-heart-half").ToList())
+                    Assert.That(half.worldBound.yMax, Is.LessThanOrEqualTo(judgment.Q("retry-now").worldBound.yMin));
+                Press("retry-now");
 
                 // 04. SP3: Stage 4 3-level nested replies, author badge, comment photo scrap
                 yield return OpenPreview(4, ScenePreviewConfig.StartScreen.Day);
@@ -914,6 +930,38 @@ namespace Kaoline.Tests
                 root.Q<ScrollView>("timeline").ScrollTo(v3);
                 yield return Snap("05_SP3_Stage06_CrowdedComments");
 
+                yield return OpenPreview(7, ScenePreviewConfig.StartScreen.Day);
+                var quoted = root.Q("feed-quote-S7P3");
+                Assert.That(quoted.Q<Image>(className: "feed-quote-words").image.name, Is.EqualTo("S07_P1_C1"));
+                Assert.That(quoted.Q<Button>(), Is.Null);
+                Assert.That(root.Q("post-S7P2").Q("piece-s07_queue"), Is.Not.Null);
+                root.Q<ScrollView>("timeline").ScrollTo(root.Q("post-S7P3"));
+                yield return Snap("WP3-07-Quote");
+                yield return OpenPreview(7, ScenePreviewConfig.StartScreen.Night);
+                Assert.That(root.Q("letter-media-L70"), Is.Not.Null);
+                yield return Snap("WP3-07-Night");
+
+                yield return OpenPreview(8, ScenePreviewConfig.StartScreen.Day);
+                var arcade = root.Q("post-S8P2");
+                var drum = arcade.Q("piece-s08_taiko");
+                var pump = arcade.Q("piece-s08_pump");
+                Assert.That(drum.worldBound.yMax, Is.LessThanOrEqualTo(pump.worldBound.yMin + 1));
+                root.Q<ScrollView>("timeline").ScrollTo(pump);
+                yield return Snap("WP3-08-Arcade");
+                Press("connect-s08_pump");
+                Press("connect-s08_cosplay");
+                Press("write-scraps");
+                yield return Snap("WP3-08-Result");
+                Assert.That(root.Q<Image>(className: "judgment-result").image.name, Is.EqualTo("Sample_S08_Result"));
+
+                yield return OpenPreview(8, ScenePreviewConfig.StartScreen.Night, "별빛_01");
+                Press("letter-L82");
+                root.Q<ScrollView>("night-thread").ScrollTo(root.Q("comment-L82"));
+                yield return Snap("WP3-08-Nickname");
+                var nickname = root.Q("comment-L82").Q<Label>(className: "thread-player-name");
+                Assert.That(nickname.text, Is.EqualTo("별빛_01"));
+                Assert.That(nickname.worldBound.width, Is.GreaterThan(0));
+
                 // 06. SP4: Stage 2 night quote mini-card (L21)
                 yield return OpenPreview(2, ScenePreviewConfig.StartScreen.Night);
                 var quote = root.Q("letter-quote-L21");
@@ -952,7 +1000,8 @@ namespace Kaoline.Tests
                 Key(KeyCode.F9);
                 Key(KeyCode.F8);
                 root.Clear();
-                var first = new GameSession(catalog.Default);
+                var first = new ScenePreviewConfig { screen = ScenePreviewConfig.StartScreen.Day, showGuide = true }
+                    .Start(catalog);
                 studio.Connect(catalog).Show(first);
                 first.Run.Witness(first.Run.Stage.FindPost("R3"));
                 yield return Snap("11_FirstDiscovery");

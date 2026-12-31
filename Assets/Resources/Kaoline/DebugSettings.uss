@@ -14,4 +14,7 @@
 .debug-settings .debug-summary { color: #e2dbff; font-size: 15px; margin-top: 8px; padding: 10px 0; border-top-width: 1px; border-top-color: #5a507b; }
 .debug-settings .debug-switch { width: 88px; height: 34px; background-color: #50476e; color: white; border-radius: 8px; -unity-text-align: middle-center; font-size: 15px; }
 .debug-settings .debug-switch.active { background-color: #96ecd6; color: #192c37; }
+.debug-settings .debug-delete { width: 174px; background-color: #953454; }
+.debug-settings .debug-warning { white-space: normal; font-size: 16px; color: #ffcfdf; }
+.debug-settings .debug-confirm .debug-switch:focus { border-width: 2px; border-color: white; }
 .debug-settings .debug-switch:hover { border-width: 2px; border-color: white; }

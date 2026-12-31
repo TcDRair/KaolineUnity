@@ -7,6 +7,7 @@ namespace Kaoline
     internal sealed class Overlay
     {
         internal PanelBank Panels = new();
+        internal SoundController Sound;
         private readonly VisualElement root;
         private VisualElement overlay;
         private VisualElement previousFocus;
@@ -35,7 +36,8 @@ namespace Kaoline
             overlay.name = "dialog-overlay";
             overlay.RegisterCallback<NavigationMoveEvent>(evt =>
             {
-                if (evt.target is SliderInt) return;
+                if (evt.target is SliderInt || evt.target is TextField ||
+                    (evt.target as VisualElement)?.GetFirstAncestorOfType<TextField>() != null) return;
                 var buttons = dialog.Query<Button>().ToList();
                 if (buttons.Count < 2)
                     return;
@@ -47,6 +49,7 @@ namespace Kaoline
             }, TrickleDown.TrickleDown);
             overlay.Add(dialog);
             root.Add(overlay);
+            Sound?.Play(Sfx.WindowOpen);
             focus.Focus();
         }
 
@@ -56,6 +59,8 @@ namespace Kaoline
         {
             if (overlay == null)
                 return;
+            Sound?.StopCancelableSfx();
+            Sound?.Play(Sfx.WindowClose);
             overlay.RemoveFromHierarchy();
             overlay = null;
             root.ElementAt(0).RemoveFromClassList("modal-dim");

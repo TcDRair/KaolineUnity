@@ -10,6 +10,7 @@ namespace Kaoline
         internal const string VolumeKey = "Kaoline.volume";
         internal const string MusicKey = "Kaoline.music";
         internal static float MusicVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 1f));
+        internal static float SfxVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
         internal const string FullscreenKey = "Kaoline.fullscreen";
         internal static event Action<float> MusicChanged;
 
@@ -40,7 +41,7 @@ namespace Kaoline
         internal static void Apply(PanelSettings panel)
         {
             MusicChanged?.Invoke(MusicVolume);
-            AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+            AudioListener.volume = SfxVolume;
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panel.referenceResolution = new Vector2Int(1440, 1080);
             if (PlayerPrefs.HasKey(FullscreenKey)) SetFullscreen(PlayerPrefs.GetInt(FullscreenKey) == 1);

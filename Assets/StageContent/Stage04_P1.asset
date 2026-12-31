@@ -125,7 +125,7 @@ MonoBehaviour:
       anchor: 3
       commentIndex: 1
       occurrence: 0
-      tokenText: "\u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
+      tokenText: "\u3002\u30FB\u309A\u30FB(\u30CE\u0414`)\u30FB\u309A\u30FB\u3002"
       polygon: []
     - id: D1-text-3-9
       media: 
@@ -145,7 +145,7 @@ MonoBehaviour:
       author: 
       avatar: 
       media: 
-    - body: "\U0001F4B8\U0001F4B8\U0001F607\U0001F607 \u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
+    - body: "\U0001F4B8\U0001F4B8\U0001F607\U0001F607 \u3002\u30FB\u309A\u30FB(\u30CE\u0414`)\u30FB\u309A\u30FB\u3002"
       words: S04_P1_C2
       depth: 1
       sameAsAuthor: 1

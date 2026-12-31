@@ -1,0 +1,181 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage07_P2
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
+    id: S7P2
+    time: 09:30
+    author:
+    avatar:
+    link:
+    body: "(###) (^o^) \U0001F377( \u0361\xB0 \u035C\u0296 \u0361\xB0)"
+    words: S07_P2
+    media:
+    reveals:
+    - SMIRK
+    polygon: []
+    reply: 0
+    quoteCommentIndex: -1
+    likes: 999
+    displayCommentCount: 999
+    crowdedComments: 1
+    clues:
+    - id: s07_bar
+      media: S07_NeonBar
+      words:
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText:
+      polygon:
+      - 0
+      - 0.06363636
+      - 1
+      - 0.06363636
+      - 1
+      - 0.5272727
+      - 0.725
+      - 0.5272727
+      - 0.68125
+      - 0.7
+      - 0
+      - 0.7
+    - id: s07_queue
+      media: S07_BarQueue
+      words:
+      kind: 1
+      anchor: 4
+      commentIndex: 2
+      occurrence: 0
+      tokenText:
+      polygon:
+      - 0
+      - 0.3272727
+      - 1
+      - 0.3272727
+      - 1
+      - 1
+      - 0
+      - 1
+    - id: S7P2-text-0-6
+      media:
+      words: DemoHAPPY
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: (^o^)
+      polygon: []
+    - id: S7P2-text-0-12
+      media:
+      words: Emoji_Wine
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\U0001F377"
+      polygon: []
+    - id: S7P2-text-0-14
+      media:
+      words: FaceSMIRK
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "( \u0361\xB0 \u035C\u0296 \u0361\xB0)"
+      polygon: []
+    - id: S7P2-text-1-9
+      media:
+      words: FaceYUM
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "( \u02C3 \u0335\u15DC\u02C2\u0335)\u30DA\u30ED"
+      polygon: []
+    - id: S7P2-text-2-0
+      media:
+      words: DemoDASH
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063"
+      polygon: []
+    - id: S7P2-text-3-9
+      media:
+      words: DemoSIGH
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 0
+      tokenText: "(\uFFE3\u0434\uFFE3)=3"
+      polygon: []
+    - id: S7P2-text-4-0
+      media:
+      words: DemoSHOCK
+      kind: 2
+      anchor: 3
+      commentIndex: 3
+      occurrence: 0
+      tokenText: "\uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE"
+      polygon: []
+    - id: S7P2-text-4-19
+      media:
+      words: DemoTEAR
+      kind: 2
+      anchor: 3
+      commentIndex: 3
+      occurrence: 0
+      tokenText: (ToT)
+      polygon: []
+    comments:
+    - body: "(###)!!! ( \u02C3 \u0335\u15DC\u02C2\u0335)\u30DA\u30ED"
+      words: S07_P2_C1
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: "\u03B5=\u03B5=(\u3063*\xB4\u25A1`)\u3063 (###)~~!!"
+      words: S07_P2_C2
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: "(###)\u2026.. (\uFFE3\u0434\uFFE3)=3"
+      words: S07_P2_C3
+      depth: 1
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media: S07_BarQueue
+    - body: "\uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE (###)!!! (ToT)"
+      words: S07_P2_C4
+      depth: 2
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+  media:
+  - key: S07_NeonBar
+    image: {fileID: 2800000, guid: ea2e0cff2a1d44a5ad0f911ebcc3ef83, type: 3}
+  - key: S07_BarQueue
+    image: {fileID: 2800000, guid: c4b0d55d7a394402b5c3922003490acb, type: 3}

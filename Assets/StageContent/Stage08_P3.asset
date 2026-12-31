@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage08_P3
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
+    id: S8P3
+    time: 09:45
+    author:
+    avatar:
+    link:
+    body: "#(\uD574\uC2DC\uD0DC\uADF8)"
+    words: Hashtag_Magic
+    media:
+    reveals: []
+    polygon: []
+    reply: 0
+    quoteCommentIndex: -1
+    likes: 999
+    displayCommentCount: 999
+    crowdedComments: 1
+    clues:
+    - id: s08_cosplay
+      media: S08_Cosplay
+      words:
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText:
+      polygon:
+      - 0.40625
+      - 0.26363635
+      - 0.59375
+      - 0.26363635
+      - 0.66875
+      - 0.37272727
+      - 0.625
+      - 0.48181817
+      - 0.58125
+      - 0.44545454
+      - 0.56875
+      - 0.57272726
+      - 0.69375
+      - 0.7909091
+      - 0.60625
+      - 0.8363636
+      - 0.5
+      - 0.8181818
+      - 0.38125
+      - 0.8363636
+      - 0.30625
+      - 0.7909091
+      - 0.43125
+      - 0.57272726
+      - 0.41875
+      - 0.44545454
+      - 0.375
+      - 0.48181817
+      - 0.33125
+      - 0.37272727
+    - id: S8P3-text-0-0
+      media:
+      words: Hashtag_Magic
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "#(\uD574\uC2DC\uD0DC\uADF8)"
+      polygon: []
+    - id: S8P3-text-1-0
+      media:
+      words: DemoADORING
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\u02F6\u2661\u203F\u2661\u02F6)"
+      polygon: []
+    - id: S8P3-text-2-0
+      media:
+      words: FaceCHEER
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "(  \u2267\u15DC\u2266)"
+      polygon: []
+    - id: S8P3-text-2-8
+      media:
+      words: Sample_EmojiPinkHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\U0001FA77"
+      polygon: []
+    - id: S8P3-text-2-10
+      media:
+      words: Sample_EmojiPurpleHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\U0001F49C"
+      polygon: []
+    comments:
+    - body: "(\u02F6\u2661\u203F\u2661\u02F6) !!! (###)!"
+      words: S08_P3_C1
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: "(  \u2267\u15DC\u2266) \U0001FA77\U0001F49C"
+      words: S08_P3_C2
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+  media:
+  - key: S08_Cosplay
+    image: {fileID: 2800000, guid: 310c7fecf412410e94f5850ac82fbda6, type: 3}

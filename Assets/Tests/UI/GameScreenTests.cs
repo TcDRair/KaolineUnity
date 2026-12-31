@@ -21,6 +21,7 @@ namespace Kaoline.Tests
         public IEnumerator RestoreProgress()
         {
             SaveService.ResetProgress(StageCatalog.Load());
+            PlayerPrefs.DeleteKey(SaveService.PlayedKey);
             SaveService.SlotPrefix = previousPrefix;
             yield return null;
         }
@@ -50,7 +51,10 @@ namespace Kaoline.Tests
 #endif
             try
             {
+                PlayerPrefs.SetInt(SaveService.PlayedKey, 1);
                 yield return Click("start-run");
+                yield return Click("opening-skip");
+                yield return Click("nickname-ok");
                 yield return Click("play-day");
                 yield return Click("connect-photo1");
                 yield return Click("skip-cut");
@@ -59,7 +63,7 @@ namespace Kaoline.Tests
                 yield return Click("write-scraps");
                 yield return Click("judge-next");
                 yield return Click("face-HAPPY", true);
-                Assert.That(root.Q<Label>("draft-caption").text, Is.EqualTo("활짝 웃기"));
+                Assert.That(root.Q<Label>("draft-caption").text, Is.EqualTo("평범하게 웃는 얼굴"));
                 Press("face-HAPPY");
                 yield return Click("submit-face");
                 yield return Click("open-evening");
@@ -169,9 +173,17 @@ namespace Kaoline.Tests
 
 #endif
 
+        private void ReturningPlayer()
+        {
+            PlayerPrefs.SetInt(SaveService.PlayedKey, 1);
+            Press("start-run");
+            Press("opening-skip");
+            Press("nickname-ok");
+        }
+
         private IEnumerator BeginDraft()
         {
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             yield return null;
             yield return null;
@@ -187,7 +199,7 @@ namespace Kaoline.Tests
             yield return BeginDraft();
             Press("face-HAPPY");
             Press("face-TEAR");
-            Press("face-Emoji09_Berry");
+            Press("face-Emoji_Rabbit");
             Press("remove-1");
             Press("editor-close-window");
             Press("write-scraps");
@@ -199,7 +211,7 @@ namespace Kaoline.Tests
             Press("play-day");
             Assert.That(root.Q<Label>("draft-count").text, Is.EqualTo("2/30"));
             Press("remove-0");
-            Assert.That(root.Q("remove-0").Q<Image>().image.name, Is.EqualTo("Emoji09_Berry"));
+            Assert.That(root.Q("remove-0").Q<Image>().image.name, Is.EqualTo("Sample_EmojiRabbit"));
             Press("undo-symbol");
             Assert.That(root.Q("remove-0"), Is.Null);
             yield return null;
@@ -237,7 +249,7 @@ namespace Kaoline.Tests
             Assert.That(root.Q("stage-screen"), Is.Null);
             Assert.That(root.Q<Label>(className: "notice-copy").text, Does.Contain("기록"));
             Press("dialog-ok");
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             Press("dialog-cancel");
             Assert.That(PlayerPrefs.GetString(slot), Is.EqualTo("{"));
@@ -256,7 +268,7 @@ namespace Kaoline.Tests
                 Assert.That(saved.Run.Scraps.At(0).id, Is.EqualTo("photo1"));
                 quit = true;
             }).Show();
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             yield return null;
             yield return null;

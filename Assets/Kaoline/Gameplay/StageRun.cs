@@ -16,9 +16,9 @@ namespace Kaoline
         public readonly IReadOnlyList<Post> Sources;
         public readonly IReadOnlyList<Letter> Comments;
 
-        internal Publication(StageDefinition stage, Trend topic, IReadOnlyList<Post> sources, Face[] symbols)
+        internal Publication(StageDefinition stage, Trend topic, IReadOnlyList<Post> sources, Face[] symbols, string author)
         {
-            Author = stage.account;
+            Author = author;
             Time = stage.uploadTime;
             Body = topic.title;
             Media = topic.Result(stage);
@@ -51,18 +51,24 @@ namespace Kaoline
         internal ScoreChange ReplyChange(string id) => replies[id].change;
         private readonly HashSet<string> witnessed = new();
         internal IEnumerable<string> Witnessed => witnessed;
-        internal bool Available(Face face) => face != null && (!face.locked || witnessed.Contains(face.id));
-        private readonly HashSet<string> pastReveals = new();
-        // Rebuild opportunities from the campaign, never from the player's unlock list.
-        internal void IncludePastStage(StageDefinition stage)
+        internal const int RecentLimit = 10;
+        private readonly List<string> recentFaces = new();
+        internal IReadOnlyList<string> RecentFaces => recentFaces;
+
+        private void Remember(Face face)
         {
-            foreach (var message in stage.posts.Cast<Message>().Concat(stage.letters))
-                if (message.reveals != null) pastReveals.UnionWith(message.reveals);
+            if (face == null || face.emoji) return;
+            recentFaces.Remove(face.id);
+            recentFaces.Insert(0, face.id);
+            if (recentFaces.Count > RecentLimit) recentFaces.RemoveAt(RecentLimit);
         }
 
-        internal bool Listed(Face face) => Available(face) || (!face.emoji &&
-            (pastReveals.Contains(face.id) || Stage.posts.Any(p => p.reveals?.Contains(face.id) == true) ||
-             IsEvening && Stage.letters.Any(l => l.reveals?.Contains(face.id) == true)));
+        internal void RestoreRecent(IEnumerable<string> ids)
+        {
+            foreach (var id in ids.Take(RecentLimit).Reverse()) Remember(Stage.FindFace(id));
+        }
+        internal bool Available(Face face) => face != null && (!face.locked || witnessed.Contains(face.id));
+        internal bool Listed(Face face) => !face.emoji || face.sortOrder > 0;
 
         // Transient across desktop rebuilds. Restoring a save must not replay notifications.
         internal Queue<(Face face, bool tutorial)> DiscoveryNotices { get; } = new();
@@ -81,7 +87,7 @@ namespace Kaoline
                 (found ??= new List<Face>()).Add(face);
             }
             if (found == null) return Array.Empty<Face>();
-            bool first = witnessed.Count == found.Count && (!IsPreview || ShowGuide);
+            bool first = witnessed.Count == found.Count && IsPreview && ShowGuide;
             foreach (var face in found)
             {
                 DiscoveryNotices.Enqueue((face, first));
@@ -105,6 +111,10 @@ namespace Kaoline
         }
 
         public StageDefinition Stage { get; }
+        public string PlayerNickname { get; internal set; }
+        internal string PlayerAccount => "@" + PlayerNickname;
+        internal bool FirstPlay { get; set; }
+        internal readonly HashSet<string> SeenTutorials = new(StringComparer.Ordinal);
         public bool IsEvening { get; private set; }
         public ScrapSelection Scraps { get; private set; }
         public bool HasDraft => CanConnect && Scraps.State == ScrapState.Matched;
@@ -157,15 +167,17 @@ namespace Kaoline
             suspicion = InitialSuspicion;
             UploadChange = new ScoreChange(Followers, Followers, Suspicion, Suspicion, 0);
             Stage = stage;
+            PlayerNickname = previous?.PlayerNickname ?? stage.account.TrimStart('@');
+            FirstPlay = previous?.FirstPlay ?? false;
             if (previous != null)
             {
+                SeenTutorials.UnionWith(previous.SeenTutorials);
+                recentFaces.AddRange(previous.recentFaces);
                 witnessed.UnionWith(previous.witnessed);
-                pastReveals.UnionWith(previous.pastReveals);
-                IncludePastStage(previous.Stage);
             }
             SpecialRoute = SpecialRouteFor(InitialSuspicion);
             IsPreview = preview != null;
-            ShowGuide = preview?.showGuide ?? stage.day == 1;
+            ShowGuide = preview?.showGuide ?? false;
             this.enforceSlotTypeHint = enforceSlotTypeHint ?? DebugSettings.EnforceSlotTypeHint;
             if (IsPreview) SetPreviewStats(preview);
             Scraps = NewSelection();
@@ -207,7 +219,8 @@ namespace Kaoline
             var symbols = ids.Select(Stage.FindFace).ToArray();
             if (symbols.Any(face => !Available(face))) return false;
 
-            Upload = new Publication(Stage, Topic, Scraps.Items.Select(item => item.post).ToArray(), symbols);
+            Upload = new Publication(Stage, Topic, Scraps.Items.Select(item => item.post).ToArray(), symbols, PlayerAccount);
+            foreach (var symbol in symbols) Remember(symbol);
             var matches = symbols.Any(Topic.GrantsBonus);
             var special = UseSpecialRewards ? Stage.Special : null;
             var delta = special == null ? Stage.rewards.upload :
@@ -240,6 +253,7 @@ namespace Kaoline
                 : (Judgment.Wrong, UseSpecialRewards ? Stage.Special.wrongReply : rewards.wrongReply);
             replyOrder.Add(letterId);
             replies.Add(letterId, (face, grade, Apply(delta)));
+            Remember(face);
             return grade;
         }
 

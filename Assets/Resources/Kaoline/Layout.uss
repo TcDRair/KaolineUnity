@@ -51,7 +51,7 @@
 #show-profile { left: 172px; }
 #show-status { left: 276px; }
 #show-puzzle { left: 380px; }
-#taskbar #show-editor { left: 488px; top: 8px; width: 96px; height: 42px; }
+#taskbar #show-editor { left: 380px; top: 8px; width: 96px; height: 42px; }
 #clock { position: absolute; left: 1280px; top: 14px; width: 36px; height: 30px; }
 #dday { position: absolute; top: 23px; left: 1340px; width: 76px; margin: 0; -unity-text-align: middle-center; }
 #preview-badge { left: 660px; }
@@ -106,6 +106,7 @@
 .watch { position: absolute; display: none; }
 .desktop-body .pixel-window .window-bar { position: absolute; top: 0; left: 0; right: 0; }
 #profile .art-ProfileSpotlight { position: absolute; left: 28px; top: 48px; width: 430px; height: 532px; }
+#character-portrait { position: absolute; top: 96px; bottom: 48px; left: 38px; right: 38px; }
 #resize { position: absolute; bottom: 4px; right: 8px; width: 26px; height: 26px; }
 #status .status-clip { position: absolute; overflow: hidden; left: 8px; top: 52px; right: 6px; bottom: 6px; }
 #app #desk-workspace { position: absolute; overflow: hidden; left: 8px; top: 64px; right: 8px; bottom: 4px; }
@@ -125,7 +126,7 @@
 #pieces .paper-slot.neutral-slot { width: 196px; height: 120px; border-width: 3px; border-color: #9e87d6; border-radius: 8px; background-color: rgba(247, 243, 255, 0.72); justify-content: center; }
 #pieces .paper-slot.neutral-slot.attached-piece { border-width: 0; background-color: transparent; }
 #pieces .art-Plus { align-self: center; width: 22px; height: 20px; flex-shrink: 0; }
-#pieces .write-scraps { align-self: center; margin: 4px 0 16px; width: 144px; height: 64px; padding: 0; background-color: transparent; border-width: 0; }
+#pieces .write-scraps { align-self: center; margin: 4px 0 16px; width: 144px; height: 64px; padding: 0; background-color: transparent; border-width: 0; border-radius: 0; }
 .guide-card { position: absolute; width: 534px; height: 184px; align-items: center; justify-content: center; }
 .hashtag-token { background-color: rgba(91, 110, 245, 0.14); border-bottom-width: 2px; border-bottom-color: #5b6ef5; border-radius: 6px; padding: 1px 6px; }
 .hashtag-token:hover { background-color: rgba(91, 110, 245, 0.24); }
@@ -178,21 +179,30 @@
 #draft-panel #submit-face { position: absolute; right: 18px; bottom: 20px; width: 168px; height: 88px; }
 #draft-panel .art-BigPreview { position: absolute; top: 20px; left: 410px; width: 384px; height: 144px; align-items: center; justify-content: center; }
 #draft-panel .art-BigPreview Image { width: 320px; height: 80px; }
-#draft-panel #option-scroll { position: absolute; top: 178px; left: 406px; width: 394px; height: 378px; background-color: #fffafc; border-width: 2px; border-color: #392952; }
+#draft-panel #option-scroll { position: absolute; top: 222px; left: 410px; width: 384px; height: 352px; background-color: #fffafc; border-width: 2px; border-color: #392952; }
 #draft-panel .art-ScrollThumb { background-size: 100% 100%; background-color: transparent; border-width: 0; }
 #draft-panel #options, .emoji-grid { flex-direction: row; flex-wrap: wrap; width: 100%; }
 #draft-panel .draft-cell { width: 50%; height: 74px; align-items: center; justify-content: center; border-width: 1px; border-color: #dfd4fc; }
 .draft-cell .cell-image { width: 160px; height: 40px; }
 #draft-panel .art-EmojiPad { position: absolute; left: 410px; top: 588px; width: 384px; height: 192px; padding: 8px 12px; }
-#draft-panel .emoji-cell { width: 60px; height: 60px; align-items: center; justify-content: center; }
-.emoji-cell .cell-image { width: 40px; height: 40px; }
-.emoji-tabs { flex-direction: row; align-items: center; justify-content: space-between; height: 52px; border-top-width: 2px; border-color: #c4b3fb; }
-.emoji-grid { height: 120px; }
-#draft-panel .emoji-tab { width: 42px; height: 36px; }
-#draft-panel #undo-symbol { width: 50px; height: 30px; }
-#draft-panel .chosen, #draft-panel .selected-tab { background-color: #ffadd3; }
+#draft-panel .emoji-cell { width: 20%; height: 64px; align-items: center; justify-content: center; }
+.emoji-cell .cell-image { width: 48px; height: 48px; }
+.emoji-grid { height: 132px; border-bottom-width: 2px; border-color: #c4b3fb; }
+#draft-panel #undo-symbol { width: 50px; height: 30px; align-self: flex-end; margin-top: 6px; }
+#draft-panel .chosen { background-color: #ffadd3; }
 #draft-panel .draft-cell:hover, #draft-panel .emoji-cell:hover { background-color: #aee6f5; }
-.draft-caption { position: absolute; height: 42px; background-color: #fffafc; border-width: 2px; border-radius: 12px; border-color: #392952; color: #392952; font-size: 20px; -unity-text-align: middle-center; }
+.kaomoji-tabs { flex-direction: row; justify-content: space-between; width: 358px; height: 46px; flex-shrink: 0; }
+#draft-panel .kaomoji-tabs { position: absolute; left: 410px; top: 174px; width: 384px; }
+#draft-panel .kaomoji-tab, #reply-panel .kaomoji-tab { width: 15%; height: 44px; background-color: #eee7ff; color: #402d59; font-size: 17px; -unity-text-align: middle-center; }
+#draft-panel .kaomoji-tab.word-tab, #reply-panel .kaomoji-tab.word-tab { width: 25%; }
+#draft-panel .kaomoji-tab:hover, #reply-panel .kaomoji-tab:hover { background-color: #c1f2fb; }
+#draft-panel .kaomoji-tab.selected-tab, #reply-panel .kaomoji-tab.selected-tab { background-color: #ffaed4; -unity-font-style: bold; }
+.recent-empty { width: 100%; margin-top: 80px; font-size: 18px; color: #66577d; -unity-text-align: middle-center; white-space: normal; }
+.mascot-bubble { position: absolute; width: 312px; height: 76px; padding: 4px 60px 12px 10px; justify-content: center; }
+.mascot-bubble.below { padding-top: 14px; padding-bottom: 2px; }
+.mascot-bubble.below .mascot-icon { bottom: 0; }
+.mascot-text { color: #392952; font-size: 17px; white-space: normal; -unity-text-align: middle-center; }
+.mascot-icon { position: absolute; right: 8px; bottom: 6px; width: 48px; height: 48px; }
 
 #reply-panel { width: 100%; height: 100%; }
 #reply-panel .control { margin: 0; padding: 0; min-height: 0; min-width: 0; background-color: transparent; border-width: 0; }
@@ -213,6 +223,17 @@
 .thread-name, .thread-likes { font-size: 18px; color: #392952; }
 .thread-heading .art-CommentHeart { width: 22px; height: 22px; margin-right: 6px; }
 .thread-words { height: 44px; width: 294px; align-self: flex-end; }
+#reply-panel .thread-target.rich-target { height: auto; min-height: 94px; }
+.thread-rich-line { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; width: 100%; padding: 4px 0; }
+.thread-rich-line > * { flex-shrink: 0; margin: 0 2px; }
+.thread-player-name, .thread-player-text { color: #452e64; -unity-font-definition: url("Fonts/Galmuri11.ttf"); font-size: 18px; }
+.thread-player-name { color: #7349ac; -unity-font-style: bold; }
+.thread-rich-word { height: 28px; }
+.feed-quote-card { flex-shrink: 0; margin: 4px 12px 10px 0; padding: 8px 12px; border-width: 2px; border-color: #d3c4ee; border-radius: 8px; background-color: #faf6ff; }
+.feed-quote-card .thread-quote-avatar { width: 28px; height: 28px; }
+.feed-quote-card .thread-quote-author, .feed-quote-card .thread-quote-tag { font-size: 16px; }
+.feed-quote-words { width: 100%; height: 34px; }
+.feed-quote-image { width: 156px; height: 88px; margin-top: 4px; }
 .thread-media { margin: 4px 0 6px 44px; align-items: flex-start; flex-shrink: 0; }
 .thread-photo { max-width: 240px; max-height: 160px; padding: 0; border-width: 1px; border-color: #d6c8f2; border-radius: 6px; overflow: hidden; }
 .thread-quote { margin: 4px 0 6px 44px; padding: 6px 8px; border-width: 1px; border-color: #c8b8eb; border-radius: 6px; background-color: #f8f5ff; flex-shrink: 0; }
@@ -233,7 +254,7 @@
 .reply-side { position: absolute; left: 412px; top: 0; width: 390px; bottom: 0; justify-content: center; align-items: center; }
 .reply-pad { width: 100%; height: 100%; align-items: center; justify-content: space-around; }
 .reply-pad .art-BigPreview { width: 348px; height: 164px; justify-content: center; align-items: center; }
-.reply-pad .art-BigPreview Image { width: 316px; height: 94px; }
+.reply-pad .art-BigPreview Image { width: 300px; height: 80px; }
 #reply-panel #option-scroll { width: 358px; height: 380px; background-color: #fffafc; border-width: 2px; border-color: #392952; }
 #reply-panel #options { flex-direction: row; flex-wrap: wrap; width: 100%; }
 #reply-panel .reply-cell { width: 50%; height: 74px; align-items: center; justify-content: center; border-width: 1px; border-color: #dfd4fc; }

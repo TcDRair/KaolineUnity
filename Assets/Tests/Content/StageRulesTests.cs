@@ -12,10 +12,34 @@ namespace Kaoline.Tests
             var catalog = StageCatalog.Load();
             Assert.That(catalog.calendarDays, Is.EqualTo(20));
             Assert.That(catalog.Stages.Select(stage => stage.id),
-                Is.EqualTo(new[] { "rain-rabbit", "berry-cafe", "magic-premiere", "diy-sticker", "mini-crane", "villain-parfait" }));
+                Is.EqualTo(new[] { "rain-rabbit", "berry-cafe", "magic-premiere", "diy-sticker", "mini-crane", "villain-parfait",
+                    "neon-selfie", "cosplay-dance" }));
             Assert.That(catalog.Default, Is.SameAs(catalog.OnDay(1)));
             Assert.That(catalog.OnDay(1).letters.Length, Is.EqualTo(1));
             Assert.That(catalog.OnDay(2).letters.Length, Is.EqualTo(3));
+        }
+
+        [TestCase("ADORING", Judgment.Super)]
+        [TestCase("YUM", Judgment.Super)]
+        [TestCase("HAPPY", Judgment.Good)]
+        [TestCase("SOB", Judgment.Wrong)]
+        public void CafeRepliesUnlockFacesAndGradeTheThirdComment(string answer, Judgment grade)
+        {
+            var day = StageCatalog.Load().OnDay(2);
+            var run = new StageRun(day);
+            run.Witness(day.FindPost("S2"));
+            Assert.That(run.AddScrap("berry"), Is.EqualTo(Connection.Found));
+            Assert.That(run.PublishSymbols(new[] { "YUM" }), Is.True);
+            Assert.That(run.OpenEvening(), Is.True);
+            Assert.That(run.Available(day.FindFace("ADORING")), Is.False);
+            Assert.That(run.Available(day.FindFace("SPARK")), Is.False);
+            foreach (var letter in run.Upload.Comments) run.Witness(letter);
+            Assert.That(run.Available(day.FindFace("ADORING")), Is.True);
+            Assert.That(run.Available(day.FindFace("SPARK")), Is.True);
+            Assert.That(run.Reply("L20", "HAPPY"), Is.EqualTo(Judgment.Super));
+            Assert.That(run.Reply("L21", "SOB"), Is.EqualTo(Judgment.Super));
+            Assert.That(run.Reply("L22", answer), Is.EqualTo(grade));
+            Assert.That(run.Complete, Is.True);
         }
 
         [Test]

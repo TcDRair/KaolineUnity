@@ -7,6 +7,17 @@ using UnityEngine;
 
 public static class Stage03To06Builder
 {
+    [MenuItem("Kaoline/Content/Build Stages 03-06 (Samples)")]
+    public static void BuildAll()
+    {
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        StageArtMigration.Apply();
+        new SampleStages().Build03To06();
+    }
+}
+
+internal sealed partial class SampleStages
+{
     private const string SamplesFolder = "Assets/StageContent/Media/Samples/";
     private const string ContentFolder = "Assets/StageContent/";
     private const string StagesFolder = "Assets/Resources/Kaoline/Stages/";
@@ -36,93 +47,89 @@ public static class Stage03To06Builder
         return points.Select((value, i) => Mathf.Round(value * 100000f / (i % 2 == 0 ? 160 : 110)) / 100000f).ToArray();
     }
 
-    [MenuItem("Kaoline/Content/Build Stages 03-06 (Samples)")]
-    public static void BuildAll()
+    readonly FaceLibrary facesLib = AssetDatabase.LoadAssetAtPath<FaceLibrary>(ContentFolder + "Faces.asset");
+    readonly Author player = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_player.asset");
+    readonly Author fan0 = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_0.asset");
+    readonly Author fan1 = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_1.asset");
+    readonly Author shop = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_2.asset");
+    readonly Author fan3 = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_3.asset");
+
+    readonly Dictionary<string, string> wordMap = StageCatalog.Read<WordIndex>("WordIndex").entries
+        .GroupBy(e => e.body).ToDictionary(g => g.Key, g => g.First().key);
+    string WordKey(string body)
     {
-        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        StageArtMigration.Apply();
+        if (wordMap.TryGetValue(body, out var key)) return key;
+        throw new FormatException("WordIndex에 없는 문장: " + body);
+    }
 
-        var facesLib = AssetDatabase.LoadAssetAtPath<FaceLibrary>(ContentFolder + "Faces.asset");
-        var player = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_player.asset");
-        var fan0 = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_0.asset");
-        var fan1 = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_1.asset");
-        var shop = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_2.asset");
-        var fan3 = AssetDatabase.LoadAssetAtPath<Author>(ContentFolder + "Author_avatar_3.asset");
+    Texture2D SampleTex(string key)
+    {
+        var path = SamplesFolder + "Sample_" + key + ".png";
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (!tex) throw new FormatException("샘플 이미지 누락: " + path);
+        return tex;
+    }
+
+    PostAsset MakePost(string assetName, Post post, params string[] mediaKeys)
+    {
+        var path = ContentFolder + assetName + ".asset";
+        var asset = AssetDatabase.LoadAssetAtPath<PostAsset>(path);
+        bool created = !asset;
+        if (created) asset = ScriptableObject.CreateInstance<PostAsset>();
+        asset.post = post;
+        asset.media = mediaKeys.Distinct().Select(k => new StageAsset.MediaBinding { key = k, image = SampleTex(k) }).ToArray();
+        TextClueCandidates.RegisterAll(asset.post, facesLib.faces, out var missing);
+        if (missing.Length > 0)
+            throw new FormatException($"[{assetName}] 문장 그림 미등록 텍스트 객체: " + string.Join(", ", missing.Select(m => m.tokenText)));
+        if (created) AssetDatabase.CreateAsset(asset, path);
+        else EditorUtility.SetDirty(asset);
+        return asset;
+    }
+
+    Reaction React(string text) => new() { text = text, desktopText = text, media = "" };
+
+    Letter MakeLetter(string id, string time, Author writer, string link, string body, string[] best, string[] good,
+        string media = "", string[] reveals = null, bool showQuote = false) => new()
+    {
+        id = id, time = time, writer = writer, link = link, body = body, words = WordKey(body),
+        media = media, reveals = reveals ?? Array.Empty<string>(), showQuote = showQuote,
+        best = best, good = good,
+        superReaction = React(id.Last() switch { '0' => "(###)!! (^o^)/", '1' => "(###) (*^▽^*)!!", _ => "(###)!! (≧▽≦)" }),
+        goodReaction = React(id.Last() switch { '0' => "(###) (^-^)", '1' => "(###) (^_^)/", _ => "(###) (^_^)" }),
+        wrongReaction = React(id.Last() switch { '0' => "(###)... (T_T)", '1' => "(###)? (·_·)", _ => "(###)... (>_<)" })
+    };
+
+    Rewards DefaultRewards() => new()
+    {
+        upload = new Delta { followers = 40, suspicion = 0 },
+        superReply = new Delta { followers = 15, suspicion = -5 },
+        goodReply = new Delta { followers = 5, suspicion = 0 },
+        wrongReply = new Delta { followers = 0, suspicion = 10 },
+        bonus = 20
+    };
+
+    StageAsset UpsertStage(string assetName, StageDefinition def, PostAsset[] posts, params string[] mediaKeys)
+    {
+        var path = StagesFolder + assetName + ".asset";
+        var asset = AssetDatabase.LoadAssetAtPath<StageAsset>(path);
+        bool created = !asset;
+        if (created) asset = ScriptableObject.CreateInstance<StageAsset>();
+        asset.sharedContent = true;
+        asset.player = player;
+        asset.symbols = facesLib;
+        asset.disabledFaces = new List<string>();
+        asset.posts = posts.ToList();
+        asset.stage = def;
+        asset.media = mediaKeys.Distinct().Select(k => new StageAsset.MediaBinding { key = k, image = SampleTex(k) }).ToArray();
+        asset.cuts = Array.Empty<CuttableScrap>();
+        if (created) AssetDatabase.CreateAsset(asset, path);
+        else EditorUtility.SetDirty(asset);
+        return asset;
+    }
+
+    internal void Build03To06()
+    {
         var official = UpsertAuthor("Author_MagicalOfficial", "@magical_official", "Sample_Avatar_MagicalOfficial");
-
-        var wordMap = StageCatalog.Read<WordIndex>("WordIndex").entries
-            .GroupBy(e => e.body).ToDictionary(g => g.Key, g => g.First().key);
-        string WordKey(string body)
-        {
-            if (wordMap.TryGetValue(body, out var key)) return key;
-            throw new FormatException("WordIndex에 없는 문장: " + body);
-        }
-
-        Texture2D SampleTex(string key)
-        {
-            var path = SamplesFolder + "Sample_" + key + ".png";
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (!tex) throw new FormatException("샘플 이미지 누락: " + path);
-            return tex;
-        }
-
-        PostAsset MakePost(string assetName, Post post, params string[] mediaKeys)
-        {
-            var path = ContentFolder + assetName + ".asset";
-            var asset = AssetDatabase.LoadAssetAtPath<PostAsset>(path);
-            bool created = !asset;
-            if (created) asset = ScriptableObject.CreateInstance<PostAsset>();
-            asset.post = post;
-            asset.media = mediaKeys.Distinct().Select(k => new StageAsset.MediaBinding { key = k, image = SampleTex(k) }).ToArray();
-            TextClueCandidates.RegisterAll(asset.post, facesLib.faces, out var missing);
-            if (missing.Length > 0)
-                throw new FormatException($"[{assetName}] 문장 그림 미등록 텍스트 객체: " + string.Join(", ", missing.Select(m => m.tokenText)));
-            if (created) AssetDatabase.CreateAsset(asset, path);
-            else EditorUtility.SetDirty(asset);
-            return asset;
-        }
-
-        Reaction React(string text) => new() { text = text, desktopText = text, media = "" };
-
-        Letter MakeLetter(string id, string time, Author writer, string link, string body, string[] best, string[] good,
-            string media = "", string[] reveals = null, bool showQuote = false) => new()
-        {
-            id = id, time = time, writer = writer, link = link, body = body, words = WordKey(body),
-            media = media, reveals = reveals ?? Array.Empty<string>(), showQuote = showQuote,
-            best = best, good = good,
-            superReaction = React(id.Last() switch { '0' => "(###)!! (^o^)/", '1' => "(###) (*^▽^*)!!", _ => "(###)!! (≧▽≦)" }),
-            goodReaction = React(id.Last() switch { '0' => "(###) (^-^)", '1' => "(###) (^_^)/", _ => "(###) (^_^)" }),
-            wrongReaction = React(id.Last() switch { '0' => "(###)... (T_T)", '1' => "(###)? (·_·)", _ => "(###)... (>_<)" })
-        };
-
-        Rewards DefaultRewards() => new()
-        {
-            upload = new Delta { followers = 40, suspicion = 0 },
-            superReply = new Delta { followers = 15, suspicion = -5 },
-            goodReply = new Delta { followers = 5, suspicion = 0 },
-            wrongReply = new Delta { followers = 0, suspicion = 10 },
-            bonus = 20
-        };
-
-        StageAsset UpsertStage(string assetName, StageDefinition def, PostAsset[] posts, params string[] mediaKeys)
-        {
-            var path = StagesFolder + assetName + ".asset";
-            var asset = AssetDatabase.LoadAssetAtPath<StageAsset>(path);
-            bool created = !asset;
-            if (created) asset = ScriptableObject.CreateInstance<StageAsset>();
-            asset.sharedContent = true;
-            asset.player = player;
-            asset.symbols = facesLib;
-            asset.disabledFaces = new List<string>();
-            asset.posts = posts.ToList();
-            asset.stage = def;
-            asset.media = mediaKeys.Distinct().Select(k => new StageAsset.MediaBinding { key = k, image = SampleTex(k) }).ToArray();
-            asset.cuts = Array.Empty<CuttableScrap>();
-            if (created) AssetDatabase.CreateAsset(asset, path);
-            else EditorUtility.SetDirty(asset);
-            return asset;
-        }
-
         // ==================== STAGE 03: 마법소녀 애니 첫 방영 ====================
         var s3p1 = MakePost("Stage03_P1", new Post
         {
@@ -203,7 +210,7 @@ public static class Stage03To06Builder
             comments = new[]
             {
                 new FeedComment { body = "(###) ！！(゜ロ゜ノ)ノ ???", words = WordKey("(###) ！！(゜ロ゜ノ)ノ ???"), depth = 0 },
-                new FeedComment { body = "💸💸😇😇 。・゚ ・(ノД')・゚ ・。", words = WordKey("💸💸😇😇 。・゚ ・(ノД')・゚ ・。"), depth = 1, sameAsAuthor = true },
+                new FeedComment { body = "💸💸😇😇 。・゚・(ノД`)・゚・。", words = WordKey("💸💸😇😇 。・゚・(ノД`)・゚・。"), depth = 1, sameAsAuthor = true },
                 new FeedComment { body = "(###)……. ( *´・ω)/(；д； )", words = WordKey("(###)……. ( *´・ω)/(；д； )"), depth = 2 }
             }
         }, "S04_Diary");
@@ -264,7 +271,7 @@ public static class Stage03To06Builder
                     new[] { "CHEER" }, new[] { "SPARK", "THUMBS", "HAPPY", "ADORING" }),
                 MakeLetter("L41", "19:19", fan0, "D2", "(###) ദ്ദി*ˊᗜˋ*)",
                     new[] { "ADORING", "THUMBS", "DASH" }, new[] { "HAPPY", "CHEER", "JOY", "SPARK" }, media: "S04_Night2"),
-                MakeLetter("L42", "19:27", fan1, "D3", "(###) (ToT) 。・゚ ・(ノД')・゚ ・。",
+                MakeLetter("L42", "19:27", fan1, "D3", "(###) (ToT) 。・゚・(ノД`)・゚・。",
                     new[] { "PAT" }, Array.Empty<string>())
             }
         }, new[] { s4p1, s4p2, s4p3 }, "S04_Result", "S04_Night2");
@@ -357,7 +364,7 @@ public static class Stage03To06Builder
             {
                 new FeedComment { body = "(###) ( ˃ ̵ ᗜ˂̵ )ペロ", words = WordKey("(###) ( ˃ ̵ ᗜ˂̵ )ペロ"), depth = 0 },
                 new FeedComment { body = "(###) 💜💜 (ToT)", words = WordKey("(###) 💜💜 (ToT)"), depth = 0 },
-                new FeedComment { body = "(###)!!! 。・゚ ・(ノД')・゚ ・。", words = WordKey("(###)!!! 。・゚ ・(ノД')・゚ ・。"), depth = 1, sameAsAuthor = true }
+                new FeedComment { body = "(###)!!! 。・゚・(ノД`)・゚・。", words = WordKey("(###)!!! 。・゚・(ノД`)・゚・。"), depth = 1, sameAsAuthor = true }
             }
         }, "S06_PinkParfait");
         var s6p3 = MakePost("Stage06_P3", new Post
@@ -410,19 +417,21 @@ public static class Stage03To06Builder
             }
         }, new[] { s6p1, s6p2, s6p3 }, "S06_Result");
 
-        // Register Stages 01~06 in Campaign.asset
+        Register(StageLibrary.At("Stages/Demo1"), StageLibrary.At("Stages/Demo2"),
+            stage03, stage04, stage05, stage06);
+    }
+
+    static void Register(params StageAsset[] updated)
+    {
         var campaign = AssetDatabase.LoadAssetAtPath<CampaignStages>("Assets/Resources/Kaoline/Campaign.asset");
-        var demo1 = AssetDatabase.LoadAssetAtPath<StageAsset>(StagesFolder + "Demo1.asset");
-        var demo2 = AssetDatabase.LoadAssetAtPath<StageAsset>(StagesFolder + "Demo2.asset");
-        campaign.stages = new[] { demo1, demo2, stage03, stage04, stage05, stage06 };
+        var days = updated.Select(s => s.stage.day).ToHashSet();
+        var all = campaign.stages.Where(s => !days.Contains(s.stage.day)).Concat(updated).OrderBy(s => s.stage.day).ToArray();
+        foreach (var s in all) StageLibrary.Validate(s);
+        campaign.stages = all;
         EditorUtility.SetDirty(campaign);
-
         AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-
-        foreach (var s in campaign.stages)
-            StageLibrary.Validate(s);
-        Debug.Log($"Stage03~06 생성 및 Campaign 6개 스테이지 검증 완료!");
+        ArtEditorChecks.BuildOriginManifest();
+        Debug.Log($"Campaign {all.Length}개 스테이지 검증 완료");
     }
 
     private static Author UpsertAuthor(string assetName, string account, string sampleTexName)

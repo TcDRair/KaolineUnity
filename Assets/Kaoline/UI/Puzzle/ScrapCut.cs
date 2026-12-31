@@ -7,6 +7,13 @@ namespace Kaoline
 {
     internal static class ScrapCut
     {
+        internal sealed class PhotoButton : Button
+        {
+            internal Func<Vector2, bool> Hit;
+            public override bool ContainsPoint(Vector2 localPoint) =>
+                base.ContainsPoint(localPoint) && (Hit == null || Hit(this.LocalToWorld(localPoint)));
+        }
+
         internal static Image Source(VisualElement row, ScrapPiece post) =>
             (post.clue != null ? row.Q<Image>("piece-" + post.id) : post.Kind == ScrapKind.Image ? row.Q<Image>(className: "photo-image") : null)
             ?? row.Q<Image>(className: "words");
@@ -18,6 +25,19 @@ namespace Kaoline
             var size = new Vector2(source.image.width, source.image.height);
             size *= Mathf.Min(rect.width / size.x, rect.height / size.y);
             return new Rect(rect.center - size / 2, size);
+        }
+
+        internal static Rect CutBounds(Image source, CuttableScrap cut, VisualElement host)
+        {
+            var rect = Fitted(source);
+            var min = rect.size;
+            var max = Vector2.zero;
+            foreach (var p in CuttableScrap.Outline(cut, rect.size))
+            {
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
+            }
+            return source.ChangeCoordinatesTo(host, new Rect(rect.position + min, max - min));
         }
 
         internal static bool InView(ScrollView scroll, Image source)
@@ -45,20 +65,21 @@ namespace Kaoline
             source.Add(outline);
             if (post.Kind == ScrapKind.Image)
             {
-                // Keep the full button for clicks, but paint and hover only the fitted cut.
                 button.style.backgroundColor = Color.clear;
                 var polygon = CuttableScrap.Outline(cut, Vector2.one);
+                if (button is PhotoButton photo) photo.Hit = Inside;
                 button.RegisterCallback<PointerEnterEvent>(evt => Hover(evt.position));
                 button.RegisterCallback<PointerMoveEvent>(evt => Hover(evt.position));
                 button.RegisterCallback<PointerLeaveEvent>(_ => SetHover(false));
 
-                void Hover(Vector2 position)
+                void Hover(Vector2 position) => SetHover(button.ClassListContains("cut-highlight") && Inside(position));
+
+                bool Inside(Vector2 position)
                 {
                     var rect = Fitted(source);
                     var local = source.WorldToLocal(position);
                     var point = Rect.PointToNormalized(rect, local);
-                    SetHover(button.ClassListContains("cut-highlight") && rect.Contains(local) &&
-                        PolygonScrapMasker.Inside(polygon, point.x, point.y));
+                    return rect.Contains(local) && PolygonScrapMasker.Inside(polygon, point.x, point.y);
                 }
 
                 void SetHover(bool hovered)
@@ -120,12 +141,12 @@ namespace Kaoline
             var (original, cut) = ((Texture, CuttableScrap))source.userData;
             source.EnableInClassList("scrap-hole", selected && (post.Kind == ScrapKind.Text || cut == null || !cut.hole));
             source.image = selected ? (post.Kind == ScrapKind.Text ? null : cut?.hole) : original;
+            source.EnableInClassList("cutout-back", selected && post.cut?.hole);
             source.Q("cut-preview").style.display = DisplayStyle.None;
         }
 
-        internal static void Reject(VisualElement root, Image source, VisualElement target, ScrapPiece post)
+        private static void Reject(VisualElement root, Image source, VisualElement target, ScrapPiece post, Action finish)
         {
-            if (root.Q("rejected-piece") != null) return;
             var (_, cut) = ((Texture, CuttableScrap))source.userData;
             var ghost = new Image
             {
@@ -142,20 +163,20 @@ namespace Kaoline
             ghost.style.width = size.x;
             ghost.style.height = size.y;
             ghost.style.visibility = Visibility.Hidden;
-            root.Add(ghost);
+            root.Q("cut-animation").Add(ghost);
+            ShowHole(root.Q("post-" + post.post.id), post, true);
             var start = root.WorldToLocal(source.worldBound.center);
             float begin = Time.realtimeSinceStartup;
             ghost.schedule.Execute(() =>
             {
                 float elapsed = Time.realtimeSinceStartup - begin;
-                if (elapsed >= 1.63f || source.panel == null || target.panel == null)
+                if (elapsed >= 1.23f || source.panel == null || target.panel == null)
                 {
-                    target.style.translate = StyleKeyword.Null;
-                    ghost.RemoveFromHierarchy();
+                    finish();
                     return;
                 }
-                float phase = elapsed - .90f;
-                float trip = phase < 0 ? elapsed / .90f : 1 - Mathf.InverseLerp(.17f, .63f, phase);
+                float phase = elapsed - .50f;
+                float trip = phase < 0 ? elapsed / .50f : 1 - Mathf.InverseLerp(.17f, .63f, phase);
                 var end = root.WorldToLocal(target.worldBound.center);
                 var center = Vector2.Lerp(start, end, trip) - size / 2;
                 ghost.style.visibility = Visibility.Visible;
@@ -167,7 +188,7 @@ namespace Kaoline
             }).Every(16);
         }
 
-        internal static void Play(VisualElement root, Image source, VisualElement target, ScrapPiece post, Action done)
+        internal static void Play(VisualElement root, Image source, VisualElement target, ScrapPiece post, Action done, bool reject = false)
         {
             var (_, cut) = ((Texture, CuttableScrap))source.userData;
             var frame = root.Q("desktop-frame");
@@ -216,13 +237,15 @@ namespace Kaoline
                 }
                 pen.Stroke();
             };
-            var piece = new Image { image = cut?.piece ? cut.piece : source.image, scaleMode = ScaleMode.ScaleToFit };
+            var pixels = cut?.piece ? cut.piece : source.image;
+            var piece = new PaperBands(new[] { pixels }) { name = "flying-piece" };
             var crumbs = new Image
             {
                 image = Resources.Load<Texture2D>("Kaoline/Art/Final/Day1Motion/Crumbs"),
                 scaleMode = ScaleMode.ScaleToFit
             };
             crumbs.style.display = DisplayStyle.None;
+            var icon = frame.Q("post-" + post.post.id)?.Q(className: "scissors");
             var skip = Control("", Finish, "cut-skip", "skip-cut");
             skip.StretchToParentSize();
             curtain.Add(trace);
@@ -235,27 +258,42 @@ namespace Kaoline
             root.Add(curtain);
             skip.Focus();
             var preview = source.Q("cut-preview");
+            if (icon != null) icon.style.visibility = Visibility.Hidden;
             if (preview != null) preview.style.display = DisplayStyle.Flex;
             var cutting = MotionProfile.Load(StudioMotion.Cut);
             var attaching = MotionProfile.Load(StudioMotion.Attach);
             float cutTime = cutting.Total * (post.Kind == ScrapKind.Text ? .5f : 1);
-            var pieceSize = piece.image ? new Vector2(piece.image.width, piece.image.height) : max - min;
+            var pieceSize = new Vector2(pixels.width, pixels.height);
             float begin = Time.realtimeSinceStartup;
-            curtain.schedule.Execute(Tick).Every(16);
+            IVisualElementScheduledItem timer = null;
+            timer = curtain.schedule.Execute(Tick).Every(16);
             if (size.x > 0 && size.y > 0) Tick();
 
             void Finish()
             {
                 if (curtain.parent == null) return;
+                if (reject)
+                {
+                    target.style.translate = StyleKeyword.Null;
+                    ShowHole(frame.Q("post-" + post.post.id), post, false);
+                }
                 curtain.RemoveFromHierarchy();
+                if (icon != null) icon.style.visibility = Visibility.Visible;
                 frame.SetEnabled(true);
                 frame.RemoveFromClassList("cut-blocked");
-                done();
+                done?.Invoke();
             }
 
             void Tick()
             {
                 float time = Time.realtimeSinceStartup - begin;
+                if (reject && time >= cutTime)
+                {
+                    timer.Pause();
+                    scissors.style.display = trace.style.display = DisplayStyle.None;
+                    Reject(root, source, target, post, Finish);
+                    return;
+                }
                 if (time >= cutTime + attaching.Total) { Finish(); return; }
                 bool flying = time >= cutTime;
                 scissors.style.display = flying ? DisplayStyle.None : DisplayStyle.Flex;
@@ -272,10 +310,10 @@ namespace Kaoline
                         float distance = Vector2.Distance(a, b);
                         if (distance > 0 && left <= distance)
                         {
-                            float angle = 90 * Mathf.Round(Vector2.SignedAngle(Vector2.right, b - a) / 90);
+                            float angle = 90 * Mathf.Round(Vector2.SignedAngle(Vector2.down, b - a) / 90);
                             var blade = start + Vector2.Lerp(a, b, left / distance);
                             var scissorSize = new Vector2(scissors.image.width, scissors.image.height);
-                            var handle = (Vector2)(Quaternion.Euler(0, 0, angle) * new Vector3(-scissorSize.x * .40f, 0));
+                            var handle = (Vector2)(Quaternion.Euler(0, 0, angle) * new Vector3(0, scissorSize.y / 2));
                             Place(scissors, blade + handle, scissorSize);
                             scissors.style.rotate = new Rotate(Angle.Degrees(angle));
                             break;
@@ -287,6 +325,7 @@ namespace Kaoline
                 if (preview != null) preview.style.display = DisplayStyle.None;
                 trace.style.display = DisplayStyle.None;
                 source.image = post.Kind == ScrapKind.Text ? null : cut?.hole;
+                source.EnableInClassList("cutout-back", post.cut?.hole);
                 source.EnableInClassList("scrap-hole", post.Kind == ScrapKind.Text || cut == null || !cut.hole);
                 var bounds = destination.ChangeCoordinatesTo(root, destination.contentRect);
                 float phase = .80f * Mathf.Clamp01((time - cutTime - attaching.delay) / attaching.duration);
@@ -300,8 +339,7 @@ namespace Kaoline
                 var center = phase < .17f
                     ? Vector2.Lerp(origin, raised, phase / .17f)
                     : Vector2.Lerp(raised, bounds.center, flight) + attaching.Position(StudioMotion.Attach, flight);
-                if (phase > .50f && phase < .73f)
-                    center.x += Mathf.Sin(Mathf.InverseLerp(.50f, .73f, phase) * Mathf.PI * 3) * 8;
+                piece.Bend(phase);
                 Place(piece, center, pieceSize);
             }
 

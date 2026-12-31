@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage07_P3
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+    id: S7P3
+    time: 09:45
+    author:
+    avatar:
+    link: S7P1
+    body: "(###)~~ (\u0B68\u02CA \xB3 `)\u1423\u270E \uFE4F"
+    words: S07_P3
+    media:
+    reveals: []
+    polygon: []
+    reply: 0
+    quoteCommentIndex: 0
+    likes: 208
+    displayCommentCount: 0
+    crowdedComments: 0
+    clues:
+    - id: s07_modern
+      media: S07_ModernPurikura
+      words:
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText:
+      polygon:
+      - 0.2375
+      - 0.054545455
+      - 0.7625
+      - 0.054545455
+      - 0.7625
+      - 0.94545454
+      - 0.2375
+      - 0.94545454
+    - id: S7P3-text-0-8
+      media:
+      words: DemoWRITE
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\u0B68\u02CA \xB3 `)\u1423\u270E \uFE4F"
+      polygon: []
+    - id: S7P3-text-1-0
+      media:
+      words: DemoJOY
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\xB0\u25BD\xB0)\U0001F4A1!"
+      polygon: []
+    - id: S7P3-text-1-9
+      media:
+      words: Emoji_SkyHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\U0001FA75"
+      polygon: []
+    - id: S7P3-text-1-11
+      media:
+      words: Emoji_SkyHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 1
+      tokenText: "\U0001FA75"
+      polygon: []
+    - id: S7P3-text-1-13
+      media:
+      words: Emoji_SkyHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 2
+      tokenText: "\U0001FA75"
+      polygon: []
+    - id: S7P3-text-2-6
+      media:
+      words: DemoHAPPY
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: (^o^)
+      polygon: []
+    comments:
+    - body: "(\xB0\u25BD\xB0)\U0001F4A1! \U0001FA75\U0001FA75\U0001FA75"
+      words: S07_P3_C1
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: (###) (^o^)
+      words: S07_P3_C2
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+  media:
+  - key: S07_ModernPurikura
+    image: {fileID: 2800000, guid: 7aa5f3e7fac24e9f9d36b41d541a2fdd, type: 3}

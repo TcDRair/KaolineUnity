@@ -1,0 +1,177 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f975d66cae88cc545ab8278e1e36d7c3, type: 3}
+  m_Name: Stage07
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.StageAsset
+  cuts: []
+  stage:
+    id: neon-selfie
+    title: "\uB124\uC628 \uC2A4\uD2F0\uCEE4 \uC140\uCE74"
+    version: 1
+    theme: twitter
+    account:
+    avatar:
+    uploadTime: 10:35
+    rules: pilot-v1
+    order: 7
+    day: 7
+    commentCount: 3
+    rewards:
+      upload:
+        followers: 40
+        suspicion: 0
+      superReply:
+        followers: 15
+        suspicion: -5
+      goodReply:
+        followers: 5
+        suspicion: 0
+      wrongReply:
+        followers: 0
+        suspicion: 10
+      bonus: 20
+    posts: []
+    letters:
+    - writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+      id: L70
+      time: 19:10
+      author:
+      avatar:
+      link: S7P1
+      body: (###) (ToT)
+      words: DemoS2
+      media: S07_Night1
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - PAT
+      good: []
+      superReaction:
+        text: (###)!! (^o^)/
+        desktopText: (###)!! (^o^)/
+        media:
+      goodReaction:
+        text: (###) (^-^)
+        desktopText: (###) (^-^)
+        media:
+      wrongReaction:
+        text: (###)... (T_T)
+        desktopText: (###)... (T_T)
+        media:
+    - writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+      id: L71
+      time: 19:19
+      author:
+      avatar:
+      link: S7P2
+      body: "\U0001F440\U0001F440\U0001F440\U0001F440\U0001F440\U0001F440\U0001F440\u2026\u2026."
+      words: S07_L2
+      media:
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - SMIRK
+      good:
+      - SWEAT
+      - GASP
+      - SHOCK
+      superReaction:
+        text: "(###) (*^\u25BD^*)!!"
+        desktopText: "(###) (*^\u25BD^*)!!"
+        media:
+      goodReaction:
+        text: (###) (^_^)/
+        desktopText: (###) (^_^)/
+        media:
+      wrongReaction:
+        text: "(###)? (\xB7_\xB7)"
+        desktopText: "(###)? (\xB7_\xB7)"
+        media:
+    - writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
+      id: L72
+      time: 19:28
+      author:
+      avatar:
+      link: S7P3
+      body: "(###)!!!!!!!!!!! \U0001F975\U0001F975\U0001F975"
+      words: S07_L3
+      media:
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - FURY
+      - RAGE
+      - SIGH
+      good:
+      - SWEAT
+      superReaction:
+        text: "(###)!! (\u2267\u25BD\u2266)"
+        desktopText: "(###)!! (\u2267\u25BD\u2266)"
+        media:
+      goodReaction:
+        text: (###) (^_^)
+        desktopText: (###) (^_^)
+        media:
+      wrongReaction:
+        text: (###)... (>_<)
+        desktopText: (###)... (>_<)
+        media:
+    trend:
+      title: "\uB124\uC628 \uC2A4\uD2F0\uCEE4 \uC140\uCE74"
+      response: "\u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A"
+      responseWords: DemoSPARK
+      resultMedia: S07_Result
+      slots: 0100000001000000i
+      clueIds:
+      - s07_bar
+      - s07_modern
+      alternatives: []
+      accepted:
+      - SPARK
+    conspiracy:
+      title:
+      response:
+      responseWords:
+      resultMedia:
+      slots:
+      clueIds: []
+      alternatives: []
+      accepted: []
+    overrideSpecialRewards: 0
+    specialRewards:
+      trendUpload:
+        followers: 40
+        suspicion: -20
+      conspiracyUpload:
+        followers: 100
+        suspicion: 20
+      wrongReply:
+        followers: 17
+        suspicion: 10
+      bonus: 20
+    faces: []
+  media:
+  - key: S07_Night1
+    image: {fileID: 2800000, guid: 99adc69b0c3d467a844577d3f1d2d52d, type: 3}
+  - key: S07_Result
+    image: {fileID: 2800000, guid: e19abae07f3149539c5bf2018cceba16, type: 3}
+  sharedContent: 1
+  player: {fileID: 11400000, guid: 13ec4f563757f064aa66617d3c122ebb, type: 2}
+  posts:
+  - {fileID: 11400000, guid: 0c0832e0c1a09b64284a0bb143b218dc, type: 2}
+  - {fileID: 11400000, guid: 7d5ef665f21350b46a0804c4bbe8597f, type: 2}
+  - {fileID: 11400000, guid: 3612408fa53649f429e3090e41381d97, type: 2}
+  symbols: {fileID: 11400000, guid: 1c67ffe99cc4e754d819cc1d4b8fe658, type: 2}
+  disabledFaces: []

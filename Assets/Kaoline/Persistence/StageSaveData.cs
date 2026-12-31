@@ -9,5 +9,9 @@ namespace Kaoline
         public string stageId, version, selectedLetter, page, post;
         public bool published, evening, emojiGuideSeen;
         public string[] scraps, symbols, comments, replies, witnessed;
+        public string[] recentFaces;
+        public string playerNickname;
+        public bool firstPlay;
+        public string[] seenTutorials;
     }
 }

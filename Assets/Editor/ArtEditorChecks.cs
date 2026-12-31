@@ -38,6 +38,18 @@ public static class ArtEditorChecks
             $"시안(UI) {Count(ResourceOrigin.DraftUI)} · 정식 {Count(ResourceOrigin.Official)}");
     }
 
+    [MenuItem("Kaoline/Validate Final Art (No Sample_ Textures)")]
+    public static void ValidateFinalArt()
+    {
+        BuildOriginManifest();
+        var manifest = JsonUtility.FromJson<ResourceOriginManifest>(System.IO.File.ReadAllText(ManifestPath));
+        var pending = manifest.entries.Where(e => e.name.StartsWith("Sample_", StringComparison.OrdinalIgnoreCase))
+            .Select(e => e.path).ToArray();
+        if (pending.Length != 0)
+            throw new UnityEditor.Build.BuildFailedException($"교체 대기 샘플 {pending.Length}개\n" + string.Join("\n", pending));
+        Debug.Log("교체 대기 샘플 0개");
+    }
+
     public static void Validate()
     {
         var text = InterfaceArtHistory.Read(InterfaceArtWindow.Sheet);

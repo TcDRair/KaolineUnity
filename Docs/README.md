@@ -1,4 +1,8 @@
-# 카오라인 Unity · P3 R12
+# 카오라인 Unity · P3 R13 검토본
+
+[R13 변경 내역과 실행 방법](R13/ReleaseNotes.md) · [세이브 삭제 확인 화면](R13/DeleteSave.png)
+
+첫 안내를 다시 확인하려면 **F9 → 저장 데이터 → 로컬 세이브 삭제… → 삭제 후 타이틀로**를 선택하고 새 게임을 시작한다. 이 작업은 현재 환경의 진행 기록과 최초 플레이 여부를 모두 지운다. 복구할 수 없으므로 보존할 기록이 있는 환경에서는 실행하지 않는다.
 
 [게임 소개와 조작법](../README.md) · [P3 R12 패치노트](R12/ReleaseNotes.md) · [웹 플레이](https://tcdrair.github.io/KaolineUnity/) · [공개 빌드 다운로드](https://github.com/TcDRair/KaolineUnity/releases/latest)
 
@@ -11,7 +15,7 @@ Unity 6000.7.1f1에서 [SampleScene](../Assets/Scenes/SampleScene.unity)을 연�
 | 대상 | 원본과 관리 방법 |
 |---|---|
 | 화면 | PanelRenderer 하나에 [루트 UXML](../Assets/Resources/Kaoline/Studio.uxml)과 각 패널을 조립한다. 원본은 UI Builder에서 수정한다. |
-| 스테이지 | [캠페인](../Assets/Resources/Kaoline/Campaign.asset)에 [1~6일차](../Assets/Resources/Kaoline/Stages)가 등록되어 있다. 등록과 해제는 StageAsset 인스펙터에서 한다. |
+| 스테이지 | [캠페인](../Assets/Resources/Kaoline/Campaign.asset)에 [1~8일차](../Assets/Resources/Kaoline/Stages)가 등록되어 있다. 등록과 해제는 StageAsset 인스펙터에서 한다. |
 | 게시물·작성자·기호 | [공용 콘텐츠](https://github.com/TcDRair/KaolineUnity/tree/main/Assets/StageContent)를 참조한다. 한 스테이지만 바꿀 게시물은 먼저 개별 복사본으로 교체한다. |
 | 문장 그림 | [그림 참조](../Assets/Resources/Kaoline/WordArtLibrary.asset)와 [원문·해시](../Assets/Resources/Kaoline/WordIndex.json)를 문장 그림 관리 창에서 함께 갱신한다. |
 

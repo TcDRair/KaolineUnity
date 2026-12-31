@@ -25,7 +25,7 @@ namespace Kaoline
             var screen = art.Panels.Content("EndingScreen");
             screen.name = special ? "route-intro" : "ending-screen";
             var card = screen.Q(className: "night-card");
-            card.Add(Text($"{day.Stage.day}일차  ·  {day.Stage.account}", "night-date"));
+            card.Add(Text($"{day.Stage.day}일차  ·  {day.PlayerAccount}", "night-date"));
             var icon = outcome switch
             {
                 NightOutcome.Good => "star",

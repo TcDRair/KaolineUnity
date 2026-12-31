@@ -1,0 +1,140 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage07_P1
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+    id: S7P1
+    time: 09:15
+    author:
+    avatar:
+    link:
+    body: "(###) \U0001F4F8 \u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A"
+    words: S07_P1
+    media:
+    reveals: []
+    polygon: []
+    reply: 0
+    quoteCommentIndex: -1
+    likes: 154
+    displayCommentCount: 0
+    crowdedComments: 0
+    clues:
+    - id: s07_retro
+      media: S07_RetroPurikura
+      words:
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText:
+      polygon:
+      - 0.2375
+      - 0.045454547
+      - 0.76875
+      - 0.045454547
+      - 0.76875
+      - 0.95454544
+      - 0.2375
+      - 0.95454544
+    - id: S7P1-text-0-6
+      media:
+      words: Emoji_Camera
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\U0001F4F8"
+      polygon: []
+    - id: S7P1-text-0-9
+      media:
+      words: DemoSPARK
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\u02DA\u2727\u208A\u204E\u275D\u1D17\u0302 \u0A6D*\u02CA\u1D55\u02CB)\u0A6D*\xB0\u204E\u207A\u02F3\u2727\u0F1A"
+      polygon: []
+    - id: S7P1-text-1-0
+      media:
+      words: FaceGASP
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\uFF9F\u3000\uFF9F ( \u0414 \u3000)"
+      polygon: []
+    - id: S7P1-text-1-18
+      media:
+      words: Emoji_Granny
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\U0001F475"
+      polygon: []
+    - id: S7P1-text-1-21
+      media:
+      words: Emoji_Granny
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 1
+      tokenText: "\U0001F475"
+      polygon: []
+    - id: S7P1-text-1-24
+      media:
+      words: Emoji_Granny
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 2
+      tokenText: "\U0001F475"
+      polygon: []
+    - id: S7P1-text-2-0
+      media:
+      words: DemoSOB
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "\u3002\u30FB\u309A\u30FB(\u30CE\u0414`)\u30FB\u309A\u30FB\u3002"
+      polygon: []
+    comments:
+    - body: "\uFF9F\u3000\uFF9F ( \u0414 \u3000) (###)  \U0001F475 \U0001F475 \U0001F475??"
+      words: S07_P1_C1
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+      author:
+      avatar:
+      media:
+    - body: "\u3002\u30FB\u309A\u30FB(\u30CE\u0414`)\u30FB\u309A\u30FB\u3002"
+      words: DemoSOB
+      depth: 1
+      sameAsAuthor: 1
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: (###) ~~~
+      words: S07_P1_C3
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+  media:
+  - key: S07_RetroPurikura
+    image: {fileID: 2800000, guid: 91807dd1abf14807afa1d6feded22179, type: 3}

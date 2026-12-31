@@ -10,6 +10,9 @@ namespace Kaoline
         public string postId;
         public bool usePhoto;
         public Texture2D hole, piece, preview;
+#if UNITY_EDITOR
+        public Texture2D model;
+#endif
         public bool ellipse;
         [Tooltip("0~1의 상대 좌표 3개 이상. 비워 두면 사각형 또는 타원을 씁니다.")]
         public Vector2[] path;

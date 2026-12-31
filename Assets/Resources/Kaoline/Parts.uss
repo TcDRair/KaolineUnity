@@ -1,6 +1,6 @@
 #show-editor.art-Reply { background-image: url("Art/Figma/Final/Reply.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-#suspicion-icon.art-Alert { background-image: url("Art/Figma/Final/Alert.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-#suspicion-icon.art-Watching { background-image: url("Art/Figma/Final/Watching.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.stat-icon.art-Alert { background-image: url("Art/Figma/Final/Alert.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.stat-icon.art-Watching { background-image: url("Art/Figma/Final/Watching.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-App { -unity-slice-top: 42; -unity-slice-bottom: 4; -unity-slice-left: 4; -unity-slice-right: 4; -unity-slice-scale: 1px; background-image: url("Art/Figma/Final/App.png"); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; }
 .art-Back { background-image: url("Art/Figma/Final/Back.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-Bar { background-image: url("Art/Figma/Final/Bar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }

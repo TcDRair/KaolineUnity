@@ -197,7 +197,8 @@ internal static class StageLibrary
             temporary.Add(AddPost(draft, 0, false));
             temporary.Add(AddPost(draft, 1, false));
             var posts = draft.Feed.ToArray();
-            (posts[0].comments, posts[1].comments) = (posts[1].comments, posts[0].comments);
+            // Leave the second comment with its inline strawberry clue.
+            (posts[0].comments[0], posts[1].comments[0]) = (posts[1].comments[0], posts[0].comments[0]);
             (posts[0].clues[0].media, posts[1].clues[0].media) = (posts[1].clues[0].media, posts[0].clues[0].media);
             (temporary[0].media, temporary[1].media) = (temporary[1].media, temporary[0].media);
             foreach (var item in temporary)

@@ -37,11 +37,6 @@ namespace Kaoline
                 stage.theme = "layout-test";
             }
             var run = new StageRun(stage, null, preview: this);
-            foreach (var earlier in catalog.Stages)
-            {
-                if (earlier.day >= stage.day) continue;
-                run.IncludePastStage(earlier);
-            }
             var reader = new ReaderNavigation(stage.letters[0]);
             if (screen == StartScreen.Night)
             {

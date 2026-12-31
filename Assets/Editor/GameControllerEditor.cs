@@ -12,6 +12,10 @@ public sealed class GameControllerEditor : Editor
         var preview = serializedObject.FindProperty("preview");
         SerializedProperty Field(string name) => preview.FindPropertyRelative(name);
         EditorGUILayout.LabelField("Play 시작 설정", EditorStyles.boldLabel);
+        var audio = serializedObject.FindProperty("audioCatalog");
+        EditorGUILayout.PropertyField(audio, new GUIContent("사운드 카탈로그"));
+        if (!audio.objectReferenceValue && GUILayout.Button("기본 사운드 카탈로그 열기"))
+            Selection.activeObject = Resources.Load<AudioCatalog>("Kaoline/AudioCatalog");
         EditorGUILayout.PropertyField(Field("screen"), new GUIContent("시작 화면"));
         if (Field("screen").enumValueIndex != 0)
         {

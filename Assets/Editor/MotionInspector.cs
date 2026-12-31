@@ -80,7 +80,7 @@ public sealed class MotionInspector
         StageLibrary.Verify();
         TextClueCandidates.Verify();
         StudioPreview.Verify();
-        CutPathWindow.Verify();
+        ArtEditorChecks.Validate();
         StageBuildCheck.Validate();
         Debug.Log("Studio integration PASS");
     }

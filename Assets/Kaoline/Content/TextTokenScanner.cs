@@ -31,8 +31,21 @@ namespace Kaoline
         public TextTokenScanner(IEnumerable<Face> faces)
         {
             this.faces = faces.Where(f => f != null && !f.emoji && !string.IsNullOrWhiteSpace(f.body))
-                .Select(f => (key: Key(f.body), f.id)).Where(f => f.key.Length > 0)
+                .SelectMany(f => Spellings(f).Select(text => (key: Key(text), f.id))).Distinct()
+                .Where(f => f.key.Length > 0)
                 .OrderByDescending(f => f.key.Length).ToArray();
+        }
+
+        // Accept earlier post text without changing the source offsets used by inline scraps.
+        static IEnumerable<string> Spellings(Face face)
+        {
+            yield return face.body;
+            if (face.id == "CHEER") yield return "( ≧ᗜ≦)";
+            if (face.id == "YUM") yield return "( ˃ ̵ ᗜ˂̵ )ペロ";
+            if (face.id == "GASP")
+                foreach (var gap in new[] { " ", "　" })
+                foreach (var tail in new[] { " ", "  ", "　", " 　" })
+                    yield return $"ﾟ{gap}ﾟ ( Д{tail})";
         }
 
         // Canonical decomposition also matches Hangul Jamo split across Mono text elements.
@@ -125,14 +138,18 @@ namespace Kaoline
         }
 
         // Occurrences count whole, selectable tokens only, never components of another token.
+        internal string FaceIdFor(string key) => faces.FirstOrDefault(face => face.key == key).id;
+
         public bool TryFind(string text, string value, int occurrence, out TextToken result)
         {
             result = default;
             if (occurrence < 0 || string.IsNullOrEmpty(value)) return false;
             string key = Key(value);
+            var alias = FaceIdFor(key);
             foreach (var token in Scan(text))
             {
-                if (token.Kind == TextTokenKind.Text || Key(token.Text) != key) continue;
+                if (token.Kind == TextTokenKind.Text ||
+                    (Key(token.Text) != key && (alias == null || token.FaceId != alias))) continue;
                 if (occurrence-- != 0) continue;
                 result = token;
                 return true;

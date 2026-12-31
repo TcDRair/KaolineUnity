@@ -310,7 +310,7 @@ internal static class StudioPreview
         {
             Check(Show("title-screen",new PanelSample { hasSave = enabled }).Q("load-game").enabledSelf == enabled,"title");
             Check(Show("taskbar",new PanelSample { night = enabled, stage = second }).Q("clock")
-                .ClassListContains("art-Moon") == enabled,"clock");
+                .ClassListContains("art-MoonIcon") == enabled,"clock");
             Check(Show("judgment",new PanelSample { success = enabled, stage = second })
                 .Q(enabled ? "judge-next" : "retry-now") != null,"judgment");
             foreach (var asset in StageLibrary.Registered)
@@ -318,7 +318,7 @@ internal static class StudioPreview
                     .Q("upload-bonus").Q(className:"art-Digits-Plus") != null) == enabled,"bonus " + asset.name);
         }
         var calendar = Show("stage-screen",new PanelSample { currentDay = 4, selectedDay = 3, followers = 123, suspicion = 80 });
-        Check(calendar.Q("day-3").Q(className:"art-DateCircle") != null && calendar.Q("day-5") == null &&
+        Check(calendar.Q("day-3").Q(className:"art-DateSelected") != null && calendar.Q("day-5") == null &&
             calendar.Q(className:"art-Alert") != null,"calendar");
         var status = Show("status",new PanelSample { followers = 123, suspicion = 80 });
         Check(status.Q<Label>("followers").text == "123" && status.Q("suspicion-icon").ClassListContains("art-Alert"),"status");

@@ -8,6 +8,27 @@ namespace Kaoline.Tests
         private StageDefinition first, second;
         private StageCatalog catalog;
 
+        [Test]
+        public void NeonQuoteMustReferToAnExistingCommentOrThePost()
+        {
+            var day = StageCatalog.Load().OnDay(7);
+            var quote = day.FindPost("S7P3");
+            var source = day.FindPost(quote.link);
+            Assert.That(source.id, Is.EqualTo("S7P1"));
+            Assert.That(quote.quoteCommentIndex, Is.Zero);
+            Assert.That(source.comments[0].body, Does.Contain("👵"));
+            Assert.That(source.comments[1].sameAsAuthor, Is.True);
+            var words = StageCatalog.Read<WordIndex>("WordIndex");
+            quote.quoteCommentIndex = -1;
+            StageCatalog.ValidateStage(day, words);
+            foreach (int index in new[] { -2, source.comments.Length })
+            {
+                quote.quoteCommentIndex = index;
+                Assert.That(Assert.Throws<FormatException>(() => StageCatalog.ValidateStage(day, words)).Message,
+                    Does.Contain("quoteCommentIndex"));
+            }
+        }
+
         [SetUp]
         public void Prepare()
         {

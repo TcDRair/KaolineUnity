@@ -8,7 +8,7 @@ namespace Kaoline.Tests
         [Test]
         public void SampleNightReactionsUseMaskedTextOnBothLayouts()
         {
-            foreach (var stage in StageCatalog.Load().Stages.Where(s => s.day >= 3 && s.day <= 6))
+            foreach (var stage in StageCatalog.Load().Stages.Where(s => s.day >= 3))
             foreach (var letter in stage.letters)
             foreach (var reaction in new[] { letter.superReaction, letter.goodReaction, letter.wrongReaction })
             {
@@ -33,7 +33,7 @@ namespace Kaoline.Tests
             };
             Assert.That(run.Witness(post).Count, Is.EqualTo(2));
             Assert.That(run.Witness(post), Is.Empty);
-            CollectionAssert.AreEqual(new[] { ("BUN", true), ("JOY", false) },
+            CollectionAssert.AreEqual(new[] { ("BUN", false), ("JOY", false) },
                 run.DiscoveryNotices.Select(n => (n.face.id, n.tutorial)));
             var restored = new StageRun(stage);
             restored.Discovered += (_, _) => events++;
@@ -305,11 +305,16 @@ namespace Kaoline.Tests
         }
 
         [Test]
-        public void SharedFaceMasterHas21KaomojiWithUnifiedJoyAndLongestMatchScan()
+        public void SharedFaceMasterHas22KaomojiWithUnifiedJoyAndLongestMatchScan()
         {
             var stage = StageCatalog.Load().Default;
             var kaomoji = stage.faces.Where(f => !f.emoji).ToArray();
-            Assert.That(kaomoji.Length, Is.EqualTo(21));
+            Assert.That(kaomoji.Length, Is.EqualTo(22));
+            Assert.That(kaomoji.OrderBy(f => f.sortOrder).Select(f => f.id), Is.EqualTo(
+                "HAPPY JOY ADORING CHEER THUMBS SMIRK YUM DASH SWEAT TEAR RAGE SIGH GASP SHOCK SOB FURY BUN PAT WRITE SPARK MAGIC VILLAIN".Split(' ')));
+            Assert.That(stage.faces.Where(f => f.emoji && f.sortOrder > 0).OrderBy(f => f.sortOrder).Select(f => f.body),
+                Is.EqualTo("🐰 🪄 🩷 💜 💔 🍰 🍧 💫 🎀 ☂️".Split(' ')));
+            Assert.That(stage.FindFace("SMIRK").locked, Is.True);
             Assert.That(stage.FindFace("JOY").body, Is.EqualTo("(°▽°)💡!"));
 
             var added = new[] { "MAGIC", "DASH", "CHEER", "WRITE", "PAT", "THUMBS", "SIGH", "FURY", "VILLAIN" };
@@ -328,14 +333,32 @@ namespace Kaoline.Tests
             Assert.That(tokens.Any(t => t.Kind == TextTokenKind.Emoji), Is.False);
         }
 
+        [TestCase(7, "s07_modern", "s07_queue", "s07_bar", "SPARK")]
+        [TestCase(7, "s07_bar", "s07_retro", "s07_modern", "SPARK")]
+        [TestCase(8, "s08_cosplay", "s08_taiko", "s08_pump", "MAGIC")]
+        [TestCase(8, "s08_pump", "s08_console", "s08_cosplay", "MAGIC")]
+        public void FinalDaysRejectSimilarPhotosAndAcceptEitherOrder(int day, string first,
+            string decoy, string second, string bonus)
+        {
+            var stage = StageCatalog.Load().OnDay(day);
+            Assert.That(stage.trend.accepted, Is.EqualTo(new[] { bonus }));
+            foreach (var candidate in new[] { decoy, second })
+            {
+                var run = new StageRun(stage, enforceSlotTypeHint: true);
+                foreach (var post in stage.posts) run.Witness(post);
+                Assert.That(run.AddScrap(first), Is.EqualTo(Connection.Partial));
+                Assert.That(run.AddScrap(candidate), Is.EqualTo(candidate == decoy ? Connection.Miss : Connection.Found));
+            }
+        }
+
         [Test]
-        public void SixDayCampaignUnlocksAll21KaomojiAndSupportsAllStageMechanics()
+        public void EightDayCampaignUnlocksAll22KaomojiAndSupportsAllStageMechanics()
         {
             var catalog = StageCatalog.Load();
-            int[] expectedTotals = { 6, 12, 15, 19, 20, 21 };
+            int[] expectedTotals = { 6, 12, 15, 19, 20, 21, 22, 22 };
             StageRun previous = null;
 
-            for (int day = 1; day <= 6; day++)
+            for (int day = 1; day <= expectedTotals.Length; day++)
             {
                 var stage = catalog.OnDay(day);
                 Assert.That(stage, Is.Not.Null, $"Day {day} missing");
@@ -384,15 +407,12 @@ namespace Kaoline.Tests
                 int unlocked = stage.faces.Count(f => !f.emoji && run.Available(f));
                 Assert.That(unlocked, Is.EqualTo(expectedTotals[day - 1]), $"Day {day} cumulative kaomoji");
 
-                // Verify save/load round-trip on day 6
-                if (day == 6)
-                {
-                    var encoded = SaveService.Encode(new GameSession(run, new ReaderNavigation(stage.letters[0])));
-                    Assert.That(SaveService.TryDecode(encoded, stage, out var restored, previous), Is.True);
-                    Assert.That(restored.Run.Complete, Is.True);
-                    Assert.That(restored.Run.Followers, Is.EqualTo(run.Followers));
-                }
-                previous = run;
+                var encoded = SaveService.Encode(new GameSession(run, new ReaderNavigation(stage.letters[0])));
+                Assert.That(SaveService.TryDecode(encoded, stage, out var restored, previous), Is.True, $"Day {day}");
+                Assert.That(restored.Run.Complete, Is.True);
+                Assert.That(restored.Run.Followers, Is.EqualTo(run.Followers));
+                Assert.That(restored.Run.RecentFaces, Is.EqualTo(run.RecentFaces));
+                previous = restored.Run;
             }
         }
     }

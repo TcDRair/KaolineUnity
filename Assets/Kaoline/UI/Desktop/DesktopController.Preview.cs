@@ -67,9 +67,13 @@ namespace Kaoline
             }
             if (view == "Upload" && panel?.bonus == true)
             {
-                foreach (var post in definition.posts) data.Witness(post);
-                var symbol = data.Topic.accepted.Select(definition.FindFace).FirstOrDefault(data.Available);
-                if (symbol != null) sample.Reader.Draft.Add(symbol.id);
+                // A standalone preview has no previous run to supply earlier discoveries.
+                var symbol = definition.faces.FirstOrDefault(data.Topic.GrantsBonus);
+                if (symbol != null)
+                {
+                    data.Witness(new Message { reveals = new[] { symbol.id } });
+                    sample.Reader.Draft.Add(symbol.id);
+                }
             }
             Play(sample);
             if (view == "MoveGuide") TutorialGuide.PreviewMove(root.Q("desktop-frame"));

@@ -1,5 +1,7 @@
 # 카오라인 · Kaoline
 
+**P3 R13 검토본**에서는 8일차까지 플레이할 수 있습니다. [변경 내역과 최초 플레이 재검수 방법](Docs/R13/ReleaseNotes.md)을 확인하세요. 아래 다운로드 링크는 공개판 R12용입니다.
+
 낮에는 피드에서 단서를 오려 게시물을 만들고, 밤에는 카오모지로 팬들에게 답장합니다. **P3 R12에서는 달력의 첫 여섯 날짜를 플레이할 수 있습니다.**
 
 **[브라우저에서 플레이](https://tcdrair.github.io/KaolineUnity/r12/)** · [Windows 다운로드](https://github.com/TcDRair/KaolineUnity/releases/download/p3-r12/Kaoline-P3-Windows.zip) · [P3 R12 릴리즈](https://github.com/TcDRair/KaolineUnity/releases/tag/p3-r12)

@@ -14,7 +14,7 @@ namespace Kaoline.Tests
         {
             var catalog = StageCatalog.Load();
             var history = new System.Collections.Generic.List<StageRun>();
-            for (int day = 1; day <= 6; day++)
+            for (int day = 1; day <= 8; day++)
             {
                 var stage = catalog.OnDay(day);
                 var run = new StageRun(stage, history.LastOrDefault());
@@ -142,7 +142,7 @@ namespace Kaoline.Tests
             Assert.That(root.Q("fullscreen"), Is.Not.Null);
             Assert.That(root.Q("save-game"), Is.Null);
             Press("menu-close");
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             yield return null;
             yield return null;
@@ -155,7 +155,7 @@ namespace Kaoline.Tests
             Assert.That(root.Q("remove-scrap-1"), Is.Not.Null);
             Press("start-menu");
             Press("to-title");
-            Press("start-run");
+            ReturningPlayer();
             var before = PlayerPrefs.GetString(slot);
             Press("play-day");
             Press("dialog-cancel");
@@ -200,8 +200,50 @@ namespace Kaoline.Tests
         private void OpenSavedCalendar(StageCatalog catalog)
         {
             root.Clear();
-            new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
+            var game = Object.FindAnyObjectByType<GameController>();
+            var desktop = new DesktopController(root, game.Document.panelSettings, catalog);
+            desktop.BindSound(game.GetComponent<SoundController>());
+            desktop.Show();
             Press("load-game");
+        }
+
+        [UnityTest]
+        public IEnumerator CalendarShowsSuspicionSpritesAtThresholds()
+        {
+            var catalog = RouteCatalog(30, 40, 0);
+            var panel = Object.FindAnyObjectByType<GameController>().Document.panelSettings;
+            var original = panel.targetTexture;
+            var target = new RenderTexture(1440, 1080, 24);
+            panel.targetTexture = target;
+            try
+            {
+                SaveNight(catalog);
+                SaveNight(catalog);
+                Assert.That(SaveService.TryReadCalendar(catalog, out var history, out var session), Is.True);
+                var art = new StageArt();
+                art.Bind(history.Last().Stage);
+                CalendarView.Show(root.Q("desktop"), art, catalog, history, session.Run, () => { }, () => { });
+                foreach (var (day, sprite) in new[] { (1, "Watching"), (2, "Alert") })
+                {
+                    Press("day-" + day);
+                    yield return null;
+                    yield return null;
+                    var eye = root.Q(className: "art-" + sprite);
+                    Assert.That(eye, Is.Not.Null);
+                    Assert.That(eye.resolvedStyle.backgroundImage.texture?.name, Is.EqualTo(sprite));
+#if UNITY_EDITOR
+                    yield return null;
+                    Capture(target, "Review-" + sprite);
+#endif
+                }
+            }
+            finally
+            {
+                panel.targetTexture = original;
+                target.Release();
+                Object.Destroy(target);
+                SaveService.ResetProgress(catalog);
+            }
         }
 
         [UnityTest]
@@ -224,6 +266,7 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("desktop-frame").enabledInHierarchy, Is.False);
                 Press("summary-next");
                 Assert.That(root.Q("route-intro"), Is.Not.Null);
+                Assert.That(Object.FindAnyObjectByType<SoundController>().Track, Is.EqualTo(Bgm.NightSpecial));
             }
             finally { SaveService.ResetProgress(catalog); }
         }
@@ -249,6 +292,8 @@ namespace Kaoline.Tests
                     Assert.That(root.Q("route-intro"), Is.Null);
                     Press("play-day");
                     Assert.That(root.Q("desktop").ClassListContains("special-route"), Is.EqualTo(day % 2 == 0));
+                    Assert.That(Object.FindAnyObjectByType<SoundController>().Track,
+                        Is.EqualTo(day % 2 == 0 ? Bgm.DaySpecial : Bgm.DayNormal));
                     yield return null;
                 }
                 SaveService.ResetProgress(catalog);
@@ -280,10 +325,10 @@ namespace Kaoline.Tests
                 for (int i = 0; i < 20; i++) SaveNight(catalog);
                 Assert.That(SaveService.TryReadCalendar(catalog, out var history, out _), Is.True);
                 var all = StatusView.FollowerValues(history, null);
-                Assert.That(all, Is.EqualTo(history.SelectMany(day => new[] { day.UploadChange.Followers, day.Followers })));
-                Assert.That(all.Count, Is.EqualTo(40));
+                Assert.That(all, Is.EqualTo(history.SelectMany(day => new[] { day.UploadChange.Followers, day.Followers }).Prepend(0)));
+                Assert.That(all.Count, Is.EqualTo(41));
                 var recent = StatusView.FollowerValues(history.Take(19).ToList(), history[19]);
-                Assert.That(recent, Is.EqualTo(all.Skip(34)));
+                Assert.That(recent, Is.EqualTo(all.Skip(35)));
                 OpenSavedCalendar(catalog);
                 yield return null;
                 yield return null;
@@ -324,6 +369,7 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("summary-next"), Is.Null);
                 yield return null;
                 Assert.That(root.Q<Label>("night-title").text, Is.EqualTo("배드 엔딩"));
+                Assert.That(Object.FindAnyObjectByType<SoundController>().Track, Is.EqualTo(Bgm.Ending));
                 Press("scene-next");
                 Assert.That(root.Q("day-2"), Is.Null);
                 Assert.That(root.Q("play-day").enabledSelf, Is.False);
@@ -395,7 +441,7 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("stage-screen"), Is.Null);
                 Assert.That(root.Q<Label>(className: "notice-copy").text, Does.Contain("기록"));
                 Press("dialog-ok");
-                Press("start-run");
+                ReturningPlayer();
                 Press("play-day");
                 Press("dialog-cancel");
                 Assert.That(PlayerPrefs.GetString(key), Is.EqualTo(original));
@@ -422,7 +468,7 @@ namespace Kaoline.Tests
                 catalog.Initialize(new[] { stage });
                 root.Clear();
                 new DesktopController(root, panel, catalog).Show();
-                Press("start-run");
+                ReturningPlayer();
                 Press("play-day");
                 yield return null;
                 yield return null;
@@ -462,7 +508,7 @@ namespace Kaoline.Tests
                 yield return Frame("Settings");
                 Assert.That(root.Q("to-title").enabledSelf, Is.False);
                 Press("menu-close");
-                Press("start-run");
+                ReturningPlayer();
                 yield return Frame("Calendar");
                 var grid = root.Q(className: "calendar-grid");
                 Assert.That(grid.childCount, Is.EqualTo(20));
@@ -478,13 +524,7 @@ namespace Kaoline.Tests
                 Assert.That(grid.worldBound.Contains(grid.ElementAt(19).worldBound.center), Is.True);
                 Press("play-day");
                 yield return Frame("Day");
-                Assert.That(root.Q("guide-cut").Q("guide-next"), Is.Not.Null);
-                Press("guide-next");
-                yield return Frame("MoveGuide");
-                Assert.That(root.Q("guide-move").Q("guide-next"), Is.Not.Null);
-                Assert.That(root.Q(className: "tutorial-outline").worldBound.Contains(root.Q("puzzle-bar").worldBound.center), Is.True);
-                Press("guide-next");
-                Assert.That(root.Q("tutorial-layer"), Is.Null);
+                Assert.That(root.Q("lesson-copy"), Is.Null);
                 foreach (var (id, expected) in new[]
                 {
                     ("profile", new Rect(36, 104, 512, 614)), ("status", new Rect(36, 734, 512, 248)),
@@ -518,14 +558,11 @@ namespace Kaoline.Tests
                 yield return Frame("Draft");
                 Assert.That(root.Q("app").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
                 Assert.That(root.Q("editor-workspace").layout.y, Is.EqualTo(52).Within(2f));
-                Assert.That(root.Query(className: "emoji-cell").ToList().Count, Is.EqualTo(12));
-                var guideText = root.Q("guide-emoji").Q<Label>("guide-text");
-                Assert.That(guideText.text, Does.Contain("팔로워").And.Contain("의심도").And.Contain("영향을 주지 않아요"));
-                Assert.That(guideText.worldBound.xMax, Is.LessThanOrEqualTo(root.Q("guide-next").worldBound.xMin));
-                Assert.That(guideText.worldBound.yMax, Is.LessThan(root.Q(className: "art-EmojiPad").worldBound.yMin));
-                Assert.That(root.Q(className: "tutorial-outline").worldBound.Contains(root.Q(className: "art-EmojiPad").worldBound.center), Is.True);
-                Press("guide-next");
-                Assert.That(root.Q("tutorial-layer"), Is.Null);
+                Assert.That(root.Query(className: "emoji-cell").ToList().Count, Is.EqualTo(10));
+                Assert.That(root.Q("options").childCount, Is.EqualTo(22));
+                Assert.That(root.Q("tab-All").ClassListContains("selected-tab"), Is.True);
+                Assert.That(root.Q("face-SMIRK").enabledSelf, Is.False);
+                Assert.That(root.Q("lesson-copy"), Is.Null);
                 var happy = root.Q<Button>("face-HAPPY");
                 using (var enter = PointerEnterEvent.GetPooled())
                 {
@@ -533,27 +570,46 @@ namespace Kaoline.Tests
                     happy.SendEvent(enter);
                 }
                 yield return Frame("Kaomoji");
-                Assert.That(root.Q<Label>("draft-caption").text, Is.EqualTo("활짝 웃기"));
+                Assert.That(root.Q<Label>("draft-caption").text, Is.EqualTo("평범하게 웃는 얼굴"));
+                var bubble = root.Q(className: "mascot-bubble");
+                Assert.That(bubble.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                Assert.That(bubble.worldBound.Overlaps(root.Q(className: "kaomoji-tabs").worldBound), Is.False);
+                Assert.That(bubble.worldBound.Overlaps(happy.worldBound), Is.False);
+                Assert.That(bubble.worldBound.xMax, Is.LessThanOrEqualTo(root.Q("draft-panel").worldBound.xMax));
+                var background = bubble.Q(className: "mascot-background");
+                Assert.That(background.style.scale.value.value.y, Is.EqualTo(bubble.worldBound.yMin > happy.worldBound.center.y ? -1 : 1));
+                foreach (var part in root.Query(className: "kaomoji-tab").ToList().Append(background))
+                {
+                    var texture = part.resolvedStyle.backgroundImage.texture;
+                    Assert.That(texture, Is.Not.Null);
+                    Assert.That(ResourceOriginManifest.Resolve(texture), Is.EqualTo(ResourceOrigin.Sample));
+                }
+                Assert.That(ResourceOriginManifest.Resolve(bubble.Q<Image>().image), Is.EqualTo(ResourceOrigin.Sample));
                 Press("face-HAPPY");
-                Press("tab-Food");
-                var berry = root.Q<Button>("face-Emoji09_Berry");
+                Press("tab-Recent");
+                Assert.That(root.Q(className: "recent-empty"), Is.Not.Null);
+                Press("tab-Smile");
+                Assert.That(root.Q("options").childCount, Is.EqualTo(8));
+                Press("tab-Sad");
+                Assert.That(root.Q("options").childCount, Is.EqualTo(8));
+                Press("tab-Sparkle");
+                Assert.That(root.Q("options").childCount, Is.EqualTo(6));
+                var rabbit = root.Q<Button>("face-Emoji_Rabbit");
                 yield return null;
                 using (var enter = PointerEnterEvent.GetPooled())
                 {
-                    enter.target = berry;
-                    berry.SendEvent(enter);
+                    enter.target = rabbit;
+                    rabbit.SendEvent(enter);
                 }
                 yield return Frame("Caption");
-                var caption = root.Q<Label>("draft-caption");
-                Assert.That(caption.text, Is.EqualTo("딸기"));
-                Assert.That(caption.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
-                Assert.That(caption.worldBound.xMax, Is.LessThanOrEqualTo(root.Q("draft-panel").worldBound.xMax + 1));
-                Press("face-Emoji09_Berry");
+                Assert.That(root.Q(className: "mascot-bubble").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                Assert.That(root.Q("face-Emoji09_Berry"), Is.Null);
+                Press("face-Emoji_Rabbit");
                 Press("remove-0");
                 Assert.That(root.Q<Label>("draft-count").text, Is.EqualTo("1/30"));
                 Press("undo-symbol");
                 Assert.That(root.Q("undo-symbol").enabledSelf, Is.False);
-                Press("tab-Face");
+                Press("tab-All");
                 for (int i = 0; i < 30; i++) Press("face-HAPPY");
                 Assert.That(root.Q("face-HAPPY").enabledSelf, Is.False);
                 yield return Frame("FullDraft");
@@ -583,7 +639,7 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator DesktopWindowsMoveStackAndRespectTaskbar()
         {
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             yield return null;
             yield return null;
@@ -614,16 +670,18 @@ namespace Kaoline.Tests
         [UnityTest]
         public IEnumerator DesktopBrowserResizesAndOtherPagesRetainTheirBounds()
         {
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             yield return null;
             yield return null;
             var app = root.Q("app");
             var grip = root.Q("resize");
+            // The drag starts at the pixel-aligned size resolved by the current panel.
+            var expectedSize = app.layout.size + new Vector2(100, -200);
             yield return DragWindow(grip, new Vector2(100, -200));
             Assert.That(root.Q("scrap-help"), Is.Null);
-            Assert.That(app.style.width.value.value, Is.EqualTo(724).Within(1.1));
-            Assert.That(app.style.height.value.value, Is.EqualTo(654).Within(1.1));
+            Assert.That(app.style.width.value.value, Is.EqualTo(expectedSize.x).Within(.01));
+            Assert.That(app.style.height.value.value, Is.EqualTo(expectedSize.y).Within(.01));
             var resized = app.layout;
             Assert.That(root.Q("maximize"), Is.Null);
             Assert.That(grip.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
@@ -661,8 +719,8 @@ namespace Kaoline.Tests
             yield return null;
             Assert.That(editor.layout.x, Is.EqualTo(576).Within(1));
             Assert.That(app.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-            Assert.That(app.style.width.value.value, Is.EqualTo(724).Within(1.1));
-            Assert.That(app.style.height.value.value, Is.EqualTo(654).Within(1.1));
+            Assert.That(app.style.width.value.value, Is.EqualTo(expectedSize.x).Within(.01));
+            Assert.That(app.style.height.value.value, Is.EqualTo(expectedSize.y).Within(.01));
         }
 
         private static readonly int[] ClueCounts = { 1, 3, 6 };
@@ -677,7 +735,7 @@ namespace Kaoline.Tests
             root.Clear();
             new DesktopController(root, Object.FindAnyObjectByType<GameController>().Document.panelSettings, catalog).Show();
             Assert.That(root.Q("comparison-mode"), Is.Null);
-            Press("start-run");
+            ReturningPlayer();
             Press("play-day");
             yield return null;
             yield return null;

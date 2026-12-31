@@ -161,7 +161,7 @@ MonoBehaviour:
       anchor: 3
       commentIndex: 2
       occurrence: 0
-      tokenText: "\u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
+      tokenText: "\u3002\u30FB\u309A\u30FB(\u30CE\u0414`)\u30FB\u309A\u30FB\u3002"
       polygon: []
     comments:
     - body: "(###) ( \u02C3 \u0335 \u15DC\u02C2\u0335 )\u30DA\u30ED"
@@ -180,7 +180,7 @@ MonoBehaviour:
       author: 
       avatar: 
       media: 
-    - body: "(###)!!! \u3002\u30FB\u309A \u30FB(\u30CE\u0414')\u30FB\u309A \u30FB\u3002"
+    - body: "(###)!!! \u3002\u30FB\u309A\u30FB(\u30CE\u0414`)\u30FB\u309A\u30FB\u3002"
       words: S06_P2_C3
       depth: 1
       sameAsAuthor: 1

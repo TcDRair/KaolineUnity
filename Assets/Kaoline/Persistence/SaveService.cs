@@ -8,7 +8,8 @@ namespace Kaoline
     internal static class SaveService
     {
         private const int MinimumVersion = 5;
-        internal const int FormatVersion = 6;
+        internal const int FormatVersion = 7;
+        internal static string PlayedKey => SlotPrefix + "played";
 
         // v2 introduced separate stage keys. Keep using them across compatible schema changes.
         internal static string SlotPrefix { get; set; } = "Kaoline.v2.stage.";
@@ -40,8 +41,10 @@ namespace Kaoline
             catch (PlayerPrefsException) { return false; }
         }
 
-        public static void ResetProgress(StageCatalog catalog)
+        // Normal restarts retain the first-play marker. Only the explicit debug reset clears it.
+        public static void ResetProgress(StageCatalog catalog, bool resetFirstPlay = false)
         {
+            if (resetFirstPlay) PlayerPrefs.DeleteKey(PlayedKey);
             PlayerPrefs.DeleteKey(LegacyThumbnailKey);
             foreach (var stage in catalog.Stages)
             {
@@ -100,6 +103,7 @@ namespace Kaoline
             try
             {
                 PlayerPrefs.SetString(SlotFor(session.Run.Stage), json);
+                PlayerPrefs.SetInt(PlayedKey, 1);
                 PlayerPrefs.DeleteKey(LegacyThumbnailKey);
                 if (session.Run.Complete) PlayerPrefs.SetString(CompletedSlot(session.Run.Stage), json);
                 PlayerPrefs.Save();
@@ -116,9 +120,13 @@ namespace Kaoline
             return JsonUtility.ToJson(new StageSaveData
             {
                 saveVersion = FormatVersion,
+                playerNickname = run.PlayerNickname,
+                firstPlay = run.FirstPlay,
+                seenTutorials = run.SeenTutorials.OrderBy(id => id, StringComparer.Ordinal).ToArray(),
                 stageId = run.Stage.id,
                 version = run.Stage.version,
                 witnessed = run.Witnessed.OrderBy(id => id, StringComparer.Ordinal).ToArray(),
+                recentFaces = run.RecentFaces.ToArray(),
                 scraps = run.Scraps.Items.Select(post => post.id).ToArray(),
                 published = run.Upload != null,
                 evening = run.IsEvening,
@@ -149,7 +157,17 @@ namespace Kaoline
             var letter = stage.FindLetter(save.selectedLetter);
             if (letter == null) return false;
             var restored = new StageRun(stage, previous);
+            if (save.saveVersion >= 7)
+            {
+                if (!PlayerName.Valid(save.playerNickname) || save.seenTutorials == null ||
+                    save.seenTutorials.Any(string.IsNullOrWhiteSpace)) return false;
+                restored.PlayerNickname = save.playerNickname;
+                restored.FirstPlay = save.firstPlay;
+                restored.SeenTutorials.UnionWith(save.seenTutorials);
+            }
             if (!restored.RestoreWitnesses(save.witnessed, save.evening)) return false;
+            // Campaign loads inherit history. Standalone slots can seed it before replaying this day.
+            if (previous == null && save.recentFaces != null) restored.RestoreRecent(save.recentFaces);
             if (save.symbols.Any(id => !restored.Available(stage.FindFace(id)))) return false;
             var reader = new ReaderNavigation(letter) { EmojiGuideSeen = save.emojiGuideSeen };
             if (save.scraps == null || save.scraps.Length > restored.Scraps.Required) return false;

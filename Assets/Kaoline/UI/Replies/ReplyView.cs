@@ -7,6 +7,45 @@ namespace Kaoline
 {
     internal static class ReplyView
     {
+        private static VisualElement PlayerLine(StageRun run, StageArt art, Letter letter)
+        {
+            var line = Box("thread-rich-line");
+            var scanner = new TextTokenScanner(run.Stage.faces);
+            var index = StageCatalog.Read<WordIndex>("WordIndex").entries;
+            var parts = letter.body.Split(new[] { Letter.PlayerToken }, StringSplitOptions.None);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (i > 0)
+                {
+                    var name = Text(run.PlayerNickname, "thread-player-name");
+                    name.enableRichText = false;
+                    line.Add(name);
+                }
+                foreach (var token in scanner.Scan(parts[i]))
+                {
+                    string value = token.Text.Trim();
+                    if (value.Length == 0) continue;
+                    if (token.FaceId != null)
+                    {
+                        line.Add(art.Picture("Words/" + run.Stage.FindFace(token.FaceId).words, "thread-symbol"));
+                        continue;
+                    }
+                    foreach (var word in value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var entry = index.FirstOrDefault(e => e.body == word);
+                        if (entry == null) line.Add(Text(word, "thread-player-text"));
+                        else
+                        {
+                            var image = art.Picture("Words/" + entry.key, "thread-rich-word");
+                            image.style.width = 28f * image.image.width / image.image.height;
+                            line.Add(image);
+                        }
+                    }
+                }
+            }
+            return line;
+        }
+
         public static VisualElement Build(GameSession session, StageArt art, PostView posts,
             Func<Letter, VisualElement, VisualElement> picker, Action today, string countdown = "")
         {
@@ -43,10 +82,18 @@ namespace Kaoline
                 heading.Add(Box("art-CommentHeart"));
                 heading.Add(Text((12 + list.childCount * 7).ToString(), "thread-likes"));
                 select.Add(heading);
-                var words = art.Picture("Words/" + letter.words, "thread-words");
-                if (letter.cropLeft > 0)
-                    words.sourceRect = new UnityEngine.Rect(letter.cropLeft, 0, words.image.width - letter.cropLeft, words.image.height);
-                select.Add(words);
+                if (letter.body.Contains(Letter.PlayerToken))
+                {
+                    select.AddToClassList("rich-target");
+                    select.Add(PlayerLine(run, art, letter));
+                }
+                else
+                {
+                    var words = art.Picture("Words/" + letter.words, "thread-words");
+                    if (letter.cropLeft > 0)
+                        words.sourceRect = new UnityEngine.Rect(letter.cropLeft, 0, words.image.width - letter.cropLeft, words.image.height);
+                    select.Add(words);
+                }
                 card.Add(select);
                 if (!string.IsNullOrEmpty(letter.media))
                 {

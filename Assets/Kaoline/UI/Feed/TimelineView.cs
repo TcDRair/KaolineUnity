@@ -114,6 +114,8 @@ namespace Kaoline
                         body.Add(words);
                         body.Add(photo(item.media));
                     }
+                    if (desktop && !item.reply && !string.IsNullOrEmpty(item.link))
+                        (body.Q("copy") ?? body).Add(Quote(item));
                     if (!desktop && !string.IsNullOrEmpty(item.link))
                     {
                         var source = run.Stage.FindPost(item.link);
@@ -170,6 +172,31 @@ namespace Kaoline
                 foreach (var letter in run.Upload.Comments)
                     Scroll.Add(Card(letter, letter.time, () => openLetter(letter), "letter-" + letter.id));
             }
+        }
+
+        private VisualElement Quote(Post item)
+        {
+            var source = run.Stage.FindPost(item.link);
+            var comment = item.quoteCommentIndex < 0 ? null : source.comments[item.quoteCommentIndex];
+            bool fromPost = comment == null || comment.sameAsAuthor;
+            var card = Box("feed-quote-card");
+            card.name = "feed-quote-" + item.id;
+            card.pickingMode = PickingMode.Ignore;
+            var header = Box("thread-quote-head");
+            var avatar = fromPost ? source.avatar : comment.avatar;
+            if (!string.IsNullOrEmpty(avatar))
+                header.Add(art.Picture("Media/" + avatar, "thread-quote-avatar"));
+            header.Add(Text(fromPost ? source.author : comment.author, "thread-quote-author"));
+            header.Add(Text(comment == null ? "게시물 인용" : "댓글 인용", "thread-quote-tag"));
+            card.Add(header);
+            card.Add(art.Picture("Words/" + (comment?.words ?? source.words), "feed-quote-words"));
+            string media = comment == null ? source.media : comment.media;
+            if (string.IsNullOrEmpty(media))
+                media = source.clues?.FirstOrDefault(c => c.kind == ScrapKind.Image &&
+                    (comment == null ? c.anchor != ClueAnchor.CommentPhoto :
+                        c.anchor == ClueAnchor.CommentPhoto && c.commentIndex == item.quoteCommentIndex))?.media;
+            if (!string.IsNullOrEmpty(media)) card.Add(art.Picture("Media/" + media, "feed-quote-image"));
+            return card;
         }
 
         private VisualElement TextPiece(ScrapPiece piece, float height, bool hashtag = false)

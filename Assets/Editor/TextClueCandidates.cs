@@ -16,19 +16,22 @@ internal static class TextClueCandidates
         var result = new List<Clue>();
         void Scan(string text, int row)
         {
-            var seen = new Dictionary<string,int>();
+            var seen = new Dictionary<(bool face, string key),int>();
             var anchor = row < 0 ? ClueAnchor.Body : ClueAnchor.Comment;
             foreach (var token in scanner.Scan(text))
             {
                 if (token.Kind == TextTokenKind.Text) continue;
                 var key = TextTokenScanner.Key(token.Text);
-                seen.TryGetValue(key, out int occurrence);
-                seen[key] = occurrence + 1;
+                var identity = (token.FaceId != null, token.FaceId ?? key);
+                seen.TryGetValue(identity, out int occurrence);
+                seen[identity] = occurrence + 1;
                 if (existing.Any(c => c.anchor == anchor && (row < 0 || c.commentIndex == row) &&
-                    c.occurrence == occurrence && TextTokenScanner.Key(c.tokenText ?? "") == key)) continue;
+                    c.occurrence == occurrence && (token.FaceId == null ? TextTokenScanner.Key(c.tokenText ?? "") == key :
+                        scanner.FaceIdFor(TextTokenScanner.Key(c.tokenText ?? "")) == token.FaceId))) continue;
                 var face = faces.FirstOrDefault(f => token.FaceId != null ? f.id == token.FaceId :
                     f.emoji && TextTokenScanner.Key(f.body ?? "") == key);
-                var entry = index[key].OrderByDescending(e => e.key == face?.words)
+                var entry = index[key].Concat(token.FaceId != null && face != null ?
+                    index[TextTokenScanner.Key(face.body)] : Array.Empty<WordEntry>()).OrderByDescending(e => e.key == face?.words)
                     .FirstOrDefault(e => StageArtMigration.Lookup(art ? art.entries : Array.Empty<StageAsset.MediaBinding>(), "Words", e.key));
                 string stem = $"{post.id}-text-{row + 1}-{token.Start}";
                 string id = stem;

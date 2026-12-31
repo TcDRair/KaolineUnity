@@ -1,0 +1,177 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f975d66cae88cc545ab8278e1e36d7c3, type: 3}
+  m_Name: Stage08
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.StageAsset
+  cuts: []
+  stage:
+    id: cosplay-dance
+    title: "\uB9C8\uBC95\uC18C\uB140 \uCF54\uC2A4\uD504\uB808 \uD38C\uD504 \uC778\uC99D"
+    version: 1
+    theme: twitter
+    account:
+    avatar:
+    uploadTime: 10:35
+    rules: pilot-v1
+    order: 8
+    day: 8
+    commentCount: 3
+    rewards:
+      upload:
+        followers: 40
+        suspicion: 0
+      superReply:
+        followers: 15
+        suspicion: -5
+      goodReply:
+        followers: 5
+        suspicion: 0
+      wrongReply:
+        followers: 0
+        suspicion: 10
+      bonus: 20
+    posts: []
+    letters:
+    - writer: {fileID: 11400000, guid: 3216005f72ba8824290260586b21ebff, type: 2}
+      id: L80
+      time: 19:10
+      author:
+      avatar:
+      link: S8P3
+      body: "\uFF01\uFF01(\u309C\u30ED\u309C\u30CE)\u30CE (###)! \U0001F633"
+      words: S08_L1
+      media:
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - CHEER
+      - ADORING
+      good:
+      - HAPPY
+      - THUMBS
+      superReaction:
+        text: (###)!! (^o^)/
+        desktopText: (###)!! (^o^)/
+        media:
+      goodReaction:
+        text: (###) (^-^)
+        desktopText: (###) (^-^)
+        media:
+      wrongReaction:
+        text: (###)... (T_T)
+        desktopText: (###)... (T_T)
+        media:
+    - writer: {fileID: 11400000, guid: 5cb52951e2f32ea43833e0981ae459d9, type: 2}
+      id: L81
+      time: 19:19
+      author:
+      avatar:
+      link: S8P1
+      body: "(\u25D5\u1D17\u25D5)\u03C8\u2661\u2606 (###)!!! \U0001F92C\U0001F92C\U0001F92C \uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E\U0001F92E\U0001F92E\U0001F92E"
+      words: S08_L2
+      media:
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - RAGE
+      - SIGH
+      - FURY
+      good: []
+      superReaction:
+        text: "(###) (*^\u25BD^*)!!"
+        desktopText: "(###) (*^\u25BD^*)!!"
+        media:
+      goodReaction:
+        text: (###) (^_^)/
+        desktopText: (###) (^_^)/
+        media:
+      wrongReaction:
+        text: "(###)? (\xB7_\xB7)"
+        desktopText: "(###)? (\xB7_\xB7)"
+        media:
+    - writer: {fileID: 11400000, guid: b942193bc277f484ca5a7756fd88c8ac, type: 2}
+      id: L82
+      time: 19:28
+      author:
+      avatar:
+      link: S8P2
+      body: "\uA9C1\u0F3A {player} \u0F3B\uA9C2 (###)!!! \u0D26\u0D4D\u0D26\u0D3F*\u02CA\u15DC\u02CB*)"
+      words: S08_L3
+      media:
+      reveals: []
+      cropLeft: 0
+      showQuote: 0
+      best:
+      - ADORING
+      - CHEER
+      good:
+      - HAPPY
+      - THUMBS
+      superReaction:
+        text: "(###)!! (\u2267\u25BD\u2266)"
+        desktopText: "(###)!! (\u2267\u25BD\u2266)"
+        media:
+      goodReaction:
+        text: (###) (^_^)
+        desktopText: (###) (^_^)
+        media:
+      wrongReaction:
+        text: (###)... (>_<)
+        desktopText: (###)... (>_<)
+        media:
+    trend:
+      title: "\uB9C8\uBC95\uC18C\uB140 \uCF54\uC2A4\uD504\uB808 \uD38C\uD504 \uC778\uC99D"
+      response: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+      responseWords: DemoMAGIC
+      resultMedia: S08_Result
+      slots: 0100000001000000i
+      clueIds:
+      - s08_pump
+      - s08_cosplay
+      alternatives: []
+      accepted:
+      - MAGIC
+    conspiracy:
+      title:
+      response:
+      responseWords:
+      resultMedia:
+      slots:
+      clueIds: []
+      alternatives: []
+      accepted: []
+    overrideSpecialRewards: 0
+    specialRewards:
+      trendUpload:
+        followers: 40
+        suspicion: -20
+      conspiracyUpload:
+        followers: 100
+        suspicion: 20
+      wrongReply:
+        followers: 17
+        suspicion: 10
+      bonus: 20
+    faces: []
+  media:
+  - key: S08_Result
+    image: {fileID: 2800000, guid: 33e3c5a1d5424b91b297871c725d1d3b, type: 3}
+  sharedContent: 1
+  player: {fileID: 11400000, guid: 13ec4f563757f064aa66617d3c122ebb, type: 2}
+  posts:
+  - {fileID: 11400000, guid: 46eb4ee65b88f604e83cc24887a29d46, type: 2}
+  - {fileID: 11400000, guid: 0104d5ff537709549b0436b6041b3e17, type: 2}
+  - {fileID: 11400000, guid: 08bdbe02f24fcc54689a9c8b580828af, type: 2}
+  symbols: {fileID: 11400000, guid: 1c67ffe99cc4e754d819cc1d4b8fe658, type: 2}
+  disabledFaces: []

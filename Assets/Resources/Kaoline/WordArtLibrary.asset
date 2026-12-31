@@ -67,6 +67,8 @@ MonoBehaviour:
     image: {fileID: 2800000, guid: bd7a5ab99fbbdc745be429e5c5a93857, type: 3}
   - key: DemoS1Reply0
     image: {fileID: 2800000, guid: 50f27d50302db964badbaee33df46ca0, type: 3}
+  - key: DemoS1Reply1
+    image: {fileID: 2800000, guid: 05297db7e75e4991ad21354fea6b3e85, type: 3}
   - key: DemoS2Reply0
     image: {fileID: 2800000, guid: 785501ca24a293a44a28468b133f6224, type: 3}
   - key: DemoS2Reply1
@@ -221,3 +223,115 @@ MonoBehaviour:
     image: {fileID: 2800000, guid: facf7e21a185cf14f814e98674a61d6f, type: 3}
   - key: S06_L3
     image: {fileID: 2800000, guid: 2ec34cf6e86a4f54f8485332320fec16, type: 3}
+  - key: FaceCHEER
+    image: {fileID: 2800000, guid: 912bc1a325814d9dbb5667f36c3c2b8a, type: 3}
+  - key: FaceSMIRK
+    image: {fileID: 2800000, guid: 527aa6d2ddc84a3aa630e8e9953587ff, type: 3}
+  - key: FaceYUM
+    image: {fileID: 2800000, guid: 642a0c9f3ff14a27aebb0d934da20093, type: 3}
+  - key: FaceGASP
+    image: {fileID: 2800000, guid: ef4f8f24154a4892934380b3d3d8b8cb, type: 3}
+  - key: Sample_EmojiRabbit
+    image: {fileID: 2800000, guid: 40674d0e244d4e19948ea1c3232a7652, type: 3}
+  - key: Sample_EmojiWand
+    image: {fileID: 2800000, guid: 6d6380fb08db46da88b0eff9c9c0008b, type: 3}
+  - key: Sample_EmojiPinkHeart
+    image: {fileID: 2800000, guid: 606a0a10e2e24ab3a3dc73688c42ffb5, type: 3}
+  - key: Sample_EmojiPurpleHeart
+    image: {fileID: 2800000, guid: 99f66a282797442986676810ce8c5ed8, type: 3}
+  - key: Sample_EmojiBrokenHeart
+    image: {fileID: 2800000, guid: 1bcf1f1899c847c1b67504ef2de54bda, type: 3}
+  - key: Sample_EmojiIce
+    image: {fileID: 2800000, guid: 69170814b6334fe990c838e2967339d7, type: 3}
+  - key: Sample_EmojiDizzy
+    image: {fileID: 2800000, guid: bb1a7a7cfc6b43e28edba664faa616f8, type: 3}
+  - key: Sample_EmojiRibbon
+    image: {fileID: 2800000, guid: 2c4cab89fc3c4f6eb6094a446ce65baa, type: 3}
+  - key: Sample_EmojiUmbrella
+    image: {fileID: 2800000, guid: e79b808bdcea4a31aa8a303553181b57, type: 3}
+  - key: S07_P1
+    image: {fileID: 2800000, guid: 6331114d6ce54654b360fe60522024c1, type: 3}
+  - key: S07_P1_C1
+    image: {fileID: 2800000, guid: 0f1f1f75f34047adbeba348dc0b57fd4, type: 3}
+  - key: S07_P1_C3
+    image: {fileID: 2800000, guid: 0f72be38d224404781051a863cd054de, type: 3}
+  - key: S07_P2
+    image: {fileID: 2800000, guid: 1fac95bcace94d08a7b069adee0de03e, type: 3}
+  - key: S07_P2_C1
+    image: {fileID: 2800000, guid: 1f87ec7b622a4f828ee1ee3cb6ef93cf, type: 3}
+  - key: S07_P2_C2
+    image: {fileID: 2800000, guid: 66596073c5a24366a06deed357ef61b0, type: 3}
+  - key: S07_P2_C3
+    image: {fileID: 2800000, guid: 3f482a5ae8a245c9955f8711a4d2fcf4, type: 3}
+  - key: S07_P2_C4
+    image: {fileID: 2800000, guid: eabce110d946410eb3a1d0ba72a04c16, type: 3}
+  - key: S07_P3
+    image: {fileID: 2800000, guid: 8e0d98a449a94dbfbfedd02bbff2c4be, type: 3}
+  - key: S07_P3_C1
+    image: {fileID: 2800000, guid: b1af82175c464e02bf77c06ccf22e8d7, type: 3}
+  - key: S07_P3_C2
+    image: {fileID: 2800000, guid: 3026c16ac0444be4b72c3c8e524d676b, type: 3}
+  - key: S08_P1
+    image: {fileID: 2800000, guid: 0882ce01aa644af2adc5bf8fe9a5bbd2, type: 3}
+  - key: S08_P1_C1
+    image: {fileID: 2800000, guid: 58e5c3632d9a42509b7de3193c750ddc, type: 3}
+  - key: S08_P1_C2
+    image: {fileID: 2800000, guid: 02afe29cbf5c4c56bce2b2f0791bd2c3, type: 3}
+  - key: S08_P1_C3
+    image: {fileID: 2800000, guid: 911290a446b34b84bb6703c6fa090cc3, type: 3}
+  - key: S08_P2
+    image: {fileID: 2800000, guid: 0471794ad32e43bbba4dbb853a3edf1e, type: 3}
+  - key: S08_P2_C1
+    image: {fileID: 2800000, guid: 94fc5ffe9f96402898b0ff83331b6c6e, type: 3}
+  - key: S08_P2_C2
+    image: {fileID: 2800000, guid: c4bf70ff09ca4bca9c920e4613282801, type: 3}
+  - key: S08_P2_C3
+    image: {fileID: 2800000, guid: d9d15ec29d80428db3996d6127e592d6, type: 3}
+  - key: S08_P3_C1
+    image: {fileID: 2800000, guid: cdf63e7dea634fe8845f6501a05c5c64, type: 3}
+  - key: S08_P3_C2
+    image: {fileID: 2800000, guid: 3e063e6492224e61928684ccfae1842f, type: 3}
+  - key: S07_L2
+    image: {fileID: 2800000, guid: 064341ba38a342e1bde982386ef2f9e8, type: 3}
+  - key: S07_L3
+    image: {fileID: 2800000, guid: b237327fa9574c429f981858158ceafc, type: 3}
+  - key: S08_L1
+    image: {fileID: 2800000, guid: 6767cbbc04644c8099d2728bb698158f, type: 3}
+  - key: S08_L2
+    image: {fileID: 2800000, guid: 1374d3a4eb0b4c89bd461627db057f23, type: 3}
+  - key: S08_L3
+    image: {fileID: 2800000, guid: af59b25a4f30416fbbd7d700514a7f2a, type: 3}
+  - key: Emoji_Camera
+    image: {fileID: 2800000, guid: 5cf8feaf805c45f18386565600433c0c, type: 3}
+  - key: Emoji_Granny
+    image: {fileID: 2800000, guid: 0f33871ba4f0435c9efc7b1d94bf5ad7, type: 3}
+  - key: Emoji_Wine
+    image: {fileID: 2800000, guid: 6c70872ad6de46d9b5d8362fe36a30c6, type: 3}
+  - key: Emoji_SkyHeart
+    image: {fileID: 2800000, guid: 1d16cbce1f2e41769803fc77270c0fa9, type: 3}
+  - key: Emoji_Eyes
+    image: {fileID: 2800000, guid: 5699f38cc56f47e78646184582344f0d, type: 3}
+  - key: Emoji_Notes
+    image: {fileID: 2800000, guid: 5a9964726c4d43b59c56f426c5a430b5, type: 3}
+  - key: Emoji_DownLeft
+    image: {fileID: 2800000, guid: d7b1de9c0296471b84316a300fef3c11, type: 3}
+  - key: Emoji_UpLeft
+    image: {fileID: 2800000, guid: 016120b33c4441e78a004991332faab9, type: 3}
+  - key: Emoji_DownRight
+    image: {fileID: 2800000, guid: 7ce891fa9e224edb9a5f3f4affd90075, type: 3}
+  - key: Emoji_UpRight
+    image: {fileID: 2800000, guid: 7ff345e333e444cfa7420d81d896e922, type: 3}
+  - key: Emoji_SweatDrops
+    image: {fileID: 2800000, guid: 9024132ca0ef420fa6ba2ea00997fb5c, type: 3}
+  - key: Emoji_Blush
+    image: {fileID: 2800000, guid: a618c805108a4589bfd21a04adae5733, type: 3}
+  - key: Emoji_Cursing
+    image: {fileID: 2800000, guid: 63814321276247e0aa0f47cbec15fbe1, type: 3}
+  - key: Emoji_Sick
+    image: {fileID: 2800000, guid: 980f6171dc3f44bfa195f53909eda8c4, type: 3}
+  - key: PlayerOpen
+    image: {fileID: 2800000, guid: f0de347390a743178467366507038fd4, type: 3}
+  - key: PlayerClose
+    image: {fileID: 2800000, guid: 5db741506b2940a280fb142fee280b5d, type: 3}
+  - key: PlayerMasked
+    image: {fileID: 2800000, guid: 1c83a4d7a9604f5188ebe9828e2ea916, type: 3}

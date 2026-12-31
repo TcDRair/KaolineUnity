@@ -28,7 +28,7 @@ public abstract class ContentEditor : Editor
             EditorGUILayout.PropertyField(field, new GUIContent("작성자"));
             return;
         }
-        if (field.name == "polygon") return; // Edited by CutPathWindow.
+        if (field.name == "polygon") return; // Sample fallback, overridden by the model outline.
         if (field.propertyType == SerializedPropertyType.String && StageArtMigration.IsWord(field.name))
         {
             var library = StageArtMigration.Library;
@@ -229,7 +229,8 @@ public sealed class StageAssetEditor : ContentEditor
         foreach (bool emoji in new[] { false, true })
         {
             EditorGUILayout.LabelField(emoji ? "이모지" : "카오모지", EditorStyles.boldLabel);
-            foreach (var face in library.faces.Where(f => f.emoji == emoji))
+            foreach (var face in library.faces.Where(f => f.emoji == emoji && (!emoji || f.sortOrder > 0))
+                .OrderBy(f => f.sortOrder))
             {
                 var index = Asset.disabledFaces.IndexOf(face.id);
                 string reason = required.Contains(face.id) ? "정답·답장에 사용 중" :
@@ -342,8 +343,49 @@ public sealed class StageAssetEditor : ContentEditor
                     var label = cut.FindPropertyRelative("postId").stringValue;
                     cut.isExpanded = EditorGUILayout.Foldout(cut.isExpanded, "절취선 그림 · " + label, true);
                     if (!cut.isExpanded) continue;
-                    EditorGUILayout.PropertyField(cut.FindPropertyRelative("hole"), new GUIContent("빈자리"));
+                    var model = cut.FindPropertyRelative("model");
+                    var hole = cut.FindPropertyRelative("hole");
+                    EditorGUI.BeginChangeCheck();
+                    EditorGUILayout.PropertyField(model, new GUIContent("외곽선 원본 (-model)"));
+                    bool modelChanged = EditorGUI.EndChangeCheck();
+                    EditorGUI.BeginChangeCheck();
+                    EditorGUILayout.PropertyField(hole, new GUIContent("빈자리"));
                     EditorGUILayout.PropertyField(cut.FindPropertyRelative("piece"), new GUIContent("조각"));
+                    bool changed = EditorGUI.EndChangeCheck() || modelChanged;
+                    if (modelChanged && !model.objectReferenceValue)
+                        cut.FindPropertyRelative("path").ClearArray();
+                    if (model.objectReferenceValue is Texture2D image)
+                    {
+                        var path = cut.FindPropertyRelative("path");
+                        if (GUILayout.Button("외곽선 갱신") || changed)
+                        {
+                            try
+                            {
+                                var points = SpriteOutlineExtractor.Extract(image, hole.objectReferenceValue as Texture2D);
+                                path.arraySize = points.Length;
+                                for (int j = 0; j < points.Length; j++)
+                                    path.GetArrayElementAtIndex(j).vector2Value = points[j];
+                                error = null;
+                            }
+                            catch (Exception e)
+                            {
+                                serializedObject.Update();
+                                error = e.Message;
+                                Repaint();
+                                return;
+                            }
+                        }
+                        var rect = GUILayoutUtility.GetAspectRect((float)image.width / image.height);
+                        GUI.DrawTexture(rect, image);
+                        if (path.arraySize >= 3 && Event.current.type == EventType.Repaint)
+                        {
+                            var line = new Vector3[path.arraySize + 1];
+                            for (int j = 0; j < path.arraySize; j++)
+                                line[j] = Rect.NormalizedToPoint(rect, path.GetArrayElementAtIndex(j).vector2Value);
+                            line[^1] = line[0];
+                            using (new Handles.DrawingScope(Color.magenta)) Handles.DrawAAPolyLine(2, line);
+                        }
+                    }
                     EditorGUILayout.PropertyField(cut.FindPropertyRelative("preview"), new GUIContent("미리보기"));
                     if (GUILayout.Button("이 절취선 설정 제거"))
                     {
@@ -351,7 +393,21 @@ public sealed class StageAssetEditor : ContentEditor
                         break;
                     }
                 }
-                if (cuts.arraySize == 0) EditorGUILayout.HelpBox("절취선 편집 창에서 조각을 추가하세요.", MessageType.Info);
+                if (GUILayout.Button("사진 절취선 추가"))
+                {
+                    var menu = new GenericMenu();
+                    var posts = Asset.CreateDefinition().posts;
+                    foreach (var piece in posts.SelectMany(p => Enumerable.Range(0, p.PieceCount).Select(p.Piece))
+                        .Where(p => p.Kind == ScrapKind.Image && Asset.cuts.All(c => c.postId != p.id)))
+                        menu.AddItem(new GUIContent(piece.id), false, () =>
+                        {
+                            Undo.RecordObject(Asset, "사진 절취선 추가");
+                            Asset.cuts = Asset.cuts.Append(new CuttableScrap { postId = piece.id, usePhoto = true }).ToArray();
+                            EditorUtility.SetDirty(Asset);
+                        });
+                    if (menu.GetItemCount() == 0) menu.AddDisabledItem(new GUIContent("추가할 사진 없음"));
+                    menu.ShowAsContext();
+                }
                 break;
         }
         if (serializedObject.ApplyModifiedProperties() && StudioPreview.Selected == Asset)
@@ -380,7 +436,6 @@ public sealed class StageAssetEditor : ContentEditor
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("편집",EditorStyles.boldLabel);
             if (GUILayout.Button("문장 그림 관리")) WordArtEditor.Open(Asset);
-            if (GUILayout.Button("절취선 편집 · 조각 미리보기")) CutPathWindow.Open(Asset);
             if (GUILayout.Button("다음 일차로 복제")) StageLibrary.Duplicate(Asset);
             if (GUILayout.Button(registered ? "등록 해제 · 초안으로 이동" : "캠페인에 등록") &&
                 EditorUtility.DisplayDialog("스테이지 목록 변경",registered ?

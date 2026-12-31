@@ -10,6 +10,20 @@ namespace Kaoline.Tests
         private static Face FaceWith(string body) => new() { id = body, body = body };
         private static TextTokenScanner Scanner(params string[] bodies) => new(bodies.Select(FaceWith));
 
+        [TestCase("CHEER", "( ≧ᗜ≦)")]
+        [TestCase("CHEER", "(  ≧ᗜ≦)")]
+        [TestCase("GASP", "ﾟ　ﾟ ( Д 　)")]
+        [TestCase("GASP", "ﾟ ﾟ ( Д  )")]
+        [TestCase("GASP", "ﾟ ﾟ ( Д )")]
+        [TestCase("YUM", "( ˃ ̵ ᗜ˂̵ )ペロ")]
+        public void LegacySpacesKeepOriginalClueBoundaries(string id, string body)
+        {
+            var scanner = new TextTokenScanner(StageCatalog.Load().Default.faces);
+            var token = scanner.Scan("앞 " + body + " 뒤").Single(t => t.Kind == TextTokenKind.Kaomoji);
+            Assert.That((token.FaceId, token.Text, token.Start), Is.EqualTo((id, body, 2)));
+            Assert.That(scanner.TryFind(body, StageCatalog.Load().Default.FindFace(id).body, 0, out _), Is.True);
+        }
+
         [Test]
         public void KeepsPlainRunsAndOriginalUtf16Offsets()
         {
@@ -75,6 +89,7 @@ namespace Kaoline.Tests
             var post = stage.posts[0];
             var berry = post.clues.Single(c => c.id == "berry");
             berry.anchor = anchor;
+            berry.commentIndex = 0;
             berry.tokenText = "🍓";
             const string compound = "(^o^)🍓";
             var face = stage.FindFace("HAPPY");

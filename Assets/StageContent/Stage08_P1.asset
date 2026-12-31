@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3726fff73164b429922a8eaef66c65, type: 3}
+  m_Name: Stage08_P1
+  m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.PostAsset
+  post:
+    writer: {fileID: 11400000, guid: 4b8ad99f4e522ab4b876fc94beebacbc, type: 2}
+    id: S8P1
+    time: 09:15
+    author:
+    avatar:
+    link:
+    body: "(###) !!!! (###) \uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E (###) (\u25D5\u1D17\u25D5)\u03C8\u2661\u2606 #(\uD574\uC2DC\uD0DC\uADF8)"
+    words: S08_P1
+    media:
+    reveals: []
+    polygon: []
+    reply: 0
+    quoteCommentIndex: -1
+    likes: 999
+    displayCommentCount: 999
+    crowdedComments: 1
+    clues:
+    - id: s08_console
+      media: S08_CollabConsole
+      words:
+      kind: 1
+      anchor: 1
+      commentIndex: 0
+      occurrence: 0
+      tokenText:
+      polygon:
+      - 0.08125
+      - 0.45454547
+      - 0.6
+      - 0.45454547
+      - 0.6
+      - 0.8272727
+      - 0.08125
+      - 0.8272727
+    - id: S8P1-text-0-17
+      media:
+      words: DemoMAGIC
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\uA4B0\u1422 \u058A \u2A4A \u058A \u1422 \uA4B1\U0001FA84\u2312\u2661\uFF61\uFF0E"
+      polygon: []
+    - id: S8P1-text-0-42
+      media:
+      words: DemoVILLAIN
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "(\u25D5\u1D17\u25D5)\u03C8\u2661\u2606"
+      polygon: []
+    - id: S8P1-text-0-51
+      media:
+      words: Hashtag_Magic
+      kind: 2
+      anchor: 2
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "#(\uD574\uC2DC\uD0DC\uADF8)"
+      polygon: []
+    - id: S8P1-text-1-10
+      media:
+      words: Emoji_MoneyWings
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\U0001F4B8"
+      polygon: []
+    - id: S8P1-text-1-12
+      media:
+      words: Emoji_MoneyWings
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 1
+      tokenText: "\U0001F4B8"
+      polygon: []
+    - id: S8P1-text-1-14
+      media:
+      words: Emoji_Halo
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 0
+      tokenText: "\U0001F607"
+      polygon: []
+    - id: S8P1-text-1-16
+      media:
+      words: Emoji_Halo
+      kind: 2
+      anchor: 3
+      commentIndex: 0
+      occurrence: 1
+      tokenText: "\U0001F607"
+      polygon: []
+    - id: S8P1-text-2-0
+      media:
+      words: FaceCHEER
+      kind: 2
+      anchor: 3
+      commentIndex: 1
+      occurrence: 0
+      tokenText: "(  \u2267\u15DC\u2266)"
+      polygon: []
+    - id: S8P1-text-3-0
+      media:
+      words: DemoADORING
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 0
+      tokenText: "(\u02F6\u2661\u203F\u2661\u02F6)"
+      polygon: []
+    - id: S8P1-text-3-8
+      media:
+      words: Sample_EmojiPinkHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 0
+      tokenText: "\U0001FA77"
+      polygon: []
+    - id: S8P1-text-3-10
+      media:
+      words: Sample_EmojiPurpleHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 0
+      tokenText: "\U0001F49C"
+      polygon: []
+    - id: S8P1-text-3-12
+      media:
+      words: Sample_EmojiPinkHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 1
+      tokenText: "\U0001FA77"
+      polygon: []
+    - id: S8P1-text-3-14
+      media:
+      words: Sample_EmojiPurpleHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 1
+      tokenText: "\U0001F49C"
+      polygon: []
+    - id: S8P1-text-3-16
+      media:
+      words: Sample_EmojiPinkHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 2
+      tokenText: "\U0001FA77"
+      polygon: []
+    - id: S8P1-text-3-18
+      media:
+      words: Sample_EmojiPurpleHeart
+      kind: 2
+      anchor: 3
+      commentIndex: 2
+      occurrence: 2
+      tokenText: "\U0001F49C"
+      polygon: []
+    comments:
+    - body: "(###)!!!! \U0001F4B8\U0001F4B8\U0001F607\U0001F607"
+      words: S08_P1_C1
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: "(  \u2267\u15DC\u2266) !!!!!!!!!!!!!!!!"
+      words: S08_P1_C2
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+    - body: "(\u02F6\u2661\u203F\u2661\u02F6) \U0001FA77\U0001F49C\U0001FA77\U0001F49C\U0001FA77\U0001F49C"
+      words: S08_P1_C3
+      depth: 0
+      sameAsAuthor: 0
+      writer: {fileID: 0}
+      author:
+      avatar:
+      media:
+  media:
+  - key: S08_CollabConsole
+    image: {fileID: 2800000, guid: 2d71f87426fe4fb69fc206a25e7dd7d4, type: 3}

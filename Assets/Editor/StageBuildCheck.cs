@@ -56,6 +56,7 @@ public sealed class StageBuildCheck : IPreprocessBuildWithReport, IProcessSceneW
             foreach (var stage in StageLibrary.Registered)
                 StageContentMigration.ValidateReferences(stage);
             StageArtMigration.ValidateWords();
+            SpriteOutlineExtractor.Verify();
             Debug.Log($"Kaoline validated {catalog.Stages.Length} stages.");
         }
         catch (Exception exception)

@@ -33,7 +33,7 @@ internal sealed partial class SampleStages
         {
             var post = new Post
             {
-                id = $"S{day}P{number}", writer = author, time = $"09:{number * 15:00}",
+                id = $"S{day}P{number}", writer = author, time = $"09:{(4 - number) * 15:00}",
                 body = words[key], words = key, likes = crowded ? 999 : 127 + number * 27,
                 comments = comments, crowdedComments = crowded, displayCommentCount = crowded ? 999 : 0,
                 clues = pictures, reveals = reveal == null ? Array.Empty<string>() : new[] { reveal },

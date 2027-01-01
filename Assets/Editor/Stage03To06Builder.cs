@@ -103,8 +103,8 @@ internal sealed partial class SampleStages
     {
         upload = new Delta { followers = 40, suspicion = 0 },
         superReply = new Delta { followers = 15, suspicion = -5 },
-        goodReply = new Delta { followers = 5, suspicion = 0 },
-        wrongReply = new Delta { followers = 0, suspicion = 10 },
+        goodReply = new Delta { followers = 8, suspicion = -2 },
+        wrongReply = new Delta { followers = -8, suspicion = 5 },
         bonus = 20
     };
 
@@ -133,7 +133,7 @@ internal sealed partial class SampleStages
         // ==================== STAGE 03: 마법소녀 애니 첫 방영 ====================
         var s3p1 = MakePost("Stage03_P1", new Post
         {
-            writer = official, id = "M1", time = "09:10", likes = 320, polygon = DefaultRect,
+            writer = official, id = "M1", time = "09:45", likes = 320, polygon = DefaultRect,
             body = "(###) ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． #(해시태그)",
             words = WordKey("(###) ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． #(해시태그)"),
             reveals = new[] { "MAGIC" },
@@ -159,7 +159,7 @@ internal sealed partial class SampleStages
         }, "S03_WandTV");
         var s3p3 = MakePost("Stage03_P3", new Post
         {
-            writer = official, id = "M3", time = "09:45", likes = 412, polygon = DefaultRect,
+            writer = official, id = "M3", time = "09:10", likes = 412, polygon = DefaultRect,
             body = "(###) #(해시태그)",
             words = WordKey("(###) #(해시태그)"),
             clues = new[] { new Clue { id = "s03_sched", kind = ScrapKind.Image, anchor = ClueAnchor.Photo, media = "S03_Schedule", polygon = SamplePath("Schedule") } }
@@ -202,7 +202,7 @@ internal sealed partial class SampleStages
         // ==================== STAGE 04: 하얀 견출지 DIY 스티커 ====================
         var s4p1 = MakePost("Stage04_P1", new Post
         {
-            writer = fan0, id = "D1", time = "09:12", likes = 205, polygon = DefaultRect,
+            writer = fan0, id = "D1", time = "09:50", likes = 205, polygon = DefaultRect,
             body = "(###) (୨ˊ ³ `)ᐣ✎ ﹏",
             words = WordKey("(###) (୨ˊ ³ `)ᐣ✎ ﹏"),
             reveals = new[] { "WRITE", "PAT" },
@@ -233,7 +233,7 @@ internal sealed partial class SampleStages
         }, "S04_ShopLabel", "S04_BlankLabel");
         var s4p3 = MakePost("Stage04_P3", new Post
         {
-            writer = fan1, id = "D3", time = "09:50", likes = 188, polygon = DefaultRect,
+            writer = fan1, id = "D3", time = "09:12", likes = 188, polygon = DefaultRect,
             body = "(###)!! (￣д￣)=3",
             words = WordKey("(###)!! (￣д￣)=3"),
             reveals = new[] { "SIGH" },
@@ -279,7 +279,7 @@ internal sealed partial class SampleStages
         // ==================== STAGE 05: 미니 크레인 인형뽑기 ====================
         var s5p1 = MakePost("Stage05_P1", new Post
         {
-            writer = fan3, id = "C1", time = "09:15", likes = 231, polygon = DefaultRect,
+            writer = fan3, id = "C1", time = "09:52", likes = 231, polygon = DefaultRect,
             body = "(###) ദ്ദി*ˊᗜˋ*)",
             words = WordKey("(###) ദ്ദി*ˊᗜˋ*)"),
             clues = new[]
@@ -306,7 +306,7 @@ internal sealed partial class SampleStages
         }, "S05_TinyDolls");
         var s5p3 = MakePost("Stage05_P3", new Post
         {
-            writer = fan1, id = "C3", time = "09:52", likes = 175, polygon = DefaultRect,
+            writer = fan1, id = "C3", time = "09:15", likes = 175, polygon = DefaultRect,
             body = "(###)!!!!! ⁽⁽(૭ꐦ •̀Д•́ )૭*⁾⁾",
             words = WordKey("(###)!!!!! ⁽⁽(૭ꐦ •̀Д•́ )૭*⁾⁾"),
             reveals = new[] { "FURY" },
@@ -344,7 +344,7 @@ internal sealed partial class SampleStages
         // ==================== STAGE 06: 악역 컨셉 파르페 ====================
         var s6p1 = MakePost("Stage06_P1", new Post
         {
-            writer = official, id = "V1", time = "09:11", likes = 510, polygon = DefaultRect,
+            writer = official, id = "V1", time = "09:48", likes = 510, polygon = DefaultRect,
             body = "(###) 🍨🍨🍨 ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． #(해시태그)",
             words = WordKey("(###) 🍨🍨🍨 ꒰ᐢ ֊ ⩊ ֊ ᐢ ꒱🪄⌒♡｡． #(해시태그)"),
             comments = new[]
@@ -369,7 +369,7 @@ internal sealed partial class SampleStages
         }, "S06_PinkParfait");
         var s6p3 = MakePost("Stage06_P3", new Post
         {
-            writer = official, id = "V3", time = "09:48", likes = 999, polygon = DefaultRect,
+            writer = official, id = "V3", time = "09:11", likes = 999, polygon = DefaultRect,
             displayCommentCount = 999, crowdedComments = true,
             body = "(###) (◕ᴗ◕)ψ♡☆ #(해시태그)",
             words = WordKey("(###) (◕ᴗ◕)ψ♡☆ #(해시태그)"),

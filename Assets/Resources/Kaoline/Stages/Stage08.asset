@@ -33,11 +33,11 @@ MonoBehaviour:
         followers: 15
         suspicion: -5
       goodReply:
-        followers: 5
-        suspicion: 0
+        followers: 8
+        suspicion: -2
       wrongReply:
-        followers: 0
-        suspicion: 10
+        followers: -8
+        suspicion: 5
       bonus: 20
     posts: []
     letters:

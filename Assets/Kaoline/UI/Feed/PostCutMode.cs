@@ -81,7 +81,7 @@ namespace Kaoline
         {
             var toggle = Control("", () =>
             {
-                row.panel?.visualTree.Q("discover-outline")?.RemoveFromHierarchy();
+                DiscoveryEffect.ClearOutlines(row.panel?.visualTree);
                 active = active == row ? null : row;
                 Update();
             }, "post-cut-toggle", "toggle-cut-" + post.id);

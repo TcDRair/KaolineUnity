@@ -129,12 +129,47 @@ namespace Kaoline
             plot.generateVisualContent += context =>
             {
                 var pen = context.painter2D;
-                pen.strokeColor = new Color32(100, 68, 174, 255);
-                pen.lineWidth = mini ? 3 : 4;
-                pen.BeginPath();
-                pen.MoveTo(Vector2.Scale(points[0], plot.contentRect.size));
-                for (int i = 1; i < count; i++) pen.LineTo(Vector2.Scale(points[i], plot.contentRect.size));
-                pen.Stroke();
+                pen.fillColor = new Color32(100, 68, 174, 255);
+                const float Grid = 2f;
+                float pixelSize = mini ? 2f : 4f;
+                var size = plot.contentRect.size;
+                if (size.x <= 0 || size.y <= 0) return;
+
+                void PixelBlock(int gx, int gy)
+                {
+                    float px = gx * Grid - pixelSize * 0.5f;
+                    float py = gy * Grid - pixelSize * 0.5f;
+                    pen.BeginPath();
+                    pen.MoveTo(new Vector2(px, py));
+                    pen.LineTo(new Vector2(px + pixelSize, py));
+                    pen.LineTo(new Vector2(px + pixelSize, py + pixelSize));
+                    pen.LineTo(new Vector2(px, py + pixelSize));
+                    pen.ClosePath();
+                    pen.Fill();
+                }
+
+                for (int i = 1; i < count; i++)
+                {
+                    var a = Vector2.Scale(points[i - 1], size);
+                    var b = Vector2.Scale(points[i], size);
+                    int x0 = Mathf.RoundToInt(a.x / Grid);
+                    int y0 = Mathf.RoundToInt(a.y / Grid);
+                    int x1 = Mathf.RoundToInt(b.x / Grid);
+                    int y1 = Mathf.RoundToInt(b.y / Grid);
+                    int dx = Mathf.Abs(x1 - x0);
+                    int dy = Mathf.Abs(y1 - y0);
+                    int sx = x0 < x1 ? 1 : -1;
+                    int sy = y0 < y1 ? 1 : -1;
+                    int err = dx - dy;
+                    while (true)
+                    {
+                        PixelBlock(x0, y0);
+                        if (x0 == x1 && y0 == y1) break;
+                        int e2 = err * 2;
+                        if (e2 > -dy) { err -= dy; x0 += sx; }
+                        if (e2 < dx) { err += dx; y0 += sy; }
+                    }
+                }
             };
         }
     }

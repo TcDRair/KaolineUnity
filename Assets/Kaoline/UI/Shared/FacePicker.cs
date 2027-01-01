@@ -11,10 +11,10 @@ namespace Kaoline
         public FacePicker(StageArt art) => this.art = art;
 
         public VisualElement Build(StageRun run, Letter letter, List<string> choice, VisualElement input,
-            Action submit, Action<string> onPick)
+            Action submit, Action<string> onPick, ReaderNavigation nav = null)
         {
             var side = Box("reply-pad");
-            var keyboard = new KaomojiKeyboard(side, art, run, choice, false);
+            var keyboard = new KaomojiKeyboard(side, art, run, choice, false, nav);
             var progress = Box("reply-progress");
             foreach (var item in run.Upload.Comments)
             {

@@ -140,7 +140,9 @@ namespace Kaoline
         internal void ShowPhoto(string key)
         {
             var dialog = desktop ? art.Panels.Content("PhotoScreen") : Box("photo-dialog");
-            var close = Control("×", overlay.Close, "close-photo", "close-photo");
+            var close = desktop
+                ? Control("", overlay.Close, "close-photo art-Close", "close-photo")
+                : Control("×", overlay.Close, "close-photo", "close-photo");
             close.tooltip = "닫기";
             var post = System.Array.Find(stage.posts, p => p.media == key ||
                 (p.clues != null && System.Array.Exists(p.clues, clue => clue.media == key)) ||

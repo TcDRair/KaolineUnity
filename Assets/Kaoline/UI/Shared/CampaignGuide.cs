@@ -69,7 +69,12 @@ namespace Kaoline
             if (pending.Count > 0) pending.Dequeue()();
         }
 
-        void Tell(string id, string text, VisualElement target = null, Button required = null)
+        enum Placement { Auto, Above }
+
+        void Tell(string id, string text, VisualElement target = null, Button required = null, Placement placement = Placement.Auto) =>
+            Tell(id, text, target == null ? null : () => target, required, placement);
+
+        void Tell(string id, string text, Func<VisualElement> resolveTarget, Button required = null, Placement placement = Placement.Auto)
         {
             if (Run.SeenTutorials.Contains(id)) return;
             void Present()
@@ -84,17 +89,23 @@ namespace Kaoline
                 root.Add(layer);
                 var frame = Box("lesson-frame");
                 frame.pickingMode = PickingMode.Ignore;
-                if (target != null) layer.Add(frame);
-                var bubble = MascotTooltip.Create(art, text, "lesson-copy");
+                bool hasTarget = resolveTarget != null;
+                if (hasTarget) layer.Add(frame);
+                var bubble = MascotTooltip.Create(art, text, "lesson-copy",
+                    hasTarget ? TooltipDirection.Bottom : TooltipDirection.None);
                 bubble.AddToClassList("lesson");
                 if (text.Length > 0) layer.Add(bubble);
                 var notice = root.Q("discovery-notice");
                 var doll = id == "doll" ? art.Cut(Run.Stage.FindPiece("photo1")) : null;
+                const float BubbleW = 482f, BubbleH = 124f;
                 void Track()
                 {
-                    float x = (root.layout.width - 482) / 2, y = notice?.panel == null ? 48 : 126;
-                    if (target != null)
+                    var target = resolveTarget?.Invoke();
+                    float x = (root.layout.width - BubbleW) / 2, y = notice?.panel == null ? 48 : 126;
+                    var dir = TooltipDirection.None;
+                    if (target != null && target.panel != null && target.worldBound.height > 0)
                     {
+                        frame.style.display = DisplayStyle.Flex;
                         var r = root.WorldToLocal(target.worldBound);
                         if (doll != null) r = ScrapCut.CutBounds((Image)target, doll, root);
                         frame.style.left = r.xMin - 5;
@@ -102,19 +113,46 @@ namespace Kaoline
                         frame.style.width = r.width + 10;
                         frame.style.height = r.height + 10;
                         frame.style.opacity = .72f + .28f * Mathf.Cos(Time.unscaledTime * 6);
-                        x = r.xMin > 512 ? r.xMin - 502 : r.xMax + 20;
-                        y = Mathf.Clamp(r.center.y - 62, 12, root.layout.height - 140);
+                        if (placement == Placement.Above)
+                        {
+                            x = r.center.x - BubbleW / 2f;
+                            if (r.yMin - BubbleH - 18 >= 12)
+                            {
+                                y = r.yMin - BubbleH - 18;
+                                dir = TooltipDirection.Bottom;
+                            }
+                            else
+                            {
+                                y = Mathf.Min(r.yMax + 18, root.layout.height - BubbleH - 16);
+                                dir = TooltipDirection.Top;
+                            }
+                        }
+                        else
+                        {
+                            bool leftOfTarget = r.xMin > 512;
+                            x = leftOfTarget ? r.xMin - 502 : r.xMax + 20;
+                            y = Mathf.Clamp(r.center.y - BubbleH / 2f, 12, root.layout.height - BubbleH - 16);
+                            dir = leftOfTarget ? TooltipDirection.Right : TooltipDirection.Left;
+                        }
                     }
-                    bubble.style.left = Mathf.Clamp(x, 10, root.layout.width - 492);
-                    bubble.style.top = y;
-                }
-                layer.schedule.Execute(Track).Every(1);
-                if (target != null)
-                {
-                    var scroll = target.GetFirstAncestorOfType<ScrollView>();
-                    if (scroll != null) layer.schedule.Execute(() =>
+                    else if (hasTarget)
                     {
-                        if (target.panel != null) scroll.ScrollTo(id == "scissors" ? root.Q("post-R2") : target);
+                        frame.style.display = DisplayStyle.None;
+                    }
+                    MascotTooltip.SetDirection(bubble, art, dir);
+                    bubble.style.left = Mathf.Clamp(x, 10, root.layout.width - BubbleW - 10);
+                    bubble.style.top = Mathf.Clamp(y, 10, root.layout.height - BubbleH - 16);
+                }
+                Track();
+                layer.schedule.Execute(Track).Every(1);
+                if (hasTarget)
+                {
+                    layer.schedule.Execute(() =>
+                    {
+                        var target = resolveTarget?.Invoke();
+                        var scroll = target?.GetFirstAncestorOfType<ScrollView>();
+                        if (scroll != null && target.panel != null)
+                            scroll.ScrollTo(id == "scissors" ? root.Q("post-R2") : target);
                     });
                 }
                 if (required == null) return;
@@ -152,7 +190,7 @@ namespace Kaoline
                     if (!Run.SeenTutorials.Contains("doll") && scissors != null)
                         Tell("scissors", "이 인형 귀엽네~! 스크랩해 볼까?", scissors.Q(className: "scissors"), scissors);
                     else if (Run.SeenTutorials.Contains("doll")) ScrapHelp();
-                    if (Run.Available(Run.Stage.FindFace("BUN"))) Discovery();
+                    if (Run.Available(Run.Stage.FindFace("BUN"))) Discovery(null, Run.Stage.FindFace("BUN"));
                     break;
                 case 2:
                     var slot = root.Q(className: "art-SlotTextEmpty") ?? root.Q("scrap-2");
@@ -183,10 +221,22 @@ namespace Kaoline
 
         void Discover(Message message, IReadOnlyList<Face> faces)
         {
-            if (Run.Stage.day == 1 && message is Post) Discovery();
+            if (Run.Stage.day == 1 && message is Post && faces.Count > 0)
+                Discovery(message, faces[0]);
         }
 
-        void Discovery() => Tell("discovery", "피드에서 새로운 카오모지를 배울 수도 있어!\n피드를 꼼꼼히 살펴보자~!");
+        void Discovery(Message message = null, Face face = null)
+        {
+            VisualElement Resolve()
+            {
+                var frame = root.Q("desktop-frame");
+                var targetFace = face ?? Run.Stage.FindFace("BUN");
+                var targetMessage = message ?? Array.Find(Run.Stage.posts,
+                    p => p.reveals != null && Array.IndexOf(p.reveals, targetFace?.id) >= 0);
+                return DiscoveryEffect.TargetElement(frame, targetMessage, targetFace);
+            }
+            Tell("discovery", "피드에서 새로운 카오모지를 배울 수도 있어!\n피드를 꼼꼼히 살펴보자~!", Resolve, placement: Placement.Above);
+        }
 
         internal void Judge(bool matched, Button next)
         {
@@ -199,16 +249,21 @@ namespace Kaoline
         {
             if (Run.Stage.day != 1) return;
             Tell("keyboard", "귀여운 카오모지와 이모지들을 활용해 게시물을 작성해보자!", root.Q("option-scroll"));
-            Tell("rabbit", "사진과 관련 있는 카오모지를 잘 활용하면 좋은 일이 있을지도?", root.Q("face-BUN"));
+            Tell("rabbit", "사진과 관련 있는 카오모지를 잘 활용하면 좋은 일이 있을지도?", () => root.Q("face-BUN") ?? root.Q("option-scroll"));
         }
+
+        VisualElement ReplyAnchor() =>
+            root.Q("reply-input")
+            ?? (session.Reader.Letter != null ? root.Q("comment-" + session.Reader.Letter.id) : null)
+            ?? (Run.ReplyOrder.Count > 0 ? root.Q("conversation-" + Run.ReplyOrder[^1]) : null);
 
         internal void Night()
         {
             if (Run.Stage.day != 1) return;
-            Tell("night", "밤에는 팬들의 댓글에 답장해줘야 해!");
-            Tell("emotion", "팬들이 어떤 감정으로 댓글을 다는지 잘 생각해보고");
-            Tell("natural", "들키지 않게 <color=#c71b43>자연스러운 반응</color>을 해주자.");
-            Tell("copy", "<color=#c71b43>그냥 팬의 댓글을 따라하기만 하는 건 부자연스럽게 보일 수 있으니 조심해</color>");
+            Tell("night", "밤에는 팬들의 댓글에 답장해줘야 해!", ReplyAnchor, placement: Placement.Above);
+            Tell("emotion", "팬들이 어떤 감정으로 댓글을 다는지 잘 생각해보고", ReplyAnchor, placement: Placement.Above);
+            Tell("natural", "들키지 않게 <color=#c71b43>자연스러운 반응</color>을 해주자.", ReplyAnchor, placement: Placement.Above);
+            Tell("copy", "<color=#c71b43>그냥 팬의 댓글을 따라하기만 하는 건 부자연스럽게 보일 수 있으니 조심해</color>", ReplyAnchor, placement: Placement.Above);
             Answer();
         }
 
@@ -223,8 +278,10 @@ namespace Kaoline
         internal void Answer()
         {
             if (Run.Stage.day != 1 || Run.ReplyOrder.Count == 0) return;
-            Tell("grade", Reaction(Run.Result(Run.ReplyOrder[0]).grade));
-            if (Run.Complete) Tell("end", "정말 수고 많았어! 앞으로도 힘내자~");
+            string firstId = Run.ReplyOrder[0];
+            VisualElement FirstReply() => root.Q("conversation-" + firstId) ?? root.Q("comment-" + firstId);
+            Tell("grade", Reaction(Run.Result(firstId).grade), FirstReply, placement: Placement.Above);
+            if (Run.Complete) Tell("end", "정말 수고 많았어! 앞으로도 힘내자~", () => root.Q("today") ?? FirstReply(), placement: Placement.Above);
         }
     }
 }

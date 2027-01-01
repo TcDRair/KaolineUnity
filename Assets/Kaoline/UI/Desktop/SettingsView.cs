@@ -9,10 +9,18 @@ namespace Kaoline
     {
         internal const string VolumeKey = "Kaoline.volume";
         internal const string MusicKey = "Kaoline.music";
+        internal const string ScrollSensitivityKey = "Kaoline.scrollSensitivity";
+        internal const float DefaultScrollSensitivity = 0.6f;
+        internal const float MinScrollSensitivity = 0.2f;
+        internal const float MaxScrollSensitivity = 2.0f;
         internal static float MusicVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 1f));
         internal static float SfxVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+        internal static float ScrollSensitivity => Mathf.Clamp(
+            PlayerPrefs.GetFloat(ScrollSensitivityKey, DefaultScrollSensitivity),
+            MinScrollSensitivity, MaxScrollSensitivity);
         internal const string FullscreenKey = "Kaoline.fullscreen";
         internal static event Action<float> MusicChanged;
+        internal static event Action<float> ScrollSensitivityChanged;
 
 #if UNITY_STANDALONE && !UNITY_EDITOR
         private static Vector2Int windowSize;
@@ -71,11 +79,43 @@ namespace Kaoline
             return row;
         }
 
+        private static VisualElement ScrollSensitivityRow()
+        {
+            var row = Box("option-row");
+            row.Add(Text("스크롤", "option-label"));
+            int minPercent = Mathf.RoundToInt(MinScrollSensitivity * 100f);
+            int maxPercent = Mathf.RoundToInt(MaxScrollSensitivity * 100f);
+            var slider = new SliderInt(minPercent, maxPercent) { name = "scroll-sensitivity" };
+            slider.AddToClassList("sound-slider");
+            slider.tooltip = "마우스 휠 스크롤 감도";
+            var track = slider.Q("unity-tracker");
+            var fill = Box("volume-fill");
+            fill.pickingMode = PickingMode.Ignore;
+            track.Add(fill);
+            void Refresh(int value)
+            {
+                float ratio = Mathf.InverseLerp(minPercent, maxPercent, value) * 100f;
+                fill.style.width = Length.Percent(ratio);
+            }
+            slider.SetValueWithoutNotify(Mathf.RoundToInt(ScrollSensitivity * 100f));
+            Refresh(slider.value);
+            slider.RegisterValueChangedCallback(evt =>
+            {
+                Refresh(evt.newValue);
+                float value = evt.newValue / 100f;
+                PlayerPrefs.SetFloat(ScrollSensitivityKey, value);
+                ScrollSensitivityChanged?.Invoke(value);
+            });
+            row.Add(slider);
+            return row;
+        }
+
         public static void Show(Overlay overlay, bool playing, Action title, Action quit)
         {
             var menu = overlay.Panels.Content("OptionsScreen");
             menu.Add(VolumeRow("art-BgmIcon", "music-volume", MusicKey, value => MusicChanged?.Invoke(value)));
             menu.Add(VolumeRow("art-SfxIcon", "volume", VolumeKey, value => AudioListener.volume = value));
+            menu.Add(ScrollSensitivityRow());
             var row = Box("option-row");
             row.Add(Box("option-icon art-FullscreenIcon"));
             var toggle = Control("", null, "option-toggle", "fullscreen");

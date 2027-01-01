@@ -7,7 +7,7 @@ namespace Kaoline
 {
     internal static class ReplyView
     {
-        private static VisualElement PlayerLine(StageRun run, StageArt art, Letter letter)
+        private static VisualElement RichLine(StageRun run, StageArt art, Letter letter)
         {
             var line = Box("thread-rich-line");
             var scanner = new TextTokenScanner(run.Stage.faces);
@@ -27,8 +27,22 @@ namespace Kaoline
                     if (value.Length == 0) continue;
                     if (token.FaceId != null)
                     {
-                        line.Add(art.Picture("Words/" + run.Stage.FindFace(token.FaceId).words, "thread-symbol"));
+                        var face = run.Stage.FindFace(token.FaceId);
+                        var image = art.Picture("Words/" + face.words, "thread-symbol");
+                        if (letter.reveals != null && Array.IndexOf(letter.reveals, face.id) >= 0)
+                            image.name = "reveal-" + face.id;
+                        line.Add(image);
                         continue;
+                    }
+                    if (token.Kind == TextTokenKind.Emoji)
+                    {
+                        var entry = index.FirstOrDefault(e => e.body == value || TextTokenScanner.Key(e.body) == TextTokenScanner.Key(value));
+                        if (entry != null)
+                        {
+                            var image = art.Picture("Words/" + entry.key, "thread-emoji");
+                            line.Add(image);
+                            continue;
+                        }
                     }
                     foreach (var word in value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
                     {
@@ -56,6 +70,8 @@ namespace Kaoline
             panel.name = "reply-panel";
             var list = new ScrollView(ScrollViewMode.Vertical) { name = "night-thread" };
             DraftView.StyleScroll(list);
+            list.scrollOffset = nav.NightScrollOffset;
+            list.verticalScroller.valueChanged += v => nav.NightScrollOffset = new UnityEngine.Vector2(list.scrollOffset.x, v);
             panel.Add(list);
             var post = Box("thread-post");
             post.Add(art.Picture("Media/" + stage.avatar, "thread-avatar"));
@@ -82,10 +98,10 @@ namespace Kaoline
                 heading.Add(Box("art-CommentHeart"));
                 heading.Add(Text((12 + list.childCount * 7).ToString(), "thread-likes"));
                 select.Add(heading);
-                if (letter.body.Contains(Letter.PlayerToken))
+                if (letter.body.Contains(Letter.PlayerToken) || letter.reveals?.Length > 0)
                 {
                     select.AddToClassList("rich-target");
-                    select.Add(PlayerLine(run, art, letter));
+                    select.Add(RichLine(run, art, letter));
                 }
                 else
                 {
@@ -132,12 +148,44 @@ namespace Kaoline
                 if (run.Result(letter.id).grade != Judgment.None)
                 {
                     select.focusable = false;
-                    detail.Add(Box("connector"));
+                    detail.Add(Box("connector art-ReplyCorner"));
                     detail.Add(posts.ThreadReaction(letter));
                 }
                 card.Add(detail);
                 list.Add(card);
             }
+            void RevealCard(VisualElement card)
+            {
+                if (card == null) return;
+                void ScrollNow()
+                {
+                    if (list.panel == null || card.panel == null) return;
+                    var viewport = list.contentViewport.worldBound;
+                    var bounds = card.worldBound;
+                    if (viewport.height <= 0 || bounds.height <= 0) return;
+                    float currentY = list.scrollOffset.y;
+                    float targetY = currentY;
+                    if (bounds.yMax > viewport.yMax - 12f)
+                        targetY = currentY + (bounds.yMax - viewport.yMax + 12f);
+                    else if (bounds.yMin < viewport.yMin)
+                        targetY = currentY - (viewport.yMin - bounds.yMin);
+                    targetY = UnityEngine.Mathf.Clamp(targetY, 0f, UnityEngine.Mathf.Max(0f, list.verticalScroller.highValue));
+                    if (UnityEngine.Mathf.Abs(targetY - currentY) > 0.5f)
+                    {
+                        SmoothScroll.ScrollToOffset(list, targetY);
+                        nav.NightScrollOffset = new UnityEngine.Vector2(list.scrollOffset.x, targetY);
+                    }
+                }
+                void OnGeometry(GeometryChangedEvent _)
+                {
+                    list.UnregisterCallback<GeometryChangedEvent>(OnGeometry);
+                    ScrollNow();
+                }
+                list.RegisterCallback<GeometryChangedEvent>(OnGeometry);
+                list.schedule.Execute(ScrollNow).StartingIn(16);
+                list.schedule.Execute(ScrollNow).StartingIn(64);
+            }
+
             if (run.Complete)
             {
                 var score = Box("art-ScoreBox");
@@ -147,7 +195,7 @@ namespace Kaoline
                 end.Add(Text(countdown, "end-countdown"));
                 side.Add(end);
                 var last = list.Q("comment-" + run.ReplyOrder.Last());
-                list.schedule.Execute(() => list.ScrollTo(last));
+                RevealCard(last);
             }
             else
             {
@@ -169,7 +217,7 @@ namespace Kaoline
                 list.Q("reply-input")?.RemoveFromHierarchy();
                 var input = Box("art-ReplyInputBox");
                 input.name = "reply-input";
-                var connection = Box("connector");
+                var connection = Box("connector art-ReplyCorner");
                 connection.name = "active-connector";
                 var detail = list.Q("conversation-" + target.id);
                 detail.Add(connection);
@@ -177,7 +225,7 @@ namespace Kaoline
                 side.Clear();
                 side.Add(picker(target, input));
                 var card = list.Q("comment-" + target.id);
-                list.schedule.Execute(() => list.ScrollTo(card));
+                RevealCard(card);
             }
         }
     }

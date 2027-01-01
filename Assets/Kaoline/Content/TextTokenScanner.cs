@@ -41,6 +41,7 @@ namespace Kaoline
         {
             yield return face.body;
             if (face.id == "CHEER") yield return "( ≧ᗜ≦)";
+            if (face.id == "JOY") yield return "(°▽°) 💡!";
             if (face.id == "YUM") yield return "( ˃ ̵ ᗜ˂̵ )ペロ";
             if (face.id == "GASP")
                 foreach (var gap in new[] { " ", "　" })

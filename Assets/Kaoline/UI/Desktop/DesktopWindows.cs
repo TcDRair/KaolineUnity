@@ -18,10 +18,12 @@ namespace Kaoline
         private int mode;
         private float puzzleHeight;
         private readonly VisualElement editor;
+        internal event System.Action Changed;
 
         public DesktopWindows(VisualElement frame, int slotCount)
         {
             area = frame.Q("layer-mid-windows");
+            area.userData = this;
             surveillance = frame.Q("layer-front-surveillance");
             Register(frame.Q("note"), true);
             foreach (var item in surveillance.Children()) Register(item, true);
@@ -88,6 +90,7 @@ namespace Kaoline
 
         private static void UpdateFocus(VisualElement area)
         {
+            if (area == null) return;
             VisualElement top = null;
             foreach (var item in area.Children())
             {
@@ -95,6 +98,7 @@ namespace Kaoline
                 if (item.ClassListContains("pixel-window") && item.style.display.value != DisplayStyle.None) top = item;
             }
             top?.AddToClassList("front");
+            (area.userData as DesktopWindows)?.Changed?.Invoke();
         }
 
         public static void Hide(VisualElement window)

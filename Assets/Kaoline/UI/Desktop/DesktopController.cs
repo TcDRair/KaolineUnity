@@ -65,7 +65,17 @@ namespace Kaoline
                 run.SetEnforceSlotTypeHint(enabled);
                 if (run.CanConnect && timeline?.Panel?.panel != null && root.Q("puzzle") != null)
                     RefreshFeed(nav?.Post);
-            }, DeleteLocalSave);
+            }, DeleteLocalSave, _ =>
+            {
+                if (run == null || root.Q("desktop-frame") == null) return;
+                art.ReleaseCuts();
+                var page = nav.Page;
+                var post = nav.Post;
+                var anchor = timeline?.FirstVisible();
+                SwitchTimeline(page != Page.Letter);
+                if (page != Page.Feed && page != Page.Letter) Navigate(page, post);
+                if (anchor != null && page == Page.Feed) timeline.RestoreFirst(anchor);
+            });
             screen.Add(root);
             if (preview == null) DesktopTitle();
             else Play(preview);
@@ -355,6 +365,12 @@ namespace Kaoline
                 var restore = header.Q<Button>(key);
                 restore.clicked += () =>
                 {
+                    bool visible = window.style.display != DisplayStyle.None;
+                    if (visible && window.ClassListContains("front"))
+                    {
+                        Hide();
+                        return;
+                    }
                     if (id == "puzzle") puzzleHidden = false;
                     if (id == "editor" && nav.Page != Page.Draft && nav.Page != Page.Letter)
                         Navigate(run.IsEvening ? Page.Letter : Page.Draft);
@@ -404,6 +420,7 @@ namespace Kaoline
             BindTips(frame, tip);
             puzzleHidden = false;
             windows = new DesktopWindows(frame, run.Scraps.Required);
+            windows.Changed += RefreshTaskbar;
             bound.Add(layout.id, (frame, windows));
 
             RefreshDesktop(default);
@@ -437,7 +454,10 @@ namespace Kaoline
             header.Q("show-editor").style.display = (run.HasDraft && nav.Page == Page.Draft) || run.IsEvening ? DisplayStyle.Flex : DisplayStyle.None;
             root.Q<Label>("editor-title").text = run.IsEvening ? "내 게시물 · 답장" : "새 게시물";
             bool editing = nav.Page == Page.Draft || nav.Page == Page.Letter;
-            header.Q("sns").style.display = editing ? DisplayStyle.None : DisplayStyle.Flex;
+            var sns = header.Q<Button>("sns");
+            sns.style.display = DisplayStyle.Flex;
+            sns.SetEnabled(!editing);
+            sns.EnableInClassList("task-disabled", editing);
             header.Q("show-puzzle").style.display = run.CanConnect && !editing ? DisplayStyle.Flex : DisplayStyle.None;
             root.Q("puzzle").style.display = puzzleHidden ? DisplayStyle.None : header.Q("show-puzzle").style.display;
             windows.Show(nav.Page == Page.Draft, nav.Page == Page.Letter);
@@ -446,6 +466,30 @@ namespace Kaoline
                 Page.Published => "내 게시물",
                 _ => "홈 피드"
             };
+            RefreshTaskbar();
+        }
+
+        private void RefreshTaskbar()
+        {
+            if (header == null) return;
+            void Sync(string windowId, string buttonId)
+            {
+                var btn = header.Q<Button>(buttonId);
+                if (btn == null) return;
+                var win = root.Q(windowId);
+                bool disabled = !btn.enabledSelf;
+                bool open = !disabled && win != null && win.style.display != DisplayStyle.None;
+                bool focused = open && win.ClassListContains("front");
+                btn.EnableInClassList("task-disabled", disabled);
+                btn.EnableInClassList("task-closed", !open && !disabled);
+                btn.EnableInClassList("task-open", open && !focused);
+                btn.EnableInClassList("task-focused", focused);
+            }
+            Sync("app", "sns");
+            Sync("profile", "show-profile");
+            Sync("status", "show-status");
+            Sync("editor", "show-editor");
+            Sync("puzzle", "show-puzzle");
         }
 
         private void SwitchTimeline(bool feed)
@@ -894,7 +938,7 @@ namespace Kaoline
                 {
                     sound?.Play(Sfx.KaomojiSelect);
                     record.Add("select", letter.id + " " + id);
-                });
+                }, nav);
 
         private void Reply(Letter letter)
         {

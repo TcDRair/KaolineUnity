@@ -13,6 +13,8 @@ namespace Kaoline
         private readonly Dictionary<Letter, List<string>> selections = new();
         public readonly List<string> Draft = new();
         public bool EmojiGuideSeen;
+        public string KaomojiTab;
+        public Vector2 NightScrollOffset;
         public Page Page { get; private set; }
         public Post Post { get; private set; }
         public Letter Letter { get; private set; }

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using UnityEngine;
 using UnityEngine.UIElements;
 using static Kaoline.Ui;
 
@@ -12,6 +13,7 @@ namespace Kaoline
             scroll.verticalScroller.lowButton.style.display = DisplayStyle.None;
             scroll.verticalScroller.highButton.style.display = DisplayStyle.None;
             scroll.verticalScroller.slider.Q("unity-dragger").AddToClassList("art-ScrollThumb");
+            SmoothScroll.Attach(scroll);
         }
 
         public static VisualElement Build(StageArt art, StageRun run, ReaderNavigation nav,
@@ -41,7 +43,7 @@ namespace Kaoline
             card.Add(tools);
             card.Add(Control("", submit, "art-Send", "submit-face"));
 
-            var keyboard = new KaomojiKeyboard(panel, art, run, selected, true);
+            var keyboard = new KaomojiKeyboard(panel, art, run, selected, true, nav);
             var pad = panel.Q(className: "art-EmojiPad");
             panel.Add(pad);
             var emojis = Box("emoji-grid");
@@ -73,6 +75,28 @@ namespace Kaoline
                 selected.RemoveAt(index);
                 Refresh();
             }
+
+            void OnKeyDown(KeyDownEvent evt)
+            {
+                if (evt.keyCode != KeyCode.Backspace || !panel.enabledInHierarchy || selected.Count == 0) return;
+                if (evt.target is TextField || (evt.target is VisualElement target && target.GetFirstAncestorOfType<TextField>() != null)) return;
+                var root = panel.panel?.visualTree;
+                if (root == null) return;
+                if (root.Q("dialog-overlay") != null || root.Q("debug-settings-layer") != null || root.Q(className: "tutorial-layer") != null) return;
+                Remove(selected.Count - 1);
+                evt.StopPropagation();
+            }
+            VisualElement subscribedTree = null;
+            panel.RegisterCallback<AttachToPanelEvent>(_ =>
+            {
+                subscribedTree = panel.panel?.visualTree;
+                subscribedTree?.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+            });
+            panel.RegisterCallback<DetachFromPanelEvent>(_ =>
+            {
+                subscribedTree?.UnregisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+                subscribedTree = null;
+            });
 
             void Refresh()
             {

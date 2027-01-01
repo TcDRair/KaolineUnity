@@ -559,9 +559,9 @@ namespace Kaoline.Tests
                 Assert.That(root.Q("app").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
                 Assert.That(root.Q("editor-workspace").layout.y, Is.EqualTo(52).Within(2f));
                 Assert.That(root.Query(className: "emoji-cell").ToList().Count, Is.EqualTo(10));
-                Assert.That(root.Q("options").childCount, Is.EqualTo(22));
+                Assert.That(root.Q("options").childCount, Is.EqualTo(4));
                 Assert.That(root.Q("tab-All").ClassListContains("selected-tab"), Is.True);
-                Assert.That(root.Q("face-SMIRK").enabledSelf, Is.False);
+                Assert.That(root.Q("face-SMIRK"), Is.Null);
                 Assert.That(root.Q("lesson-copy"), Is.Null);
                 var happy = root.Q<Button>("face-HAPPY");
                 using (var enter = PointerEnterEvent.GetPooled())
@@ -577,7 +577,7 @@ namespace Kaoline.Tests
                 Assert.That(bubble.worldBound.Overlaps(happy.worldBound), Is.False);
                 Assert.That(bubble.worldBound.xMax, Is.LessThanOrEqualTo(root.Q("draft-panel").worldBound.xMax));
                 var background = bubble.Q(className: "mascot-background");
-                Assert.That(background.style.scale.value.value.y, Is.EqualTo(bubble.worldBound.yMin > happy.worldBound.center.y ? -1 : 1));
+                Assert.That(bubble.ClassListContains(bubble.worldBound.yMin > happy.worldBound.center.y ? "tail-top" : "tail-bottom"), Is.True);
                 foreach (var part in root.Query(className: "kaomoji-tab").ToList().Append(background))
                 {
                     var texture = part.resolvedStyle.backgroundImage.texture;
@@ -589,11 +589,11 @@ namespace Kaoline.Tests
                 Press("tab-Recent");
                 Assert.That(root.Q(className: "recent-empty"), Is.Not.Null);
                 Press("tab-Smile");
-                Assert.That(root.Q("options").childCount, Is.EqualTo(8));
+                Assert.That(root.Q("options").childCount, Is.EqualTo(1));
                 Press("tab-Sad");
-                Assert.That(root.Q("options").childCount, Is.EqualTo(8));
+                Assert.That(root.Q("options").childCount, Is.EqualTo(3));
                 Press("tab-Sparkle");
-                Assert.That(root.Q("options").childCount, Is.EqualTo(6));
+                Assert.That(root.Q(className: "recent-empty"), Is.Not.Null);
                 var rabbit = root.Q<Button>("face-Emoji_Rabbit");
                 yield return null;
                 using (var enter = PointerEnterEvent.GetPooled())

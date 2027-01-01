@@ -69,7 +69,7 @@ namespace Kaoline.Tests
             yield return DragWindow(frame.Q("resize"), new Vector2(-500, -500));
             Assert.That(app.layout.width, Is.EqualTo(600).Within(2f));
             Assert.That(app.layout.height, Is.EqualTo(540).Within(2f));
-            Assert.That(frame.Q("desk-workspace").layout.y, Is.EqualTo(64).Within(2f));
+            Assert.That(frame.Q("desk-workspace").layout.y, Is.EqualTo(46).Within(2f));
             Assert.That(app.ClassListContains("front"), Is.True);
         }
 
@@ -186,12 +186,13 @@ namespace Kaoline.Tests
             art.Bind(stage);
             var draft = DraftView.Build(art, run, game.Reader, new Button(), () => { }, _ => { });
             root.Add(draft);
-            var bun = draft.Q<Button>("face-BUN");
-            Assert.That(bun.enabledSelf, Is.False);
+            Assert.That(draft.Q<Button>("face-BUN"), Is.Null);
             Assert.That(run.PublishSymbols(new[] { "BUN" }), Is.False);
             var layer = new VisualElement();
             root.Add(layer);
             run.Witness(post);
+            var bun = draft.Q<Button>("face-BUN");
+            Assert.That(bun, Is.Not.Null);
             Assert.That(bun.enabledSelf, Is.True);
             DiscoveryEffect.ShowNext(layer, run, art);
             DiscoveryEffect.ShowNext(layer, run, art);
@@ -217,7 +218,7 @@ namespace Kaoline.Tests
             game.Run.Witness(letter);
             var picker = new FacePicker(art).Build(game.Run, letter, game.Reader.ReplyTo(letter),
                 new VisualElement(), () => { }, _ => { });
-            Assert.That(picker.Q<Button>("face-BUN").enabledSelf, Is.False);
+            Assert.That(picker.Q<Button>("face-BUN"), Is.Null);
             Assert.That(picker.Q<Button>("face-JOY").enabledSelf, Is.True);
             Assert.That(game.Run.Reply(letter.id, "BUN"), Is.EqualTo(Judgment.None));
 
@@ -823,7 +824,7 @@ namespace Kaoline.Tests
                 DebugSettings.SetEnforceSlotTypeHint(true);
                 Press("title-settings");
                 Assert.That(root.Q("slot-type-hint"), Is.Null);
-                Assert.That(root.Query(className: "option-row").ToList().Count, Is.EqualTo(3));
+                Assert.That(root.Query(className: "option-row").ToList().Count, Is.EqualTo(4));
                 Key(KeyCode.F9);
                 Assert.That(root.Q("debug-settings-layer"), Is.Not.Null);
                 yield return Snap("01_SP6_Settings_Debug");

@@ -72,6 +72,7 @@ namespace Kaoline
                 Scroll.verticalScroller.highButton.style.display = DisplayStyle.None;
                 Scroll.verticalScroller.slider.Q("unity-dragger").AddToClassList("art-ScrollThumb");
             }
+            SmoothScroll.Attach(Scroll);
 
             cuts = desktop && showFeed && run.CanConnect
                 ? new PostCutMode(Scroll, run, art, pick ?? (piece => connect(piece.post))) : null;
@@ -79,6 +80,20 @@ namespace Kaoline
                 Scroll.Add(PublishedCard(openPublished));
             if (showFeed)
             {
+                if (desktop && run.Upload != null)
+                {
+                    var row = SocialRow(run.Stage.avatar, "내 게시물", run.Upload.Time, "published-post");
+                    row.AddToClassList("dense-row");
+                    var body = row.Q("body");
+                    var symbols = Control("", openPublished, "read-body symbol-row", "published-detail");
+                    foreach (var symbol in run.Upload.Symbols)
+                        symbols.Add(art.Picture("Words/" + symbol.words, "symbol"));
+                    body.Add(symbols);
+                    body.Add(photo(run.Upload.Media));
+                    OpenOnRowClick(row, openPublished);
+                    AddReactions(row.Q("links"), 24);
+                    Scroll.Add(row);
+                }
                 foreach (var item in run.Stage.posts.OrderByDescending(item => item.time, StringComparer.Ordinal))
                 {
                     if (!social)
@@ -147,24 +162,14 @@ namespace Kaoline
                         var cut = Control("", () => connect(item), "post-link", "connect-" + item.id);
                         links.Add(cut);
                     }
-                    if (desktop && item.reply) row.AddToClassList("thread-reply");
+                    if (desktop && item.reply)
+                    {
+                        row.AddToClassList("thread-reply");
+                        row.AddToClassList("art-ReplyDivider");
+                    }
                     Scroll.Add(row);
                     if (desktop && item.reveals?.Length > 0 && !run.IsEvening && Application.isPlaying)
                         DiscoveryEffect.Observe(run, item, row, Scroll);
-                }
-                if (desktop && run.Upload != null)
-                {
-                    var row = SocialRow(run.Stage.avatar, "내 게시물", run.Upload.Time, "published-post");
-                    row.AddToClassList("dense-row");
-                    var body = row.Q("body");
-                    var symbols = Control("", openPublished, "read-body symbol-row", "published-detail");
-                    foreach (var symbol in run.Upload.Symbols)
-                        symbols.Add(art.Picture("Words/" + symbol.words, "symbol"));
-                    body.Add(symbols);
-                    body.Add(photo(run.Upload.Media));
-                    OpenOnRowClick(row, openPublished);
-                    AddReactions(row.Q("links"), 24);
-                    Scroll.Add(row);
                 }
             }
             else
@@ -215,26 +220,55 @@ namespace Kaoline
             return button;
         }
 
+        private VisualElement RevealPiece(Face face, float height)
+        {
+            var image = art.Picture("Words/" + face.words, "token-art reveal-token");
+            image.name = "reveal-" + face.id;
+            image.style.width = Mathf.Clamp(height * image.image.width / image.image.height, height, 380);
+            image.style.height = height;
+            return image;
+        }
+
         private bool AddInline(VisualElement parent, Post post, int row, string body)
         {
-            if (post.clues == null) return false;
-            var spans = new System.Collections.Generic.SortedDictionary<int, (int length, ScrapPiece piece, bool hashtag)>();
-            for (int i = 0; i < post.clues.Length; i++)
+            if (string.IsNullOrEmpty(body)) return false;
+            var spans = new System.Collections.Generic.SortedDictionary<int, (int length, ScrapPiece piece, bool hashtag, Face reveal)>();
+            if (post.clues != null)
             {
-                var clue = post.clues[i];
-                if (row < 0 ? clue.anchor != ClueAnchor.Body :
-                    clue.anchor != ClueAnchor.Comment || clue.commentIndex != row) continue;
-                scanner ??= new TextTokenScanner(run.Stage.faces);
-                if (scanner.TryFind(body, clue.tokenText, clue.occurrence, out var token))
-                    spans.Add(token.Start, (token.Length, post.Piece(i), token.Kind == TextTokenKind.Hashtag));
+                for (int i = 0; i < post.clues.Length; i++)
+                {
+                    var clue = post.clues[i];
+                    if (row < 0 ? clue.anchor != ClueAnchor.Body :
+                        clue.anchor != ClueAnchor.Comment || clue.commentIndex != row) continue;
+                    scanner ??= new TextTokenScanner(run.Stage.faces);
+                    if (scanner.TryFind(body, clue.tokenText, clue.occurrence, out var token))
+                        spans[token.Start] = (token.Length, post.Piece(i), token.Kind == TextTokenKind.Hashtag, null);
+                }
+            }
+            if (post.reveals != null)
+            {
+                foreach (var faceId in post.reveals)
+                {
+                    var face = run.Stage.FindFace(faceId);
+                    if (face == null || face.emoji) continue;
+                    scanner ??= new TextTokenScanner(run.Stage.faces);
+                    if (!scanner.TryFind(body, face.body, 0, out var token)) continue;
+                    bool overlaps = false;
+                    foreach (var existing in spans)
+                        if (token.Start < existing.Key + existing.Value.length && token.Start + token.Length > existing.Key)
+                        { overlaps = true; break; }
+                    if (!overlaps) spans[token.Start] = (token.Length, null, false, face);
+                }
             }
             if (spans.Count == 0) return false;
             var line = Box("post-rich-line");
             int cursor = 0;
+            float tokenHeight = row < 0 ? 40 : 32;
             foreach (var span in spans)
             {
                 if (span.Key > cursor) line.Add(Text(body.Substring(cursor, span.Key - cursor), "masked-text"));
-                line.Add(TextPiece(span.Value.piece, row < 0 ? 40 : 32, span.Value.hashtag));
+                if (span.Value.piece != null) line.Add(TextPiece(span.Value.piece, tokenHeight, span.Value.hashtag));
+                else line.Add(RevealPiece(span.Value.reveal, tokenHeight));
                 cursor = span.Key + span.Value.length;
             }
             if (cursor < body.Length) line.Add(Text(body.Substring(cursor), "masked-text"));
@@ -245,12 +279,12 @@ namespace Kaoline
 
         private void AddPieces(VisualElement row, VisualElement parent, Post post, Func<string, Button> photo)
         {
-            var replies = Box("feed-replies");
+            var replies = Box("feed-replies art-ReplyDivider");
             for (int i = 0; i < (post.comments?.Length ?? 0); i++)
             {
                 var comment = post.comments[i];
                 int depth = Mathf.Clamp(comment.depth, 0, 2);
-                var commentRow = Box($"feed-comment-item comment-depth-{depth}");
+                var commentRow = Box(depth > 0 ? $"feed-comment-item comment-depth-{depth} art-ReplyDivider" : "feed-comment-item comment-depth-0");
                 commentRow.name = "feed-comment-" + i;
                 string writerName = comment.sameAsAuthor ? post.author : comment.author;
                 string writerAvatar = comment.sameAsAuthor ? post.avatar : comment.avatar;

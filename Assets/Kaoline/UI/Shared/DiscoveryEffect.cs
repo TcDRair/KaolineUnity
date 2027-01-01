@@ -14,18 +14,35 @@ namespace Kaoline
         private static string LocationKey(string value) =>
             TextTokenScanner.Key(value ?? "").Replace(" ", "").Replace("　", "").Replace("`", "'");
 
-        private static VisualElement Source(VisualElement row, Post post, Face face)
+        internal static VisualElement Source(VisualElement row, Post post, Face face)
         {
+            if (row == null || post == null || face == null) return null;
             string key = LocationKey(face.body);
             var clue = post.clues?.FirstOrDefault(c => c.anchor is ClueAnchor.Body or ClueAnchor.Comment &&
                 LocationKey(c.tokenText) == key);
             if (clue != null && row.Q("piece-" + clue.id) is VisualElement token) return token;
+            if (row.Q("reveal-" + face.id) is VisualElement reveal) return reveal;
             var body = row.Q("body-" + post.id);
             if (LocationKey(post.body).Contains(key)) return body;
             for (int i = 0; i < (post.comments?.Length ?? 0); i++)
                 if (LocationKey(post.comments[i].body).Contains(key))
                     return row.Q("feed-comment-" + i) ?? body;
             return body;
+        }
+
+        internal static VisualElement TargetElement(VisualElement frame, Message message, Face face)
+        {
+            if (frame == null || message == null || face == null) return null;
+            if (message is Post post) return Source(frame.Q("post-" + post.id), post, face);
+            var card = frame.Q("comment-" + message.id);
+            return card?.Q("reveal-" + face.id) ?? card?.Q(className: "thread-words");
+        }
+
+        internal static void ClearOutlines(VisualElement root)
+        {
+            if (root == null) return;
+            foreach (var old in root.Query(className: "discover-outline").ToList())
+                old.RemoveFromHierarchy();
         }
 
         internal static void Observe(StageRun run, Post post, VisualElement row, ScrollView scroll)
@@ -79,8 +96,9 @@ namespace Kaoline
             var (face, tutorial) = queue.Peek();
             var card = Box("discovery-notice");
             card.name = "discovery-notice";
-            // Keep the scissors tutorial and its Next button unobstructed.
-            if (layer.parent?.Q("tutorial-layer") != null)
+            // Keep the scissors tutorial and campaign lessons unobstructed.
+            if (layer.parent?.Q("tutorial-layer") != null ||
+                layer.parent?.parent?.Q(className: "tutorial-layer") != null)
             {
                 card.style.top = StyleKeyword.Auto;
                 card.style.bottom = 96;
@@ -92,7 +110,11 @@ namespace Kaoline
             copy.pickingMode = PickingMode.Ignore;
             copy.Add(Text("새 카오모지를 발견했어요!", "notice-title"));
             if (tutorial)
-                copy.Add(Text("피드와 댓글을 천천히 살펴보세요.\n발견한 카오모지는 글과 답장에 쓸 수 있어요.\n놓친 카오모지는 입력창에 ‘미발견’으로 남아요.", "notice-help", "discovery-guide"));
+            {
+                var help = Text("피드와 댓글을 천천히 살펴보세요.\n발견한 카오모지는 글과 답장에 쓸 수 있어요.", "notice-help", "discovery-guide");
+                BindWordWrap(help, help.text);
+                copy.Add(help);
+            }
             card.Add(copy);
             void Advance()
             {
@@ -122,17 +144,32 @@ namespace Kaoline
             IVisualElementScheduledItem pulse = null;
             void Reset() => task.RemoveFromClassList("absorb-pulse");
 
-            void Fly(Face face, VisualElement source)
+            void Fly(Message message, Face face, VisualElement source)
             {
                 var motion = MotionProfile.Load(StudioMotion.Discover);
-                var sourceRect = source.ChangeCoordinatesTo(frame, source.contentRect);
-                var start = sourceRect.center;
-                frame.Q("discover-outline")?.RemoveFromHierarchy();
+                VisualElement ResolveSource()
+                {
+                    if (source != null && source.panel != null && source.worldBound.height > 0)
+                        return source;
+                    var found = TargetElement(frame, message, face);
+                    if (found != null && found.panel != null && found.worldBound.height > 0)
+                        source = found;
+                    return source;
+                }
+                Vector2 CurrentCenter(Vector2 fallback)
+                {
+                    var current = ResolveSource();
+                    if (current == null || current.panel == null || !(current.worldBound.height > 0))
+                        return fallback;
+                    return current.ChangeCoordinatesTo(frame, current.contentRect).center;
+                }
+
+                var start = CurrentCenter(frame.contentRect.center);
                 var highlight = Box("discover-outline");
                 highlight.name = "discover-outline";
                 highlight.pickingMode = PickingMode.Ignore;
                 highlight.StretchToParentSize();
-                source.Add(highlight);
+                bool highlightAttached = false;
                 var orb = Box("discover-orb");
                 orb.name = "discover-" + face.id;
                 orb.pickingMode = PickingMode.Ignore;
@@ -144,9 +181,25 @@ namespace Kaoline
                 layer.Add(orb);
                 float begin = Mathf.Max(Time.realtimeSinceStartup, nextFlight);
                 nextFlight = begin + motion.Total;
+                bool flightStarted = false;
                 void Tick()
                 {
                     float elapsed = Time.realtimeSinceStartup - begin;
+                    if (elapsed < 0f)
+                    {
+                        start = CurrentCenter(start);
+                        orb.style.opacity = 0;
+                        return;
+                    }
+                    if (!highlightAttached)
+                    {
+                        var current = ResolveSource();
+                        if (current != null && current.panel != null)
+                        {
+                            current.Add(highlight);
+                            highlightAttached = true;
+                        }
+                    }
                     float t = 1.23f * Mathf.Clamp01((elapsed - motion.delay) / motion.duration);
                     if (elapsed >= motion.Total)
                     {
@@ -157,6 +210,15 @@ namespace Kaoline
                         return;
                     }
                     float flight = Mathf.InverseLerp(.63f, 1.10f, t);
+                    if (flight <= 0f)
+                    {
+                        start = CurrentCenter(start);
+                    }
+                    else if (!flightStarted)
+                    {
+                        start = CurrentCenter(start);
+                        flightStarted = true;
+                    }
                     var end = frame.WorldToLocal(task.worldBound.center);
                     var center = Vector2.Lerp(start, end, flight) + motion.Position(StudioMotion.Discover, flight);
                     float pop = t < .50f ? 100 + 10 * Mathf.Sin(Mathf.InverseLerp(.30f, .50f, t) * Mathf.PI) :
@@ -185,24 +247,26 @@ namespace Kaoline
             void Discovered(Message message, IReadOnlyList<Face> faces)
             {
                 ShowNext(layer, run, art);
+                ClearOutlines(frame);
                 foreach (var face in faces)
                 {
                     if (message is Post post)
                     {
                         var row = frame.Q("post-" + post.id);
-                        if (row != null) Fly(face, Source(row, post, face));
+                        if (row != null) Fly(message, face, Source(row, post, face));
                     }
                     else
                     {
                         // The first letter is selected while ReplyView is still being built.
+                        var currentFace = face;
                         layer.schedule.Execute(() =>
                         {
-                            var words = frame.Q("comment-" + message.id)?.Q(className: "thread-words");
+                            var words = TargetElement(frame, message, currentFace);
                             if (words == null) return;
                             void Launch()
                             {
                                 if (words.panel != null && words.worldBound.height > 0)
-                                    Fly(face, words);
+                                    Fly(message, currentFace, words);
                             }
                             // Wait for the thread's initial layout and ScrollTo before reading its position.
                             words.schedule.Execute(Launch);

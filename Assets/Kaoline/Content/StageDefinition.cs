@@ -14,9 +14,16 @@ namespace Kaoline
                 throw new FormatException($"[{id}] 그림 참조 누락 또는 충돌: {key}");
             artwork[path] = image;
         }
-        public UnityEngine.Texture2D ResolveArt(string path) =>
-            artwork != null && artwork.TryGetValue(path, out var image)
+        public UnityEngine.Texture2D ResolveArt(string path)
+        {
+            if (DebugSettings.PixelFontKaomoji && path != null && path.StartsWith("Words/"))
+            {
+                var pixel = UnityEngine.Resources.Load<UnityEngine.Texture2D>("Kaoline/WordsPixel/" + path.Substring("Words/".Length));
+                if (pixel != null) return pixel;
+            }
+            return artwork != null && artwork.TryGetValue(path, out var image)
                 ? image : UnityEngine.Resources.Load<UnityEngine.Texture2D>("Kaoline/" + path);
+        }
         public string id, title, version, theme, account, avatar, uploadTime, rules;
         public int order, day, commentCount;
         public string DayLabel => day == 1 ? "첫날" : day + "일 차";

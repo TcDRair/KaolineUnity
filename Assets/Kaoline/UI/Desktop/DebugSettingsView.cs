@@ -17,18 +17,21 @@ namespace Kaoline
         private readonly VisualElement confirm = Box("debug-confirm");
         private readonly Button delete;
 
-        internal static void Bind(VisualElement root, Action<bool> hintChanged, Action deleteSave)
+        internal static void Bind(VisualElement root, Action<bool> hintChanged, Action deleteSave,
+            Action<bool> pixelKaomojiChanged = null)
         {
             var view = new DebugSettingsView(root, deleteSave);
             root.RegisterCallback<AttachToPanelEvent>(e =>
             {
                 DebugSettings.HintChanged += hintChanged;
+                if (pixelKaomojiChanged != null) DebugSettings.PixelKaomojiChanged += pixelKaomojiChanged;
                 DebugSettings.Changed += view.Refresh;
                 e.destinationPanel.visualTree.RegisterCallback<KeyDownEvent>(view.Key, TrickleDown.TrickleDown);
             });
             root.RegisterCallback<DetachFromPanelEvent>(e =>
             {
                 DebugSettings.HintChanged -= hintChanged;
+                if (pixelKaomojiChanged != null) DebugSettings.PixelKaomojiChanged -= pixelKaomojiChanged;
                 DebugSettings.Changed -= view.Refresh;
                 e.originPanel.visualTree.UnregisterCallback<KeyDownEvent>(view.Key, TrickleDown.TrickleDown);
             });
@@ -53,6 +56,8 @@ namespace Kaoline
             window.Add(Text("실험실", "debug-title"));
             AddSwitch("스크랩 유형 힌트 표시", "debug-hint",
                 () => DebugSettings.EnforceSlotTypeHint, DebugSettings.SetEnforceSlotTypeHint);
+            AddSwitch("카오모지·텍스트 도트 폰트 (실험)", "debug-pixel-kaomoji",
+                () => DebugSettings.PixelFontKaomoji, DebugSettings.SetPixelFontKaomoji);
 
             window.Add(Text("저장 데이터", "debug-title"));
             var keys = Box("debug-row");

@@ -7,12 +7,18 @@ internal sealed class KaolineAssetPostprocessor : AssetPostprocessor
     private void OnPreprocessTexture()
     {
         const string root = "Assets/Resources/Kaoline/";
+        if (!assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return;
         bool ui = assetPath.StartsWith(root + "Art/Figma/", StringComparison.Ordinal) ||
+                  assetPath.StartsWith(root + "Art/Samples/", StringComparison.Ordinal) ||
                   assetPath.StartsWith(root + "Words/Demo", StringComparison.Ordinal) ||
                   assetPath.StartsWith(root + "Media/Prototype", StringComparison.Ordinal);
-        if (!assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-            !ui && !(assetPath.StartsWith("Assets/Art/", StringComparison.Ordinal) ||
-              assetPath.StartsWith("Assets/Resources/Kaoline/Art/", StringComparison.Ordinal))) return;
+        bool pixelArt = ui ||
+                        assetPath.StartsWith("Assets/Art/", StringComparison.Ordinal) ||
+                        assetPath.StartsWith(root + "Art/", StringComparison.Ordinal) ||
+                        assetPath.StartsWith(root + "Words/", StringComparison.Ordinal) ||
+                        assetPath.StartsWith(root + "Media/", StringComparison.Ordinal) ||
+                        assetPath.StartsWith("Assets/StageContent/Media/", StringComparison.Ordinal);
+        if (!pixelArt) return;
 
         var texture = (TextureImporter)assetImporter;
         // USS must use the entire texture, including disconnected shapes in the logo.

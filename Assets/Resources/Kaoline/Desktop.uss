@@ -1,7 +1,8 @@
 .monitor { align-items: center; justify-content: center; background-color: #221e42; }
 .desk {
     width: 1440px; height: 1080px; flex-shrink: 0; overflow: hidden;
-    justify-content: center; align-items: center; color: #392952; font-size: 17px;
+    justify-content: center; align-items: center; color: #392952;
+    -unity-font-definition: url("Fonts/Galmuri9.ttf"); font-size: 20px;
 }
 .desktop-frame { width: 100%; height: 100%; }
 .desktop-body { flex-grow: 1; min-height: 0; overflow: hidden; }
@@ -58,7 +59,7 @@
 .setup-help.invalid { color: #b02045; }
 #profile .player-account { position: absolute; top: 56px; left: 30px; right: 30px; -unity-text-align: middle-center; font-size: 23px; color: #573d95; }
 .lesson-frame { position: absolute; border-color: #ff3977; border-width: 4px; border-radius: 7px; }
-.mascot-bubble.lesson { width: 482px; height: 124px; padding: 9px 82px 20px 20px; background-size: 100% 100%; }
+.mascot-bubble.lesson { width: 482px; height: 124px; padding: 12px 84px 12px 20px; background-size: 100% 100%; }
 .lesson .mascot-text { font-size: 21px; }
 .lesson .mascot-icon { width: 64px; height: 64px; bottom: 10px; right: 12px; }
 .notice-copy { font-size: 20px; padding: 22px; white-space: normal; -unity-text-align: middle-center; }
@@ -184,7 +185,7 @@
 .desk .workspace .floating-actions.after-upload { left: auto; right: 28px; }
 .desk .workspace .floating-actions .control { background-color: #6444ae; color: white; margin-left: 6px; }
 .desk .workspace .floating-actions .control:hover { background-color: #472e82; }
-.desk .byline .meta, .desk .byline .author { height: 25px; margin-top: 0; margin-bottom: 0; -unity-text-align: middle-left; }
+.desk .byline .meta, .desk .byline .author { height: 24px; margin-top: 0; margin-bottom: 0; padding: 0; -unity-text-align: middle-left; }
 .reaction-icon { width: 22px; height: 22px; margin-right: 7px; }
 .reaction-count { font-size: 17px; color: #5c497c; margin-right: 26px; -unity-text-align: middle-left; }
 .desk .post-actions { align-items: center; }
@@ -220,13 +221,13 @@
 
 .desk .my-night-post .publication-copy { flex-grow: 0; flex-basis: auto; margin: 6px 0; }
 .desk .dense-row .post-actions { align-items: center; }
-.desk .reaction-count { height: 24px; -unity-text-align: middle-left; }
+.desk .reaction-count { height: 22px; padding: 0; -unity-text-align: middle-left; }
 .desk .legend > Label { font-size: 15px; }
 .desk .night-thread .byline .meta { -unity-text-align: middle-left; }
 
 .history-plot { flex-grow: 1; margin: 0 22px; }
 .art-ChartGrid .history-plot { margin: 8px; }
-.follower-dot { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 5px; background-color: #ff4996; }
+.follower-dot { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 0; border-width: 2px; border-color: #392952; background-color: #ff4996; }
 .history-node { position: absolute; width: 26px; height: 26px; margin-left: -13px; margin-top: -13px; justify-content: center; align-items: center; }
 .history-tip { position: absolute; margin-top: -40px; height: 30px; padding: 0 8px; background-color: #413157; color: white; font-size: 16px; -unity-text-align: middle-center; border-radius: 6px; }
 .graph-phases { flex-direction: row; justify-content: space-between; padding: 4px 24px; }
@@ -317,10 +318,10 @@
 .art-Photo .close-photo { position: absolute; top: 4px; right: 6px; }
 
 .desk .settings.art-Options { position: absolute; left: 488px; top: 280px; width: 462px; height: 456px; padding: 64px 42px 16px; background-color: transparent; border-width: 0; }
-.option-row, .option-actions { flex-direction: row; align-items: center; justify-content: space-between; height: 84px; }
+.option-row, .option-actions { flex-direction: row; align-items: center; justify-content: space-between; height: 64px; }
 .option-icon { width: 60px; height: 54px; }
-.option-label { font-size: 20px; -unity-font-style: bold; color: #543e7d; }
-.option-actions { height: 108px; justify-content: space-around; }
+.option-label { width: 68px; font-size: 18px; -unity-font-style: bold; color: #543e7d; -unity-text-align: middle-center; }
+.option-actions { height: 92px; justify-content: space-around; }
 .settings.art-Options .control { width: 76px; height: 60px; min-width: 0; min-height: 0; margin: 0; padding: 0; border-width: 0; background-color: transparent; }
 .settings #menu-close { position: absolute; left: 412px; top: 2px; width: 44px; height: 42px; }
 .settings .option-toggle { width: 96px; height: 44px; }
@@ -342,14 +343,14 @@
 #judgment.has-result .judged-paper { top: 190px; width: 136px; height: 108px; min-width: 0; }
 #judgment.has-result .art-JudgeHeart { left: 382px; top: 324px; }
 #judgment .control { position: absolute; top: 434px; left: 219px; width: 112px; height: 80px; margin: 0; padding: 0; }
-#dialog-overlay .art-Photo .close-photo { position: absolute; top: 2px; right: 6px; width: 44px; height: 42px; background-color: transparent; border-width: 0; margin: 0; padding: 0; }
+#dialog-overlay .art-Photo .close-photo { position: absolute; top: 10px; right: 12px; width: 24px; height: 24px; background-color: transparent; border-width: 0; margin: 0; padding: 0; }
 .zoom-author, .zoom-reactions { flex-direction: row; align-items: center; height: 54px; }
 .zoom-avatar { width: 48px; height: 48px; margin-right: 12px; }
-.zoom-name { color: #392952; font-size: 22px; }
+.zoom-name { color: #392952; font-size: 22px; padding: 0; -unity-text-align: middle-left; }
 #dialog-overlay .art-Photo .zoom-image { width: 100%; height: 440px; margin: 0; }
 
 #dialog-overlay .zoom-reactions { justify-content: flex-start; }
-#dialog-overlay .art-Photo #close-photo { min-width: 0; min-height: 0; width: 40px; height: 40px; -unity-text-align: middle-center; color: #392952; font-size: 28px; }
+#dialog-overlay .art-Photo #close-photo { min-width: 0; min-height: 0; width: 24px; height: 24px; }
 #judgment .paper-tape { top: -10px; }
 #judgment.day-one { left: 414px; top: 208px; width: 612px; height: 590px; }
 #judgment.day-one .judgment-board { left: 36px; top: 66px; width: 540px; height: 412px; }
@@ -373,7 +374,7 @@
 #upload-result .art-KaomojiSlip { left: 60px; top: 282px; width: 146px; height: 58px; padding: 8px; }
 .slip-symbol { width: 100%; height: 100%; }
 #upload-base { left: 244px; top: 164px; }
-#upload-bonus { left: 244px; top: 288px; }
+#upload-bonus { left: 244px; top: 290px; }
 #upload-result .art-ResultBrace { left: 330px; top: 160px; width: 36px; height: 168px; }
 #upload-before { left: 380px; width: 184px; top: 116px; justify-content: center; }
 #upload-result .art-StatArrow { left: 450px; top: 174px; width: 44px; height: 32px; rotate: 90deg; }

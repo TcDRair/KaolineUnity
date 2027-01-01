@@ -40,8 +40,20 @@ namespace Kaoline
             foreach (var pair in stage.artwork) artwork.Add(pair.Key, pair.Value);
         }
 
+        private readonly Dictionary<string, Texture2D> pixelWords = new();
+
         public Texture2D Load(string path)
         {
+            if (DebugSettings.PixelFontKaomoji && path != null && path.StartsWith("Words/"))
+            {
+                var key = path.Substring("Words/".Length);
+                if (!pixelWords.TryGetValue(key, out var pixel))
+                {
+                    pixel = Resources.Load<Texture2D>("Kaoline/WordsPixel/" + key);
+                    pixelWords.Add(key, pixel);
+                }
+                if (pixel != null) return pixel;
+            }
             if (!artwork.TryGetValue(path, out var texture))
             {
                 texture = Resources.Load<Texture2D>("Kaoline/" + path);

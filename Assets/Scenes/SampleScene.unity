@@ -1623,7 +1623,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kaoline.Runtime::Kaoline.StudioManager
   document: {fileID: 136181492}
-  font: {fileID: 12800000, guid: 57bd00cc1ce1a11489c7bc2fcf193e00, type: 3}
+  font: {fileID: 12800000, guid: c629f10413193064e8b61ade8a6a70a9, type: 3}
   common: {fileID: 7433441132597879392, guid: 01158f074a598984f9c80a9f8b3072e8, type: 3}
   social: {fileID: 7433441132597879392, guid: 0e72f0e9379ca2245babed8bfa553879, type: 3}
   game: {fileID: 1367056532}

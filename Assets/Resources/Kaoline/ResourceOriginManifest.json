@@ -1471,8 +1471,43 @@
             "origin": 0
         },
         {
+            "name": "Sample_MascotBubbleBox",
+            "path": "Assets/Resources/Kaoline/Art/Samples/Sample_MascotBubbleBox.png",
+            "origin": 0
+        },
+        {
             "name": "Sample_MascotIcon",
             "path": "Assets/Resources/Kaoline/Art/Samples/Sample_MascotIcon.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_MascotTail_Bottom",
+            "path": "Assets/Resources/Kaoline/Art/Samples/Sample_MascotTail_Bottom.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_MascotTail_Left",
+            "path": "Assets/Resources/Kaoline/Art/Samples/Sample_MascotTail_Left.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_MascotTail_Right",
+            "path": "Assets/Resources/Kaoline/Art/Samples/Sample_MascotTail_Right.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_MascotTail_Top",
+            "path": "Assets/Resources/Kaoline/Art/Samples/Sample_MascotTail_Top.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_ReplyCorner",
+            "path": "Assets/Resources/Kaoline/Art/Samples/Sample_ReplyCorner.png",
+            "origin": 0
+        },
+        {
+            "name": "Sample_ReplyDivider",
+            "path": "Assets/Resources/Kaoline/Art/Samples/Sample_ReplyDivider.png",
             "origin": 0
         },
         {
@@ -2458,6 +2493,566 @@
         {
             "name": "Sample_EmojiWand",
             "path": "Assets/Resources/Kaoline/Words/Sample_EmojiWand.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoADORING",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoADORING.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoBUN",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoBUN.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoCHEER",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoCHEER.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoDASH",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoDASH.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoFURY",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoFURY.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoGASP",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoGASP.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoHAPPY",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoHAPPY.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoJOY",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoJOY.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoL10",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoL10.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoL20",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoL20.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoL21",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoL21.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoL22",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoL22.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoMAGIC",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoMAGIC.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoPAT",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoPAT.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoR1.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoR2.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoR3.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoR3Reply0",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoR3Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoRAGE",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoRAGE.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoS1.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS1Reply0",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoS1Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS1Reply1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoS1Reply1.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoS2.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS2Reply0",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoS2Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS2Reply1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoS2Reply1.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoS3.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoS3Reply0",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoS3Reply0.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSHOCK",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoSHOCK.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSIGH",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoSIGH.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSOB",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoSOB.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSPARK",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoSPARK.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoSWEAT",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoSWEAT.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoTEAR",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoTEAR.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoTHUMBS",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoTHUMBS.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoVILLAIN",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoVILLAIN.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoWRITE",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoWRITE.png",
+            "origin": 0
+        },
+        {
+            "name": "DemoYUM",
+            "path": "Assets/Resources/Kaoline/WordsPixel/DemoYUM.png",
+            "origin": 0
+        },
+        {
+            "name": "FaceCHEER",
+            "path": "Assets/Resources/Kaoline/WordsPixel/FaceCHEER.png",
+            "origin": 0
+        },
+        {
+            "name": "FaceGASP",
+            "path": "Assets/Resources/Kaoline/WordsPixel/FaceGASP.png",
+            "origin": 0
+        },
+        {
+            "name": "FaceSMIRK",
+            "path": "Assets/Resources/Kaoline/WordsPixel/FaceSMIRK.png",
+            "origin": 0
+        },
+        {
+            "name": "FaceYUM",
+            "path": "Assets/Resources/Kaoline/WordsPixel/FaceYUM.png",
+            "origin": 0
+        },
+        {
+            "name": "Hashtag_Magic",
+            "path": "Assets/Resources/Kaoline/WordsPixel/Hashtag_Magic.png",
+            "origin": 0
+        },
+        {
+            "name": "PlayerClose",
+            "path": "Assets/Resources/Kaoline/WordsPixel/PlayerClose.png",
+            "origin": 0
+        },
+        {
+            "name": "PlayerMasked",
+            "path": "Assets/Resources/Kaoline/WordsPixel/PlayerMasked.png",
+            "origin": 0
+        },
+        {
+            "name": "PlayerOpen",
+            "path": "Assets/Resources/Kaoline/WordsPixel/PlayerOpen.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_L1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_L2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_L3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_L3.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_P1.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P1_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_P1_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P1_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_P1_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P2_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_P2_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_P3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S03_Resp",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S03_Resp.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_L1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_L2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_L3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_L3.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P1.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P1_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P1_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P1_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P1_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P1_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P1_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P2_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P2_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P2_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P2_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S04_P3_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S04_P3_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_L1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S05_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_L2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S05_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P1_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S05_P1_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S05_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P2_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S05_P2_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S05_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S05_P3_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S05_P3_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_L1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_L2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_L3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_L3.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_P1.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P1_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_P1_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P1_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_P1_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P2_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_P2_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P2_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_P2_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P2_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_P2_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_P3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S06_Resp",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S06_Resp.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_L2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_L3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_L3.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P1.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P1_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P1_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P1_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P1_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P2_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P2_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P2_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P2_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P2_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P2_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P2_C4",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P2_C4.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P3.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P3_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P3_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S07_P3_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S07_P3_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_L1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_L1.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_L2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_L2.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_L3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_L3.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P1.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P1_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P1_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P1_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P1_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P1_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P1_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P2.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P2_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P2_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P2_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P2_C2.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P2_C3",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P2_C3.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P3_C1",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P3_C1.png",
+            "origin": 0
+        },
+        {
+            "name": "S08_P3_C2",
+            "path": "Assets/Resources/Kaoline/WordsPixel/S08_P3_C2.png",
             "origin": 0
         },
         {

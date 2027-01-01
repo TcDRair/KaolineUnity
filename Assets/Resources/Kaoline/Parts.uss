@@ -139,7 +139,7 @@
 .art-ResizeGrip { background-image: url("Art/Figma/ResizeGrip.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-ResultBrace { background-image: url("Art/Figma/ResultBrace.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-ScoreBox { background-image: url("Art/Figma/ScoreBox.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
-.art-ScrollThumb { -unity-slice-top: 12; -unity-slice-bottom: 12; background-image: url("Art/Figma/Final/ScrollThumb.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-ScrollThumb { -unity-slice-top: 4; -unity-slice-bottom: 4; -unity-slice-left: 4; -unity-slice-right: 4; background-image: url("Art/Figma/Final/ScrollThumb.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-SfxIcon { background-image: url("Art/Figma/SfxIcon.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-SliderKnob { background-image: url("Art/Figma/SliderKnob.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-SlotImageEmpty { background-image: url("Art/Figma/Final/SlotImageEmpty.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
@@ -233,3 +233,5 @@
 .art-DayBox { background-image: url("Art/Figma/Final/DayBox.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-DayCalendar { background-image: url("Art/Figma/Final/DayCalendar.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
 .art-BarDivider { background-image: url("Art/Figma/Final/BarDivider.png"); background-size: contain; background-repeat: no-repeat; background-position: center; }
+.art-ReplyDivider { background-image: url("Art/Samples/Sample_ReplyDivider.png"); background-size: 4px 8px; background-repeat: no-repeat repeat; background-position: left top; }
+.art-ReplyCorner { background-image: url("Art/Samples/Sample_ReplyCorner.png"); background-size: 20px 26px; background-repeat: no-repeat; background-position: left top; }

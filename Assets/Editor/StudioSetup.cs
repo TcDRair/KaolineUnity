@@ -151,7 +151,7 @@ public static class StudioSetup
         studio.document = ui;
         studio.common = Asset<StyleSheet>("Common.uss");
         studio.social = Asset<StyleSheet>("Social.uss");
-        studio.font = Asset<Font>("GowunDodum-Regular.ttf");
+        studio.font = Asset<Font>("Fonts/Galmuri9.ttf");
         var game = Node("90 게임 진행").AddComponent<GameController>();
         EditorUtility.CopySerialized(camera.GetComponent<GameController>(), game);
         UnityEngine.Object.DestroyImmediate(camera.GetComponent<GameController>());

@@ -1,5 +1,5 @@
 .social-post { flex-direction: row; padding: 15px 18px; border-bottom-width: 1px; border-bottom-color: #e3dfed; }
-.avatar { width: 42px; height: 42px; margin-right: 12px; border-radius: 21px; overflow: hidden; flex-shrink: 0; }
+.avatar { width: 42px; height: 42px; margin-right: 12px; border-radius: 0; overflow: hidden; flex-shrink: 0; }
 .social-copy { flex-grow: 1; flex-basis: 0; min-width: 0; }
 .byline, .post-actions { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .byline .author { margin-right: 10px; }
